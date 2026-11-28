@@ -9,6 +9,38 @@
       <br>
       Unsure what to tag your post
       with? <%= link_to "Tagging Checklist", help_page_path(id: "tagging_checklist") %></p>
+      <% if @deletion_examples.present? && @deletion_examples.any? %>
+        <div
+            id="deletion-examples"
+            data-visible="<%= cookies[:deletion_examples_hidden] != "1" %>"
+            data-action="artist"
+            data-status="waiting"
+          >
+          <div id="deletion-examples-toggle">
+            <button
+              type="button"
+              class="st-button"
+              data-action="reveal"
+              aria-controls="deletion-examples"
+              aria-expanded="<%= cookies[:deletion_examples_hidden] != "1" %>"
+              aria-label="<%= cookies[:deletion_examples_hidden] == "1" ? "Show" : "Hide" %> quality issue examples"
+              data-hotkey="postrec"
+            >
+              <span id="show">Show quality issue examples</span>
+              <span id="hide">Hide quality issue examples</span>
+              <%= svg_icon(:eye_off) %>
+            </button>
+          </div>
+          <div id="deletion-examples-container">
+            Issues like these will get your post deleted
+            <div id="deletion-examples-list">
+              <% @deletion_examples.each do |example| %>
+                <%= image_tag example, class: "thumbnail" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
   </div>
   <script type="text/plain" id="upload-data" data-encoding="base64"><%= upload_data_base64 %></script>
   <div id="uploader"></div>

@@ -44,6 +44,7 @@ class UploadsController < ApplicationController
     if CurrentUser.can_upload_with_reason == :REJ_UPLOAD_NEWBIE
       return access_denied("You can not upload: account is too new.")
     end
+    @deletion_examples = deletion_examples
     @upload = Upload.new
     respond_with(@upload)
   end
@@ -137,5 +138,13 @@ class UploadsController < ApplicationController
 
   def ensure_uploads_enabled
     access_denied if Security::Lockdown.uploads_disabled? || CurrentUser.user.level < Security::Lockdown.uploads_min_level
+  end
+
+  def deletion_examples
+    Rails.cache.fetch("upload:deletion_examples", expires_in: 1.hour) do
+      Rails.root.glob("public/images/deletion_examples/*.png").sort.map do |path|
+        "/images/deletion_examples/#{File.basename(path)}"
+      end
+    end
   end
 end
