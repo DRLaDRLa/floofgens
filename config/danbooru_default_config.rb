@@ -756,14 +756,14 @@ module Danbooru
     # The template for the auto-dispatched notification DMail to uploaders of post auto-deletion.
     # Replaces the following strings with their values:
     # * `%POST_ID%`: The id of the deleted post
-    # * `%FLAG_ID%`: The id of the deletion flag
+    # * `%DELETION_ID%`: The id of the post deletion (used for the appeal link)
     # * `%UPLOADER_ID%`: The id of the uploader
     #
     # ## Example Value
     # ```ruby
     # {
     #     title: "Post #%POST_ID% has been deleted",
-    #     body: "Post #%POST_ID% has been automatically deleted, as it has not been approved within #{unapproved_post_deletion_window.inspect}.\n\nThis is a courtesy notification; you don't need to take further action if you don't want to. If you would like to request this post to be reviewed, you can ask one of \"our janitors\":[/users?commit=Search&search%5Blevel%5D=#{UserLevel::JANITOR}].\n\nYou can see a list of your deleted posts \"here\":[/deleted_posts?user_id=%UPLOADER_ID%]; you can access this at any time by going to \"your profile page\":[/users/%UPLOADER_ID%] & selecting the `deleted` tab on the `Upload` pane, or you can search {{user:!%UPLOADER_ID% status:deleted}}.",
+    #     body: "Post #%POST_ID% has been automatically deleted, as it has not been approved within #{unapproved_post_deletion_window.inspect}.\n\nThis is a courtesy notification; you don't need to take further action if you don't want to. If you would like to request this post to be reviewed, you can ask one of \"our janitors\":[/users?commit=Search&search%5Blevel%5D=#{UserLevel::JANITOR}].\n\nYou can see a list of your deleted posts \"here\":[/post_deletions?search%5Buploader_id%5D=%UPLOADER_ID%]; you can access this at any time by going to \"your profile page\":[/users/%UPLOADER_ID%] & selecting the `deleted` tab on the `Upload` pane, or you can search {{user:!%UPLOADER_ID% status:deleted}}.",
     #   }
     # ```
     def post_pruned_dmail_template
@@ -772,7 +772,7 @@ module Danbooru
     # Strings used as templates for the optional notification DMail to uploaders on post deletion.
     # Replaces the following strings with their values:
     # * `%POST_ID%`: The id of the deleted post
-    # * `%FLAG_ID%`: The id of the deletion flag
+    # * `%DELETION_ID%`: The id of the post deletion (used for the appeal link)
     # * `%STAFF_NAME%`: The name of the deleting staff member
     # * `%STAFF_ID%`: The id of the deleting staff member
     # * `%UPLOADER_ID%`: The id of the uploader
@@ -793,7 +793,7 @@ h5. What can I do now?
 
 [b]Fix & Replace[/b]: Follow the \"Replacement Instructions\":[/help/replacements] or re-upload the corrected version (Need help? Check out the #gen-help channel on our \"official Discord\":[/static/discord]).
 
-[b]Appeal[/b]: If you believe this was a mistake, please click \"here\":[/appeals/new?disp_id=%FLAG_ID%&qtype=flag] to submit an appeal (\"instructions\":[/help/appeals]). If you are not satisfied with the interaction, see the \"Dispute Procedure\":[/static/code_of_conduct#disputingstaffactions] page.
+[b]Appeal[/b]: If you believe this was a mistake, please click \"here\":[/appeals/new?disp_id=%DELETION_ID%&qtype=post_deletion] to submit an appeal (\"instructions\":[/help/appeals]). If you are not satisfied with the interaction, see the \"Dispute Procedure\":[/static/code_of_conduct#disputingstaffactions] page.
 
 If you have any questions, please \"DM the staff member\":[/dmails/new?dmail%5Bto_id%5D=%STAFF_ID%&dmail%5Btitle%5D=About+deleted+post+%23%POST_ID%].",
         },
@@ -809,7 +809,7 @@ h5. Reason for rejection:
 
 h5. What can I do now?
 
-[b]Appeal[/b]: If you believe this was a mistake, please click \"here\":[/appeals/new?disp_id=%FLAG_ID%&qtype=flag] to submit an appeal (\"instructions\":[/help/appeals]). If you are not satisfied with the interaction, see the \"Dispute Procedure\":[/static/code_of_conduct#disputingstaffactions] page.
+[b]Appeal[/b]: If you believe this was a mistake, please click \"here\":[/appeals/new?disp_id=%DELETION_ID%&qtype=post_deletion] to submit an appeal (\"instructions\":[/help/appeals]). If you are not satisfied with the interaction, see the \"Dispute Procedure\":[/static/code_of_conduct#disputingstaffactions] page.
 
 If you have any questions, please \"DM the staff member\":[/dmails/new?dmail%5Bto_id%5D=%STAFF_ID%&dmail%5Btitle%5D=About+deleted+post+%23%POST_ID%].",
         },
@@ -828,7 +828,7 @@ To maintain gallery variety, please limit posts to no more than 3 similar versio
 
 h5. What can I do now?
 
-[b]Appeal[/b]: If you believe these posts were distinct enough to warrant inclusion, please click \"here\":[/appeals/new?disp_id=%FLAG_ID%&qtype=flag] to submit an appeal (\"instructions\":[/help/appeals]). If you are not satisfied with the interaction, see the \"Dispute Procedure\":[/static/code_of_conduct#disputingstaffactions] page.
+[b]Appeal[/b]: If you believe these posts were distinct enough to warrant inclusion, please click \"here\":[/appeals/new?disp_id=%DELETION_ID%&qtype=post_deletion] to submit an appeal (\"instructions\":[/help/appeals]). If you are not satisfied with the interaction, see the \"Dispute Procedure\":[/static/code_of_conduct#disputingstaffactions] page.
 
 If you have any questions, please \"DM the staff member\":[/dmails/new?dmail%5Bto_id%5D=%STAFF_ID%&dmail%5Btitle%5D=About+deleted+post+%23%POST_ID%].",
         },
