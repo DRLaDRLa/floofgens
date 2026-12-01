@@ -81,7 +81,6 @@
           <% if CurrentUser.user.is_admin? %>
             <li>|</li>
             <li>
-              <strong>IP</strong>
               <span><%= link_to_ip forum_post.creator_ip_addr %></span>
             </li>
           <% end %>
