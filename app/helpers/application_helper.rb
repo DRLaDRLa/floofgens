@@ -133,6 +133,7 @@ module ApplicationHelper
 
   def link_to_ip(ip)
     return '(none)' unless ip
+    return "IP expired" if ip == UserIpAddressPruneJob::SCRUBBED_IP
     link_to ip, staff_ip_addrs_path(:search => {:ip_addr => ip})
   end
 
