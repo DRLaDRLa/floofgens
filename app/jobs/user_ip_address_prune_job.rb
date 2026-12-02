@@ -49,6 +49,7 @@ class UserIpAddressPruneJob < ApplicationJob
       scrub_ip(Note, :creator_ip_addr, timestamp_col: :created_at, cutoff: cutoff)
       scrub_ip(PoolVersion, :updater_ip_addr, timestamp_col: :updated_at, cutoff: cutoff)
       scrub_ip(PostFlag, :creator_ip_addr, timestamp_col: :created_at, cutoff: cutoff)
+      scrub_ip(PostDeletion, :creator_ip_addr, timestamp_col: :created_at, cutoff: cutoff)
       scrub_ip(PostReplacement, :creator_ip_addr, timestamp_col: :created_at, cutoff: cutoff)
       scrub_ip(PostVersion, :updater_ip_addr, timestamp_col: :updated_at, cutoff: cutoff)
       scrub_ip(Post, :uploader_ip_addr, timestamp_col: :created_at, cutoff: cutoff)

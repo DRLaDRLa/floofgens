@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { setMeta } from "../../helpers";
+import { setEarlySettings, setMeta } from "../../helpers";
 import type { StorageDefinition } from "@/utility/storage/utilities/Types";
 
 // LStorage is an import-time singleton (see plan); the global beforeEach in
