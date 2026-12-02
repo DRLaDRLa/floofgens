@@ -1,6 +1,6 @@
+import Bundled from "@/utility/storage/early_settings.json";
 import { describe, expect, it, vi } from "vitest";
 import { setEarlySettings } from "../../helpers";
-import Bundled from "@/utility/storage/early_settings.json";
 
 async function load () {
   return (await import("@/utility/storage/EarlySettings")).default;
@@ -19,7 +19,7 @@ describe("EarlySettings", () => {
     expect(Early.Theme.Main.default).toBe("pony");
     expect(Early.Theme.Logo.default).toBe("default");
     expect(Early.Theme.Extra.default).toBe(Bundled.Theme.Extra.default);
-    expect(Bundled.Theme.Main.default).toBe("hexagon"); // bundled copy untouched
+    expect(Bundled.Theme.Main.default).toBe("bloodlust"); // bundled copy untouched
   });
 
   it("falls back to the bundled defaults on a malformed manifest", async () => {

@@ -8,6 +8,7 @@ require "rails_helper"
 # rows it can delete afterwards (posts via insert_all, the import row) and uses the seeded admin.
 RSpec.describe UserDataImport::Runner, "#favorites_batch" do
   include_context "without e6ai post ID limits"
+
   self.use_transactional_tests = false
 
   let(:admin) { User.find_by!(name: "admin") }

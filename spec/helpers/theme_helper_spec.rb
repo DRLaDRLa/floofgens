@@ -27,7 +27,7 @@ RSpec.describe ThemeHelper do
       allow(Danbooru.config.custom_configuration).to receive(:theme_defaults).and_return({ logo: "default" })
 
       expect(default_for("theme-logo")).to eq("default")
-      expect(default_for("theme")).to eq("hexagon")
+      expect(default_for("theme")).to eq("bloodlust")
     end
 
     context "with a site profile overriding theme_defaults" do
@@ -43,7 +43,7 @@ RSpec.describe ThemeHelper do
       end
 
       it "uses the current site's defaults" do
-        expect(default_for("theme")).to eq("hexagon")
+        expect(default_for("theme")).to eq("bloodlust")
         CurrentSite.with("mlp") do
           expect(default_for("theme")).to eq("pony")
           expect(default_for("theme-extra")).to eq("none")

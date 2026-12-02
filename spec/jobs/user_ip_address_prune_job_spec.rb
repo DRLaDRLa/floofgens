@@ -38,6 +38,7 @@ SCRUB_MODELS = [
   [Note, :note, :creator_ip_addr, :created_at],
   [PoolVersion, :pool_version, :updater_ip_addr, :updated_at],
   [PostFlag, :post_flag, :creator_ip_addr, :created_at],
+  [PostDeletion, :post_deletion, :creator_ip_addr, :created_at],
   [PostReplacement, :post_replacement, :creator_ip_addr, :created_at],
   [PostVersion, :post_version, :updater_ip_addr, :updated_at],
   [Post, :post, :uploader_ip_addr, :created_at],

@@ -12,7 +12,8 @@ const GenInfo = {};
 
 GenInfo.decompress = async (data, encoding) => {
   return new Response(new Blob([data]).stream().pipeThrough(
-    new DecompressionStream(encoding))).arrayBuffer();
+    new DecompressionStream(encoding),
+  )).arrayBuffer();
 };
 
 /**
@@ -228,7 +229,9 @@ GenInfo.parseExifUserComment = function (buffer, start, length) {
       // Value offset (UNDEFINED type, count > 4 means offset is stored)
       const valueOffset = count > 4 ? getU32(entryOff + 8) : entryOff + 8;
       const commentBytes = new Uint8Array(buffer, view.byteOffset + valueOffset, Math.min(
-        count, buffer.byteLength - view.byteOffset - valueOffset));
+        count,
+        buffer.byteLength - view.byteOffset - valueOffset,
+      ));
 
       // First 8 bytes are charset identifier
       const charset = String.fromCharCode(...commentBytes.subarray(0, 8)).replace(/\0/g, "");
@@ -323,14 +326,20 @@ GenInfo.decodeStealthData = async function (blob) {
         rgbBytes = await GenInfo.decompress(rgbBytes, "gzip");
       }
       const text = decoder.decode(rgbBytes);
-      payloads.push({keyword: "RGB encoded", text: text});
+      payloads.push({
+        keyword: "RGB encoded",
+        text: text,
+      });
     }
     if (alphaState === State.FINISHED && alphaByteCount > 0) {
       if (alphaPayloadCompressed) {
         alphaBytes = await GenInfo.decompress(alphaBytes, "gzip");
       }
       const text = decoder.decode(alphaBytes);
-      payloads.push({keyword: "Alpha encoded", text: text});
+      payloads.push({
+        keyword: "Alpha encoded",
+        text: text,
+      });
     }
     return payloads;
   };
