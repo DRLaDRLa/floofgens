@@ -12,6 +12,7 @@ module Maintenance
       before_action :reject_bearer_auth
       before_action :ensure_old_enough, only: %i[new create]
       before_action :load_import, only: %i[show destroy confirm resume]
+      before_action :moderator_only, only: :index
 
       # Per user, not per import record.
       UPLOAD_LIMIT = 10
@@ -23,6 +24,13 @@ module Maintenance
       MIN_ACCOUNT_AGE = 1.day
 
       ONE_IMPORT_MESSAGE = "Each account can import one backup, and you've already started yours."
+
+      def index
+        @data_imports = UserDataImport.includes(:user).search(search_params).paginate(params[:page], limit: params[:limit])
+        respond_with(@data_imports) do |format|
+          format.json { render json: @data_imports.map { |import| index_json(import) } }
+        end
+      end
 
       def show
         respond_with(@import) do |format|
@@ -157,6 +165,25 @@ module Maintenance
                                  file_name created_at queued_at started_at finished_at]).merge(
                                    "preview" => @import.preview, "results" => @import.results,
                                  )
+      end
+
+      def search_params
+        permit_search_params %i[creator_name creator_id status]
+      end
+
+      def index_json(import)
+        {
+          id: import.id,
+          user_id: import.user_id,
+          status: import.status,
+          created_at: import.created_at,
+          updated_at: import.updated_at,
+          error_message: import.error_message,
+          favorites_total: import.favorites_total,
+          favorites_imported: import.favorites_imported,
+          sets_total: import.sets_total,
+          sets_imported: import.sets_imported,
+        }
       end
     end
   end
