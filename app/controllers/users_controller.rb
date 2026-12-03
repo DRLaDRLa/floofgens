@@ -19,7 +19,7 @@ class UsersController < ApplicationController
       @users = User.search(search_params).includes(:user_status).paginate(params[:page], limit: params[:limit], search_count: params[:search])
       respond_with(@users) do |format|
         format.json do
-          render json: @users.to_json
+          render json: UserBlueprint.render_as_hash(@users)
           expires_in params[:expiry].to_i.days if params[:expiry]
         end
       end
@@ -37,7 +37,9 @@ class UsersController < ApplicationController
         @staff_wikis = StaffWiki.joins(:references).where(references: { related_type: "User", related_id: @user.id }).distinct
       end
     end
-    respond_with(@user, methods: @user.full_attributes)
+    respond_with(@user) do |format|
+      format.json { render json: UserBlueprint.render_as_hash(@user, view: :full) }
+    end
   end
 
   def new
@@ -64,7 +66,8 @@ class UsersController < ApplicationController
 
   def me
     user = CurrentUser.user
-    respond_with(user, methods: user.full_attributes) do |format|
+    respond_with(user) do |format|
+      format.json { render json: UserBlueprint.render_as_hash(user, view: :full) }
       format.html do
         next render_404 if user.is_logged_out?
         redirect_to(user_path(user))
@@ -91,7 +94,9 @@ class UsersController < ApplicationController
     @presenter = UserPresenter.new(@user)
 
     @page = WikiPage.titled("floof:upload_limit").presence || WikiPage.new(body: "Wiki page \"floof:upload_limit\" not found.")
-    respond_with(@user, methods: @user.full_attributes)
+    respond_with(@user) do |format|
+      format.json { render json: UserBlueprint.render_as_hash(@user, view: :full) }
+    end
   end
 
   # Toggles a user's ability to upload posts.
