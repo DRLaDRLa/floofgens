@@ -1,0 +1,40 @@
+<div id="c-data-imports">
+  <div id="a-index">
+    <h1>User Data Imports</h1>
+
+    <%= render "search" %>
+    <table class="striped">
+      <thead>
+        <tr>
+          <th width="12%">User</th>
+          <th width="10%">Status</th>
+          <th width="12%">Created At</th>
+          <th width="26%">Error Message</th>
+          <th width="10%">Original Favs</th>
+          <th width="10%">Imported Favs</th>
+          <th width="10%">Original Sets</th>
+          <th width="10%">Imported Sets</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @data_imports.each do |import| %>
+          <tr>
+            <td><%= link_to_user import.user %></td>
+            <td><%= import.status %></td>
+            <td><%= compact_time import.created_at %></td>
+            <td><%= import.error_message %></td>
+            <td><%= import.favorites_total %></td>
+            <td><%= import.favorites_imported %></td>
+            <td><%= import.sets_total %></td>
+            <td><%= import.sets_imported %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%= render PaginatorComponent.new(records: @data_imports) %>
+  </div>
+</div>
+
+<% content_for(:page_title) do %>
+  User Data Imports
+<% end %>

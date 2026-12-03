@@ -282,4 +282,83 @@ RSpec.describe Maintenance::User::DataImportsController do
       end
     end
   end
+
+  describe "GET /maintenance/user/data_imports" do
+    let(:member)    { create(:user) }
+    let(:janitor)   { create(:janitor_user) }
+    let(:moderator) { create(:moderator_user) }
+
+    context "as anonymous" do
+      it "redirects HTML to the login page" do
+        get maintenance_user_data_imports_path
+        expect(response).to redirect_to(new_session_path(url: maintenance_user_data_imports_path))
+      end
+
+      it "returns 403 for JSON" do
+        get maintenance_user_data_imports_path(format: :json)
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    it "returns 403 for a janitor" do
+      sign_in_as janitor
+      get maintenance_user_data_imports_path
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "returns 403 for a member" do
+      sign_in_as member
+      get maintenance_user_data_imports_path
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    context "as a moderator" do
+      let(:other_user) { create(:user) }
+
+      let!(:completed_import) do
+        create(:user_data_import, user: member, status: "completed",
+                                  preview: { "favorites" => { "total" => 5 }, "sets" => { "total" => 2 } },
+                                  results: { "favorites" => { "imported" => 4 }, "sets" => { "created" => [1], "merged" => [2] } })
+      end
+      let!(:failed_import) do
+        create(:user_data_import, user: other_user, status: "failed", error_message: "boom", preview: {}, results: {})
+      end
+
+      before { sign_in_as moderator }
+
+      it "returns 200" do
+        get maintenance_user_data_imports_path
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "returns a JSON array" do
+        get maintenance_user_data_imports_path(format: :json)
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to be_an(Array)
+      end
+
+      it "renders rows with and without preview/results data" do
+        get maintenance_user_data_imports_path
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("boom")
+      end
+
+      it "does not expose backup contents in JSON" do
+        get maintenance_user_data_imports_path(format: :json)
+        row = response.parsed_body.find { |r| r["id"] == completed_import.id }
+        expect(row).to include("favorites_total" => 5, "favorites_imported" => 4, "sets_total" => 2, "sets_imported" => 2)
+        expect(row.keys).not_to include("results", "preview")
+      end
+
+      it "filters by status" do
+        get maintenance_user_data_imports_path(format: :json, search: { status: "failed" })
+        expect(response.parsed_body.pluck("id")).to eq([failed_import.id])
+      end
+
+      it "filters by creator" do
+        get maintenance_user_data_imports_path(format: :json, search: { creator_name: member.name })
+        expect(response.parsed_body.pluck("id")).to eq([completed_import.id])
+      end
+    end
+  end
 end

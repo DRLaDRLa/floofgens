@@ -213,4 +213,30 @@ class UserDataImport < ApplicationRecord
   def any_writes?
     reindex_generation > 0 || results.dig("profile", "changed").present?
   end
+
+  def favorites_total
+    preview&.dig("favorites", "total")
+  end
+
+  def favorites_imported
+    results&.dig("favorites", "imported")
+  end
+
+  def sets_total
+    preview&.dig("sets", "total")
+  end
+
+  def sets_imported
+    %w[created merged].sum { |key| results&.dig("sets", key)&.size || 0 }
+  end
+
+  def self.search(params)
+    q = super
+
+    q = q.where_user(:user_id, :creator, params)
+
+    q = q.attribute_matches(:status, params[:status])
+
+    q.apply_basic_order(params)
+  end
 end
