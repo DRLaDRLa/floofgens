@@ -1,0 +1,34 @@
+# frozen_string_literal: true
+
+class PostViewStat < ApplicationRecord
+  validates :post_id, presence: true, uniqueness: true
+  validates :total_views, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validates :daily_views, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validates :daily_on, presence: true, if: -> { daily_views.to_i > 0 }
+
+  # [total, daily] views for one post
+  def self.value_for(id)
+    total, daily, on = PostViewStat.where(post_id: id).pick(:total_views, :daily_views, :daily_on)
+    [total.to_i, on == PostViews.today ? daily.to_i : 0]
+  end
+
+  # Total views for one post
+  def self.total_for(id)
+    PostViewStat.where(post_id: id).pick(:total_views).to_i
+  end
+
+  # { post_id => total_views }, for a batch of post ids.
+  def self.totals_for(post_ids)
+    return {} if post_ids.empty?
+    where(post_id: post_ids).pluck(:post_id, :total_views).to_h
+  end
+
+  # Atomically claims up to `limit` dirty rows (clears the flag, returns the id)
+  def self.claim_dirty!(limit)
+    connection.select_values(<<~SQL.squish).map(&:to_i)
+      UPDATE post_view_stats SET index_dirty = FALSE
+      WHERE post_id IN (SELECT post_id FROM post_view_stats WHERE index_dirty ORDER BY post_id LIMIT #{Integer(limit)} FOR UPDATE SKIP LOCKED)
+      RETURNING post_id
+    SQL
+  end
+end

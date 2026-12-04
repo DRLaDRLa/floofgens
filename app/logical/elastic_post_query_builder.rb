@@ -131,6 +131,8 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     "duration_asc" => [{ duration: :asc }, { id: :asc }],
     "favcount" => [{ fav_count: :desc }, { id: :desc }],
     "favcount_asc" => [{ fav_count: :asc }, { id: :asc }],
+    "viewcount" => [{ view_count: { order: :desc, missing: 0, unmapped_type: "long" } }, { id: :desc }],
+    "viewcount_asc" => [{ view_count: { order: :asc, missing: 0, unmapped_type: "long" } }, { id: :asc }],
     "created" => [{ created_at: :desc }],
     "created_asc" => [{ created_at: :asc }],
     "updated" => [{ updated_at: :desc }, { id: :desc }],
@@ -171,6 +173,7 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     add_array_range_relation(:duration, :duration)
     add_array_range_relation(:score, :score)
     add_array_range_relation(:fav_count, :fav_count)
+    add_array_range_relation(:view_count, :view_count)
     add_array_range_relation(:filesize, :file_size)
     add_array_range_relation(:change_seq, :change_seq)
     add_array_range_relation(:date, :created_at)

@@ -228,6 +228,7 @@
       history.replaceState({}, "", <%= post_path(@post, q: params[:q]).to_json.html_safe %>);
     <% end -%>
   <% end %>
+  <%= render "posts/partials/show/view_challenge" %>
 </div></div>
 
 <% content_for(:page_title) do %>

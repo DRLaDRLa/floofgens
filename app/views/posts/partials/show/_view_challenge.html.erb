@@ -1,0 +1,9 @@
+<% if @view_challenge %>
+  <%= javascript_tag("window.__pvc = function () { #{@view_challenge.js} };", nonce: true) %>
+  <span id="post-view-challenge" hidden
+        data-endpoint="<%= post_view_path(@post) %>"
+        data-iat="<%= @view_challenge.iat %>"
+        data-proof="<%= @view_challenge.proof %>"
+        data-dwell="<%= PostViews.dwell_seconds %>"
+        <% if @view_challenge.uid %>data-uid="<%= @view_challenge.uid %>"<% end %>></span>
+<% end %>

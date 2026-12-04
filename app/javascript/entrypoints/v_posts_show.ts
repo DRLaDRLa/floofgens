@@ -24,6 +24,7 @@ import Recommended from "@/pages/posts/show/Recommended";
 import RemoveFromSetLinks from "@/pages/posts/show/RemoveFromSetLinks";
 import TagEditor from "@/pages/posts/show/TagEditor";
 import PostResizer from "@/pages/posts/show/Resizer";
+import PostViewCounter from "@/pages/posts/show/ViewCounter";
 import SwipeGestureHandler from "@/pages/posts/show/SwipeGestureHandler";
 import PostVideo from "@/pages/posts/show/Video";
 
@@ -39,6 +40,7 @@ State.onReady(() => {
   void PostResizer.instance;
   void SwipeGestureHandler.instance;
   void PostVideo.instance;
+  void PostViewCounter.instance;
 
   void AddToPoolDialog.instance;
   void AddToSetDialog.instance;
