@@ -51,6 +51,10 @@ class PostDeletion < ApplicationRecord
 
       q.apply_basic_order(params)
     end
+
+    def default_order
+      order(created_at: :desc)
+    end
   end
 
   extend SearchMethods
