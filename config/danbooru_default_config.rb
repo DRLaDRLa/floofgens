@@ -1083,6 +1083,26 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
     def redis_url
     end
 
+    # Redis instance for post view counters. Leave nil to disable view counting entirely.
+    # It MUST be a dedicated instance configured with `maxmemory` + `maxmemory-policy allkeys-lru`
+    # and no persistence: never point it at redis_url, which holds Sidekiq's queues (eviction there loses jobs).
+    def post_views_redis_url
+    end
+
+    # Cap on HyperLogLogs created per UTC day; views for posts without one are dropped once reached.
+    def post_views_max_new_hll_per_day
+      300_000
+    end
+
+    # Per-IP limits on POST /posts/:id/view (all attempts / failed proofs), per minute.
+    def post_views_hits_per_minute
+      120
+    end
+
+    def post_views_failures_per_minute
+      10
+    end
+
     def bypass_upload_whitelist?(user)
       user.is_admin?
     end

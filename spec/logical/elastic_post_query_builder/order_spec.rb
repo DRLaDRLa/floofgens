@@ -30,6 +30,18 @@ RSpec.describe ElasticPostQueryBuilder do
       expect(build_query("order:favcount").order).to eq([{ fav_count: :desc }, { id: :desc }])
     end
 
+    context "when staff" do
+      before { CurrentUser.user = create(:admin_user) }
+
+      it "sorts by view count, treating missing as zero, for order:viewcount" do
+        expect(build_query("order:viewcount").order).to eq([{ view_count: { order: :desc, missing: 0, unmapped_type: "long" } }, { id: :desc }])
+      end
+
+      it "sorts ascending for order:viewcount_asc" do
+        expect(build_query("order:viewcount_asc").order).to eq([{ view_count: { order: :asc, missing: 0, unmapped_type: "long" } }, { id: :asc }])
+      end
+    end
+
     it "sets order to created_at desc for order:created" do
       expect(build_query("order:created").order).to eq([{ created_at: :desc }])
     end

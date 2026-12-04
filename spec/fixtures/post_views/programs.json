@@ -1,0 +1,802 @@
+[
+  {
+    "js": "var x=1348877356>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^3857696520)>>>0;x=(x+273644586)>>>0;x=(x^(x>>>15))>>>0;x=(x^(x>>>31))>>>0;x=((x<<18)|(x>>>14))>>>0;x=(x+document.nodeType)>>>0;x=((x<<21)|(x>>>11))>>>0;return x>>>0;",
+    "answer": "3986587234"
+  },
+  {
+    "js": "var x=2514147956>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,2513253993)>>>0;x=(x+1480720593)>>>0;x=((x<<12)|(x>>>20))>>>0;x=(x^(x>>>31))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<4)|(x>>>28))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "1221462084"
+  },
+  {
+    "js": "var x=3976207066>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+2400677299)>>>0;x=(x^(x>>>6))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+2846980223)>>>0;x=(x+2874852216)>>>0;return x>>>0;",
+    "answer": "3539210918"
+  },
+  {
+    "js": "var x=993594854>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^1470127902)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^1353900262)>>>0;x=((x<<12)|(x>>>20))>>>0;x=(x^2888845973)>>>0;return x>>>0;",
+    "answer": "388454743"
+  },
+  {
+    "js": "var x=3247683764>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<27)|(x>>>5))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,537848493)>>>0;x=(x+788215473)>>>0;x=(x^4139311827)>>>0;x=(x+document.nodeType)>>>0;x=(x+3152602995)>>>0;return x>>>0;",
+    "answer": "3299732349"
+  },
+  {
+    "js": "var x=3251639806>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>27))>>>0;x=(x+1835908838)>>>0;x=(x+1846993737)>>>0;x=(x^3420253244)>>>0;x=(x+1448290250)>>>0;x=Math.imul(x,3447817463)>>>0;x=(x+(window===window.window?1:0))>>>0;return x>>>0;",
+    "answer": "3550313108"
+  },
+  {
+    "js": "var x=2089103994>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,3475331429)>>>0;x=(x^3358840125)>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,2283559949)>>>0;x=(x+963031027)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;return x>>>0;",
+    "answer": "440002975"
+  },
+  {
+    "js": "var x=3635177894>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+4076184876)>>>0;x=((x<<8)|(x>>>24))>>>0;x=(x^3428833604)>>>0;x=(x^(x>>>8))>>>0;x=(x^(x>>>31))>>>0;x=(x+(window===window.window?1:0))>>>0;return x>>>0;",
+    "answer": "1849594956"
+  },
+  {
+    "js": "var x=4007238556>>>0;x=(x+document.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^3359444413)>>>0;x=((x<<5)|(x>>>27))>>>0;x=(x+1852363223)>>>0;x=(x^(x>>>30))>>>0;x=((x<<10)|(x>>>22))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "3998509428"
+  },
+  {
+    "js": "var x=3178755136>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+734812109)>>>0;x=(x^3091993120)>>>0;x=((x<<23)|(x>>>9))>>>0;x=(x^(x>>>30))>>>0;return x>>>0;",
+    "answer": "405308463"
+  },
+  {
+    "js": "var x=806553999>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,4047393029)>>>0;x=(x+3015564419)>>>0;x=((x<<14)|(x>>>18))>>>0;x=(x+document.nodeType)>>>0;x=(x+1615909530)>>>0;x=Math.imul(x,2351043673)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;return x>>>0;",
+    "answer": "1706165149"
+  },
+  {
+    "js": "var x=1357051230>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^2289672357)>>>0;x=(x^(x>>>25))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+3945079377)>>>0;x=(x^3636511349)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^960923128)>>>0;return x>>>0;",
+    "answer": "575025187"
+  },
+  {
+    "js": "var x=1011999059>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<27)|(x>>>5))>>>0;x=(x+408900209)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^4265462122)>>>0;x=(x^(x>>>23))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "1148987529"
+  },
+  {
+    "js": "var x=2904705074>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,161176079)>>>0;x=(x^(x>>>25))>>>0;x=((x<<8)|(x>>>24))>>>0;x=(x+1695011694)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>5))>>>0;return x>>>0;",
+    "answer": "2204817033"
+  },
+  {
+    "js": "var x=3124710581>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<25)|(x>>>7))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=((x<<18)|(x>>>14))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^1011482309)>>>0;return x>>>0;",
+    "answer": "3243787025"
+  },
+  {
+    "js": "var x=170536540>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=Math.imul(x,1650928439)>>>0;x=((x<<17)|(x>>>15))>>>0;x=(x^3183414479)>>>0;x=(x+2938721949)>>>0;x=(x+2865779543)>>>0;x=Math.imul(x,2817558883)>>>0;x=Math.imul(x,1127770859)>>>0;return x>>>0;",
+    "answer": "2645262866"
+  },
+  {
+    "js": "var x=2700848143>>>0;x=(x+document.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>31))>>>0;x=(x+3421457169)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>11))>>>0;x=((x<<15)|(x>>>17))>>>0;x=Math.imul(x,4145113253)>>>0;return x>>>0;",
+    "answer": "905760799"
+  },
+  {
+    "js": "var x=1780700340>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,3242210193)>>>0;x=(x+929851341)>>>0;x=(x^1612856692)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+1431978104)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^(x>>>2))>>>0;return x>>>0;",
+    "answer": "2596695992"
+  },
+  {
+    "js": "var x=1431071198>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<4)|(x>>>28))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^2005579091)>>>0;x=Math.imul(x,510334893)>>>0;x=((x<<16)|(x>>>16))>>>0;x=(x^(x>>>9))>>>0;x=(x^(x>>>30))>>>0;return x>>>0;",
+    "answer": "1646212240"
+  },
+  {
+    "js": "var x=560271571>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<2)|(x>>>30))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^2024649598)>>>0;x=((x<<2)|(x>>>30))>>>0;x=Math.imul(x,2686751163)>>>0;x=Math.imul(x,473338819)>>>0;x=(x+979723750)>>>0;return x>>>0;",
+    "answer": "1689710169"
+  },
+  {
+    "js": "var x=2867380181>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<26)|(x>>>6))>>>0;x=(x+1868991553)>>>0;x=Math.imul(x,2260656959)>>>0;x=((x<<1)|(x>>>31))>>>0;x=(x+document.nodeType)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^2571284265)>>>0;return x>>>0;",
+    "answer": "1325166243"
+  },
+  {
+    "js": "var x=4163016719>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>5))>>>0;x=(x^(x>>>3))>>>0;x=(x^3159328782)>>>0;x=(x+document.nodeType)>>>0;x=(x+2160562080)>>>0;x=((x<<5)|(x>>>27))>>>0;x=(x^(x>>>10))>>>0;return x>>>0;",
+    "answer": "2737331708"
+  },
+  {
+    "js": "var x=3047190317>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>27))>>>0;x=Math.imul(x,893958905)>>>0;x=((x<<13)|(x>>>19))>>>0;x=(x^(x>>>1))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+422670041)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;return x>>>0;",
+    "answer": "2410279398"
+  },
+  {
+    "js": "var x=769188626>>>0;x=(x+document.documentElement.nodeType)>>>0;x=((x<<8)|(x>>>24))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^1834027243)>>>0;x=(x+3024008335)>>>0;x=(x^284406367)>>>0;x=(x^(x>>>31))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "2030264844"
+  },
+  {
+    "js": "var x=2419510532>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^(x>>>22))>>>0;x=((x<<29)|(x>>>3))>>>0;x=Math.imul(x,3515801225)>>>0;x=(x+2270522991)>>>0;x=(x+3676541443)>>>0;x=(x+212014883)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "3966625030"
+  },
+  {
+    "js": "var x=808748704>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^2265595591)>>>0;x=((x<<4)|(x>>>28))>>>0;x=(x^(x>>>12))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^2876154068)>>>0;x=Math.imul(x,2580039949)>>>0;return x>>>0;",
+    "answer": "1699285565"
+  },
+  {
+    "js": "var x=4108755360>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>15))>>>0;x=Math.imul(x,3599459373)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>12))>>>0;x=(x^1756819144)>>>0;x=(x^1493236827)>>>0;x=Math.imul(x,2619580309)>>>0;return x>>>0;",
+    "answer": "3997650180"
+  },
+  {
+    "js": "var x=2419476981>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,1207581073)>>>0;x=(x^4292038795)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,190739877)>>>0;x=(x+3202487323)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;return x>>>0;",
+    "answer": "1301925656"
+  },
+  {
+    "js": "var x=1034386595>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+2621330442)>>>0;x=(x+726803564)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>22))>>>0;x=(x^(x>>>28))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^1690287516)>>>0;return x>>>0;",
+    "answer": "1636321357"
+  },
+  {
+    "js": "var x=1293108389>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<26)|(x>>>6))>>>0;x=(x^(x>>>2))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>8))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^564469756)>>>0;x=(x+1603387724)>>>0;return x>>>0;",
+    "answer": "4210555232"
+  },
+  {
+    "js": "var x=78044874>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>13))>>>0;x=(x^(x>>>7))>>>0;x=((x<<22)|(x>>>10))>>>0;x=Math.imul(x,3899113373)>>>0;x=(x^(x>>>7))>>>0;x=(x^2222939908)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "1705487835"
+  },
+  {
+    "js": "var x=942819593>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+814830904)>>>0;x=(x^3391171402)>>>0;x=(x+3629426534)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+3742533138)>>>0;x=Math.imul(x,728322385)>>>0;x=(x^3511151948)>>>0;return x>>>0;",
+    "answer": "2824852025"
+  },
+  {
+    "js": "var x=4106350884>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,1672251511)>>>0;x=Math.imul(x,2930223077)>>>0;x=((x<<29)|(x>>>3))>>>0;x=(x+document.nodeType)>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,3217930953)>>>0;x=Math.imul(x,618073703)>>>0;return x>>>0;",
+    "answer": "3982597891"
+  },
+  {
+    "js": "var x=3984903510>>>0;x=(x+document.nodeType)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^827482879)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+866785229)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+document.nodeType)>>>0;return x>>>0;",
+    "answer": "276875129"
+  },
+  {
+    "js": "var x=284801648>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>28))>>>0;x=(x^4075701629)>>>0;x=Math.imul(x,842048021)>>>0;x=(x+2264349572)>>>0;x=Math.imul(x,1132155187)>>>0;x=((x<<28)|(x>>>4))>>>0;x=(x+2640811288)>>>0;return x>>>0;",
+    "answer": "2106885435"
+  },
+  {
+    "js": "var x=1717504246>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,3735928135)>>>0;x=(x+3778643720)>>>0;x=((x<<22)|(x>>>10))>>>0;x=(x^266097211)>>>0;x=(x^(x>>>25))>>>0;x=(x^(x>>>10))>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "2912631280"
+  },
+  {
+    "js": "var x=2964362255>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+2593639942)>>>0;x=(x+4054953137)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^3691238021)>>>0;x=(x^(x>>>8))>>>0;x=(x^(x>>>8))>>>0;x=Math.imul(x,1980741871)>>>0;return x>>>0;",
+    "answer": "70889667"
+  },
+  {
+    "js": "var x=1093122292>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>28))>>>0;x=(x^2237432321)>>>0;x=(x^(x>>>7))>>>0;x=((x<<21)|(x>>>11))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>31))>>>0;x=Math.imul(x,2230621059)>>>0;return x>>>0;",
+    "answer": "1485183473"
+  },
+  {
+    "js": "var x=608509860>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+3084210779)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^1345388479)>>>0;x=((x<<4)|(x>>>28))>>>0;x=(x+document.nodeType)>>>0;return x>>>0;",
+    "answer": "3265844433"
+  },
+  {
+    "js": "var x=3408908142>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+3794377901)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>16))>>>0;x=(x^(x>>>27))>>>0;return x>>>0;",
+    "answer": "2908340686"
+  },
+  {
+    "js": "var x=2909308039>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,1296199043)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,328750713)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "1718275139"
+  },
+  {
+    "js": "var x=927162228>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+3769928773)>>>0;x=(x+3975401870)>>>0;x=Math.imul(x,1678612465)>>>0;x=(x^(x>>>5))>>>0;x=(x+document.nodeType)>>>0;x=((x<<1)|(x>>>31))>>>0;return x>>>0;",
+    "answer": "3909375709"
+  },
+  {
+    "js": "var x=3133674480>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+328903431)>>>0;x=(x+2851495007)>>>0;x=(x^(x>>>29))>>>0;x=(x^(x>>>11))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>15))>>>0;x=(x^(x>>>29))>>>0;return x>>>0;",
+    "answer": "2018959470"
+  },
+  {
+    "js": "var x=362756760>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+1020193619)>>>0;x=Math.imul(x,2973021399)>>>0;x=(x+2578733801)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^1184721823)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;return x>>>0;",
+    "answer": "1615679361"
+  },
+  {
+    "js": "var x=27579857>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^3854556140)>>>0;x=Math.imul(x,1454871217)>>>0;x=(x^1858306604)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+2072902230)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "976951971"
+  },
+  {
+    "js": "var x=3106568405>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^793340106)>>>0;x=((x<<11)|(x>>>21))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,2962801947)>>>0;x=(x^(x>>>2))>>>0;x=((x<<12)|(x>>>20))>>>0;return x>>>0;",
+    "answer": "4033585996"
+  },
+  {
+    "js": "var x=2010219036>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>14))>>>0;x=(x^(x>>>28))>>>0;x=(x+document.nodeType)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;return x>>>0;",
+    "answer": "2010144148"
+  },
+  {
+    "js": "var x=2650845736>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<18)|(x>>>14))>>>0;x=((x<<11)|(x>>>21))>>>0;x=(x+1667797314)>>>0;x=(x^1910838632)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,3096935055)>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "4290597905"
+  },
+  {
+    "js": "var x=3613977169>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^2636387369)>>>0;x=Math.imul(x,788342455)>>>0;x=Math.imul(x,3181162385)>>>0;x=(x^3642865928)>>>0;x=(x^(x>>>28))>>>0;x=((x<<23)|(x>>>9))>>>0;x=(x+1780051990)>>>0;return x>>>0;",
+    "answer": "158936516"
+  },
+  {
+    "js": "var x=136496270>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,1586753375)>>>0;x=((x<<28)|(x>>>4))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+document.nodeType)>>>0;x=((x<<20)|(x>>>12))>>>0;return x>>>0;",
+    "answer": "355405607"
+  },
+  {
+    "js": "var x=3478619567>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<6)|(x>>>26))>>>0;x=Math.imul(x,881988535)>>>0;x=(x^(x>>>26))>>>0;x=Math.imul(x,1448429439)>>>0;x=(x^(x>>>29))>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "2130452661"
+  },
+  {
+    "js": "var x=124386228>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^1763824935)>>>0;x=(x^3089377874)>>>0;x=((x<<6)|(x>>>26))>>>0;x=(x^4013074019)>>>0;x=Math.imul(x,4052806139)>>>0;x=(x+document.nodeType)>>>0;x=Math.imul(x,3056864571)>>>0;return x>>>0;",
+    "answer": "192698361"
+  },
+  {
+    "js": "var x=3863099122>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^345969775)>>>0;x=(x^(x>>>20))>>>0;x=(x^1148381836)>>>0;x=((x<<28)|(x>>>4))>>>0;x=(x^(x>>>10))>>>0;x=(x^1643983911)>>>0;x=(x+60041946)>>>0;return x>>>0;",
+    "answer": "3191160261"
+  },
+  {
+    "js": "var x=221092206>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^637660971)>>>0;x=((x<<19)|(x>>>13))>>>0;x=(x^(x>>>7))>>>0;x=(x^(x>>>18))>>>0;x=(x+4017935503)>>>0;x=Math.imul(x,375386533)>>>0;x=(x+288352910)>>>0;return x>>>0;",
+    "answer": "4093743107"
+  },
+  {
+    "js": "var x=3425237884>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^(x>>>26))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^345785128)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>23))>>>0;x=(x^2480084207)>>>0;x=(x^(x>>>1))>>>0;return x>>>0;",
+    "answer": "1859418688"
+  },
+  {
+    "js": "var x=4152283287>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>9))>>>0;x=(x^(x>>>11))>>>0;x=((x<<26)|(x>>>6))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=((x<<11)|(x>>>21))>>>0;x=((x<<8)|(x>>>24))>>>0;x=Math.imul(x,1286668491)>>>0;return x>>>0;",
+    "answer": "3048103425"
+  },
+  {
+    "js": "var x=2058594732>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,2401495539)>>>0;x=(x^(x>>>13))>>>0;x=(x^(x>>>22))>>>0;x=(x^(x>>>12))>>>0;x=Math.imul(x,301827837)>>>0;x=(x^574912477)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "2269401625"
+  },
+  {
+    "js": "var x=598919194>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>14))>>>0;x=(x^(x>>>21))>>>0;x=(x^3330918413)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,818689335)>>>0;x=(x+1666119212)>>>0;return x>>>0;",
+    "answer": "491070505"
+  },
+  {
+    "js": "var x=4276905322>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>3))>>>0;x=((x<<14)|(x>>>18))>>>0;x=(x+2877553143)>>>0;x=(x^(x>>>4))>>>0;x=(x^1216652452)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "1865288205"
+  },
+  {
+    "js": "var x=279634280>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,1636555599)>>>0;x=(x+1939431462)>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<29)|(x>>>3))>>>0;x=(x^(x>>>7))>>>0;return x>>>0;",
+    "answer": "2571403936"
+  },
+  {
+    "js": "var x=3445521691>>>0;x=(x+document.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+4059334849)>>>0;x=(x+4006437797)>>>0;x=(x+1314825775)>>>0;x=(x^1160707225)>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>4))>>>0;return x>>>0;",
+    "answer": "2999249945"
+  },
+  {
+    "js": "var x=3753542144>>>0;x=(x+document.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=(x+404856413)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+1406350704)>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>21))>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "1269782453"
+  },
+  {
+    "js": "var x=1737587428>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+2864139653)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+1717110144)>>>0;x=(x^(x>>>20))>>>0;x=(x^2201221686)>>>0;return x>>>0;",
+    "answer": "4220662570"
+  },
+  {
+    "js": "var x=223229950>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>7))>>>0;x=(x+2646305891)>>>0;x=Math.imul(x,207522671)>>>0;x=((x<<1)|(x>>>31))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+document.nodeType)>>>0;x=(x^523012929)>>>0;return x>>>0;",
+    "answer": "3105074509"
+  },
+  {
+    "js": "var x=441021030>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=Math.imul(x,2083868727)>>>0;x=(x+3235284354)>>>0;x=(x+2169111274)>>>0;x=(x+document.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=(x+2878507495)>>>0;x=(x+407747509)>>>0;return x>>>0;",
+    "answer": "567943603"
+  },
+  {
+    "js": "var x=1071049990>>>0;x=(x+document.nodeType)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^3665259915)>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>14))>>>0;x=(x^(x>>>21))>>>0;x=((x<<28)|(x>>>4))>>>0;x=(x^2200358026)>>>0;return x>>>0;",
+    "answer": "226291072"
+  },
+  {
+    "js": "var x=3873615329>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,3818124947)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,1480886511)>>>0;x=Math.imul(x,2522246915)>>>0;x=((x<<17)|(x>>>15))>>>0;x=(x^(x>>>22))>>>0;return x>>>0;",
+    "answer": "3012783558"
+  },
+  {
+    "js": "var x=3630749008>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,2227106367)>>>0;x=(x^(x>>>17))>>>0;x=Math.imul(x,2592161937)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^3302516430)>>>0;x=(x^115668247)>>>0;return x>>>0;",
+    "answer": "3732943010"
+  },
+  {
+    "js": "var x=54499160>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+4163379176)>>>0;x=(x+1808384305)>>>0;x=((x<<3)|(x>>>29))>>>0;x=(x+968732633)>>>0;x=(x+2790272519)>>>0;x=(x+document.nodeType)>>>0;x=Math.imul(x,2921765479)>>>0;return x>>>0;",
+    "answer": "4166815972"
+  },
+  {
+    "js": "var x=1028775195>>>0;x=(x+document.documentElement.nodeType)>>>0;x=((x<<15)|(x>>>17))>>>0;x=(x^(x>>>15))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^457877805)>>>0;x=(x^2001928491)>>>0;x=Math.imul(x,2213455953)>>>0;x=((x<<2)|(x>>>30))>>>0;return x>>>0;",
+    "answer": "4144205128"
+  },
+  {
+    "js": "var x=3626900913>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=((x<<27)|(x>>>5))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,1458646901)>>>0;x=((x<<13)|(x>>>19))>>>0;x=(x+1795986399)>>>0;x=(x^3051792194)>>>0;return x>>>0;",
+    "answer": "17036263"
+  },
+  {
+    "js": "var x=3601730111>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.nodeType)>>>0;x=((x<<16)|(x>>>16))>>>0;x=(x^521629395)>>>0;x=((x<<20)|(x>>>12))>>>0;return x>>>0;",
+    "answer": "2278643099"
+  },
+  {
+    "js": "var x=3669875185>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+3441947880)>>>0;x=(x^(x>>>1))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+4043674703)>>>0;x=(x+3469443370)>>>0;return x>>>0;",
+    "answer": "3018342338"
+  },
+  {
+    "js": "var x=3725335936>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,1144971039)>>>0;x=(x^(x>>>30))>>>0;x=(x^668623390)>>>0;x=(x^(x>>>30))>>>0;x=Math.imul(x,2797003185)>>>0;x=(x+document.nodeType)>>>0;x=(x+2911551352)>>>0;return x>>>0;",
+    "answer": "2371689650"
+  },
+  {
+    "js": "var x=3920844276>>>0;x=(x+document.nodeType)>>>0;x=Math.imul(x,3229587893)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+576975939)>>>0;x=(x+document.nodeType)>>>0;x=(x+2462158439)>>>0;x=(x^3989170372)>>>0;x=(x^2154460687)>>>0;return x>>>0;",
+    "answer": "3933674813"
+  },
+  {
+    "js": "var x=150730728>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+4134104274)>>>0;x=(x^3148475114)>>>0;x=((x<<12)|(x>>>20))>>>0;x=((x<<13)|(x>>>19))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>25))>>>0;x=(x^3849495659)>>>0;return x>>>0;",
+    "answer": "1241201955"
+  },
+  {
+    "js": "var x=2453018247>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^4241850519)>>>0;x=(x^(x>>>23))>>>0;x=(x+1754127217)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^1880047328)>>>0;return x>>>0;",
+    "answer": "2810072278"
+  },
+  {
+    "js": "var x=2821846940>>>0;x=(x+document.nodeType)>>>0;x=(x+18274889)>>>0;x=(x^(x>>>26))>>>0;x=(x^88647365)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=Math.imul(x,1415360923)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<31)|(x>>>1))>>>0;return x>>>0;",
+    "answer": "1319973400"
+  },
+  {
+    "js": "var x=3089608605>>>0;x=(x+document.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<26)|(x>>>6))>>>0;x=Math.imul(x,3759373001)>>>0;x=Math.imul(x,2466398171)>>>0;x=((x<<13)|(x>>>19))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "4123742342"
+  },
+  {
+    "js": "var x=2734535328>>>0;x=(x+document.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+1878410733)>>>0;x=(x+3266452910)>>>0;x=(x^710132621)>>>0;x=(x^(x>>>24))>>>0;x=Math.imul(x,3867929111)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "791916460"
+  },
+  {
+    "js": "var x=3188124941>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^(x>>>24))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^(x>>>26))>>>0;x=((x<<8)|(x>>>24))>>>0;x=(x^602810508)>>>0;x=(x+document.nodeType)>>>0;x=Math.imul(x,2042409335)>>>0;return x>>>0;",
+    "answer": "2081194093"
+  },
+  {
+    "js": "var x=412405412>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=((x<<6)|(x>>>26))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,2993158749)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^(x>>>17))>>>0;x=Math.imul(x,1324633323)>>>0;return x>>>0;",
+    "answer": "383569455"
+  },
+  {
+    "js": "var x=2792719800>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+1416359790)>>>0;x=(x^2070406317)>>>0;x=(x^1239705750)>>>0;x=(x^1485378939)>>>0;x=(x^(x>>>12))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "2430788410"
+  },
+  {
+    "js": "var x=1024557976>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,2340022495)>>>0;x=Math.imul(x,615797285)>>>0;x=(x+1326848171)>>>0;x=Math.imul(x,2700236601)>>>0;x=((x<<28)|(x>>>4))>>>0;x=(x+document.nodeType)>>>0;x=((x<<6)|(x>>>26))>>>0;return x>>>0;",
+    "answer": "2326685242"
+  },
+  {
+    "js": "var x=2749535363>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+1189112147)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^(x>>>30))>>>0;x=(x^(x>>>26))>>>0;x=(x+document.nodeType)>>>0;x=(x+2063129958)>>>0;x=((x<<29)|(x>>>3))>>>0;return x>>>0;",
+    "answer": "213351274"
+  },
+  {
+    "js": "var x=3921620084>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+2930230759)>>>0;x=Math.imul(x,2203660659)>>>0;x=(x^750813335)>>>0;x=(x^1388066657)>>>0;x=Math.imul(x,946347707)>>>0;x=(x^1830035020)>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "1748088819"
+  },
+  {
+    "js": "var x=1897245210>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+2796471678)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>23))>>>0;x=Math.imul(x,116233463)>>>0;x=(x^672529938)>>>0;x=(x+3353843964)>>>0;return x>>>0;",
+    "answer": "1755711539"
+  },
+  {
+    "js": "var x=219721117>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+1123615130)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,2757142207)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+615747612)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,3067392375)>>>0;return x>>>0;",
+    "answer": "799414930"
+  },
+  {
+    "js": "var x=2734920668>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,1866984009)>>>0;x=(x^443511333)>>>0;x=(x^(x>>>29))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=Math.imul(x,3212280007)>>>0;x=((x<<5)|(x>>>27))>>>0;return x>>>0;",
+    "answer": "1325051577"
+  },
+  {
+    "js": "var x=2511013482>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>25))>>>0;x=Math.imul(x,1912003181)>>>0;x=(x^(x>>>18))>>>0;x=(x^(x>>>13))>>>0;x=(x+998465516)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+398222771)>>>0;return x>>>0;",
+    "answer": "459625912"
+  },
+  {
+    "js": "var x=4161300896>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<11)|(x>>>21))>>>0;x=(x^(x>>>19))>>>0;x=(x^(x>>>22))>>>0;x=Math.imul(x,3221982211)>>>0;x=Math.imul(x,326480627)>>>0;return x>>>0;",
+    "answer": "1785065359"
+  },
+  {
+    "js": "var x=865240561>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+4092392017)>>>0;x=(x^(x>>>20))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+1544246856)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<5)|(x>>>27))>>>0;return x>>>0;",
+    "answer": "1901734192"
+  },
+  {
+    "js": "var x=1467833130>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=((x<<1)|(x>>>31))>>>0;x=(x^(x>>>7))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>25))>>>0;x=((x<<3)|(x>>>29))>>>0;x=(x^4076745138)>>>0;x=(x^3877674930)>>>0;return x>>>0;",
+    "answer": "1759817957"
+  },
+  {
+    "js": "var x=3167051714>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,2777245963)>>>0;x=(x^(x>>>29))>>>0;x=(x^(x>>>9))>>>0;x=Math.imul(x,417968727)>>>0;x=(x^(x>>>17))>>>0;x=(x+1637927640)>>>0;x=(x^(x>>>13))>>>0;return x>>>0;",
+    "answer": "67786713"
+  },
+  {
+    "js": "var x=2315514304>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,2149665185)>>>0;x=(x^1632163338)>>>0;x=(x^82583641)>>>0;x=(x+document.nodeType)>>>0;x=((x<<2)|(x>>>30))>>>0;x=(x^3994155368)>>>0;x=(x+2528410196)>>>0;return x>>>0;",
+    "answer": "3067969901"
+  },
+  {
+    "js": "var x=2141494925>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,3057548631)>>>0;x=(x+3227556409)>>>0;x=Math.imul(x,1811676845)>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,836631895)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^562483378)>>>0;return x>>>0;",
+    "answer": "1940790098"
+  },
+  {
+    "js": "var x=1484900096>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<14)|(x>>>18))>>>0;x=(x^(x>>>13))>>>0;x=Math.imul(x,4020826761)>>>0;x=(x^(x>>>21))>>>0;x=((x<<27)|(x>>>5))>>>0;x=Math.imul(x,2083296843)>>>0;x=(x^(x>>>13))>>>0;return x>>>0;",
+    "answer": "1066359048"
+  },
+  {
+    "js": "var x=2306306859>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.nodeType)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^2390239735)>>>0;x=(x^1973475156)>>>0;x=Math.imul(x,2556683613)>>>0;x=(x^(x>>>8))>>>0;return x>>>0;",
+    "answer": "882202531"
+  },
+  {
+    "js": "var x=348094230>>>0;x=(x+document.nodeType)>>>0;x=Math.imul(x,2995863915)>>>0;x=(x+404977403)>>>0;x=((x<<17)|(x>>>15))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+988220442)>>>0;x=(x^1630828754)>>>0;x=Math.imul(x,15910673)>>>0;return x>>>0;",
+    "answer": "895171920"
+  },
+  {
+    "js": "var x=2405966274>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^3173950455)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=Math.imul(x,3251665049)>>>0;x=((x<<5)|(x>>>27))>>>0;x=(x+496657087)>>>0;return x>>>0;",
+    "answer": "2886842181"
+  },
+  {
+    "js": "var x=3971213364>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,824260379)>>>0;x=Math.imul(x,2791864055)>>>0;x=(x^3064138364)>>>0;x=Math.imul(x,3547252611)>>>0;x=(x^(x>>>30))>>>0;x=(x^(x>>>6))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "1470359293"
+  },
+  {
+    "js": "var x=3733256422>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>21))>>>0;x=(x+652140717)>>>0;x=Math.imul(x,3989276307)>>>0;x=Math.imul(x,1979736647)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<31)|(x>>>1))>>>0;return x>>>0;",
+    "answer": "3542475911"
+  },
+  {
+    "js": "var x=1997014169>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+3108771445)>>>0;x=(x^(x>>>21))>>>0;x=(x^1822896863)>>>0;x=Math.imul(x,1265558811)>>>0;x=(x^60833574)>>>0;x=(x+301984293)>>>0;x=(x^(x>>>31))>>>0;return x>>>0;",
+    "answer": "146877196"
+  },
+  {
+    "js": "var x=2101154178>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<28)|(x>>>4))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+1369940581)>>>0;x=(x^(x>>>5))>>>0;x=((x<<15)|(x>>>17))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;return x>>>0;",
+    "answer": "1410241658"
+  },
+  {
+    "js": "var x=2531119018>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<9)|(x>>>23))>>>0;x=(x^(x>>>27))>>>0;x=(x^4097607854)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,756063905)>>>0;x=Math.imul(x,3674527707)>>>0;return x>>>0;",
+    "answer": "2493728028"
+  },
+  {
+    "js": "var x=566942226>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=(x^2955000396)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>16))>>>0;x=(x^(x>>>9))>>>0;x=(x^(x>>>3))>>>0;x=(x^(x>>>17))>>>0;return x>>>0;",
+    "answer": "2207720705"
+  },
+  {
+    "js": "var x=3376948692>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,1653051923)>>>0;x=((x<<11)|(x>>>21))>>>0;x=(x+document.nodeType)>>>0;x=((x<<16)|(x>>>16))>>>0;x=(x^(x>>>8))>>>0;x=Math.imul(x,3171357105)>>>0;x=(x^3698578909)>>>0;return x>>>0;",
+    "answer": "1841514533"
+  },
+  {
+    "js": "var x=327461478>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+3254308766)>>>0;x=(x+3288514956)>>>0;x=Math.imul(x,2679534313)>>>0;x=(x+1861810454)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>13))>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "127234851"
+  },
+  {
+    "js": "var x=573257744>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>10))>>>0;x=(x^(x>>>18))>>>0;x=((x<<15)|(x>>>17))>>>0;x=(x^(x>>>4))>>>0;x=(x^3424852273)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "484340090"
+  },
+  {
+    "js": "var x=2960310267>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^4044044942)>>>0;x=((x<<28)|(x>>>4))>>>0;x=(x^(x>>>28))>>>0;x=Math.imul(x,887220013)>>>0;x=((x<<14)|(x>>>18))>>>0;x=((x<<2)|(x>>>30))>>>0;x=((x<<18)|(x>>>14))>>>0;return x>>>0;",
+    "answer": "3362744504"
+  },
+  {
+    "js": "var x=84507398>>>0;x=(x+document.nodeType)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+1544796585)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<31)|(x>>>1))>>>0;x=Math.imul(x,906779043)>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>21))>>>0;return x>>>0;",
+    "answer": "3637680262"
+  },
+  {
+    "js": "var x=2161108195>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,1969093685)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^3932863176)>>>0;x=(x^(x>>>19))>>>0;x=(x^737885562)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^4120333376)>>>0;return x>>>0;",
+    "answer": "2670203063"
+  },
+  {
+    "js": "var x=1769887019>>>0;x=(x+document.nodeType)>>>0;x=(x^3370691866)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=((x<<4)|(x>>>28))>>>0;x=Math.imul(x,2047920399)>>>0;x=(x^3951217889)>>>0;x=(x^1345983052)>>>0;x=Math.imul(x,3257173945)>>>0;return x>>>0;",
+    "answer": "2791095539"
+  },
+  {
+    "js": "var x=4031665921>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<3)|(x>>>29))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,1508051441)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,1266246481)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=((x<<12)|(x>>>20))>>>0;return x>>>0;",
+    "answer": "1011891256"
+  },
+  {
+    "js": "var x=3094053190>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^355499460)>>>0;x=(x^(x>>>19))>>>0;x=(x+3814376256)>>>0;x=((x<<30)|(x>>>2))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^3634755973)>>>0;return x>>>0;",
+    "answer": "1015566863"
+  },
+  {
+    "js": "var x=2767682141>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,29696491)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=(x+3226662826)>>>0;x=((x<<9)|(x>>>23))>>>0;x=(x+document.nodeType)>>>0;return x>>>0;",
+    "answer": "953467206"
+  },
+  {
+    "js": "var x=97407039>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,3377156737)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+704981141)>>>0;x=(x+757001634)>>>0;x=(x^(x>>>11))>>>0;x=(x+document.nodeType)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "1645546140"
+  },
+  {
+    "js": "var x=2124495660>>>0;x=(x+document.nodeType)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^3103957281)>>>0;x=(x^2403287672)>>>0;x=(x+45456918)>>>0;x=(x^715189478)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;return x>>>0;",
+    "answer": "1643289189"
+  },
+  {
+    "js": "var x=2584798560>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^2599417361)>>>0;x=(x+400831156)>>>0;x=(x^(x>>>23))>>>0;x=(x^(x>>>15))>>>0;x=((x<<29)|(x>>>3))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;return x>>>0;",
+    "answer": "52195057"
+  },
+  {
+    "js": "var x=3192606881>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^3216340615)>>>0;x=(x^(x>>>8))>>>0;x=(x^1137587971)>>>0;x=Math.imul(x,1607585867)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>31))>>>0;return x>>>0;",
+    "answer": "148085370"
+  },
+  {
+    "js": "var x=2015006945>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=((x<<23)|(x>>>9))>>>0;x=(x^3885706096)>>>0;x=Math.imul(x,3905097173)>>>0;x=((x<<27)|(x>>>5))>>>0;x=(x^(x>>>19))>>>0;x=(x+2979482246)>>>0;x=(x^(x>>>29))>>>0;return x>>>0;",
+    "answer": "1988137020"
+  },
+  {
+    "js": "var x=3054826541>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,3605506041)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^1484041039)>>>0;x=(x^3239581590)>>>0;x=Math.imul(x,249368221)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<5)|(x>>>27))>>>0;return x>>>0;",
+    "answer": "222984933"
+  },
+  {
+    "js": "var x=1661659416>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^1184700463)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<26)|(x>>>6))>>>0;x=((x<<14)|(x>>>18))>>>0;x=((x<<25)|(x>>>7))>>>0;x=(x^2867870563)>>>0;x=Math.imul(x,181004113)>>>0;return x>>>0;",
+    "answer": "2335266627"
+  },
+  {
+    "js": "var x=1613109184>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^179742883)>>>0;x=((x<<12)|(x>>>20))>>>0;x=(x^307028229)>>>0;x=Math.imul(x,708956451)>>>0;x=((x<<19)|(x>>>13))>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,608778453)>>>0;return x>>>0;",
+    "answer": "472609543"
+  },
+  {
+    "js": "var x=287066150>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<6)|(x>>>26))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^2271640876)>>>0;x=(x+3223074308)>>>0;x=((x<<17)|(x>>>15))>>>0;x=(x^(x>>>16))>>>0;x=(x+3716141015)>>>0;return x>>>0;",
+    "answer": "131791697"
+  },
+  {
+    "js": "var x=570698716>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,1842701633)>>>0;x=Math.imul(x,3704319775)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=Math.imul(x,3032805283)>>>0;x=(x^2563918438)>>>0;return x>>>0;",
+    "answer": "1961010528"
+  },
+  {
+    "js": "var x=3246956553>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>12))>>>0;x=(x^3058760182)>>>0;x=(x^(x>>>21))>>>0;x=(x^(x>>>24))>>>0;x=(x+918027625)>>>0;x=Math.imul(x,3480350925)>>>0;return x>>>0;",
+    "answer": "3961315336"
+  },
+  {
+    "js": "var x=2132965511>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>30))>>>0;x=(x^4126341688)>>>0;x=((x<<10)|(x>>>22))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^3592995303)>>>0;x=((x<<25)|(x>>>7))>>>0;x=(x+1252454806)>>>0;return x>>>0;",
+    "answer": "1909405285"
+  },
+  {
+    "js": "var x=1040961008>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>14))>>>0;x=Math.imul(x,1956690835)>>>0;x=Math.imul(x,2552029533)>>>0;x=(x^4044206081)>>>0;x=(x^(x>>>9))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "4268655647"
+  },
+  {
+    "js": "var x=3604591962>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,1335373625)>>>0;x=(x+document.nodeType)>>>0;x=((x<<31)|(x>>>1))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+2512706172)>>>0;x=(x^667699548)>>>0;x=Math.imul(x,2003132895)>>>0;return x>>>0;",
+    "answer": "3521020262"
+  },
+  {
+    "js": "var x=2382971984>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+document.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=(x+1397642859)>>>0;x=((x<<20)|(x>>>12))>>>0;x=(x+document.nodeType)>>>0;x=(x^3277384242)>>>0;x=Math.imul(x,2633119237)>>>0;return x>>>0;",
+    "answer": "1720852080"
+  },
+  {
+    "js": "var x=3189548367>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>6))>>>0;x=((x<<31)|(x>>>1))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+683018335)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=((x<<17)|(x>>>15))>>>0;return x>>>0;",
+    "answer": "3888909904"
+  },
+  {
+    "js": "var x=212104168>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>15))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^1503723756)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<15)|(x>>>17))>>>0;x=(x^(x>>>2))>>>0;x=(x+document.nodeType)>>>0;return x>>>0;",
+    "answer": "2551087147"
+  },
+  {
+    "js": "var x=382572535>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<2)|(x>>>30))>>>0;x=(x^(x>>>6))>>>0;x=(x+document.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.nodeType)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "1515895647"
+  },
+  {
+    "js": "var x=3857835654>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>26))>>>0;x=((x<<20)|(x>>>12))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<13)|(x>>>19))>>>0;x=(x^2286945632)>>>0;x=Math.imul(x,1309505329)>>>0;return x>>>0;",
+    "answer": "4071377037"
+  },
+  {
+    "js": "var x=2448693253>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<7)|(x>>>25))>>>0;x=Math.imul(x,3892912989)>>>0;x=(x^(x>>>30))>>>0;x=(x+4294141521)>>>0;x=(x+2116425226)>>>0;x=(x^(x>>>30))>>>0;x=((x<<12)|(x>>>20))>>>0;return x>>>0;",
+    "answer": "408450407"
+  },
+  {
+    "js": "var x=100188365>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,4141060633)>>>0;x=Math.imul(x,199602957)>>>0;x=(x^3935039364)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,3327433521)>>>0;x=((x<<8)|(x>>>24))>>>0;x=(x+1172649625)>>>0;return x>>>0;",
+    "answer": "3804084124"
+  },
+  {
+    "js": "var x=3482110921>>>0;x=(x+document.nodeType)>>>0;x=(x^465986601)>>>0;x=(x^2174527229)>>>0;x=(x^(x>>>10))>>>0;x=(x+3387602369)>>>0;x=(x+3043467222)>>>0;x=Math.imul(x,1222943621)>>>0;x=(x+47114623)>>>0;return x>>>0;",
+    "answer": "1408778886"
+  },
+  {
+    "js": "var x=1265269007>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>3))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+4102057574)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+2404902995)>>>0;x=(x^2679237780)>>>0;return x>>>0;",
+    "answer": "1517183468"
+  },
+  {
+    "js": "var x=18282887>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,2689558027)>>>0;x=(x+199315254)>>>0;x=((x<<18)|(x>>>14))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+1652465426)>>>0;x=Math.imul(x,2010915281)>>>0;x=(x+1580928173)>>>0;return x>>>0;",
+    "answer": "2077114910"
+  },
+  {
+    "js": "var x=2526753174>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,2566541117)>>>0;x=(x^(x>>>5))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,2023468333)>>>0;x=(x^(x>>>2))>>>0;return x>>>0;",
+    "answer": "236043292"
+  },
+  {
+    "js": "var x=728567824>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^497055103)>>>0;x=(x^(x>>>17))>>>0;x=(x+2421573500)>>>0;x=(x^2231362659)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=Math.imul(x,2321657233)>>>0;x=(x+3136488652)>>>0;return x>>>0;",
+    "answer": "3253522940"
+  },
+  {
+    "js": "var x=2989189118>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^4091470704)>>>0;x=(x+2497596102)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^216232164)>>>0;x=(x+422411356)>>>0;x=(x^(x>>>29))>>>0;return x>>>0;",
+    "answer": "4083032895"
+  },
+  {
+    "js": "var x=1713981020>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>19))>>>0;x=(x^3599798409)>>>0;x=(x^(x>>>20))>>>0;x=(x^(x>>>8))>>>0;x=(x+document.nodeType)>>>0;x=(x^3523184615)>>>0;x=(x+595023089)>>>0;return x>>>0;",
+    "answer": "2238596135"
+  },
+  {
+    "js": "var x=2260078278>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^553527602)>>>0;x=((x<<25)|(x>>>7))>>>0;x=(x^577511705)>>>0;x=(x+556353424)>>>0;x=Math.imul(x,2924206279)>>>0;x=((x<<1)|(x>>>31))>>>0;x=(x+3222238123)>>>0;return x>>>0;",
+    "answer": "1373145408"
+  },
+  {
+    "js": "var x=348721285>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+2042052399)>>>0;x=((x<<12)|(x>>>20))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>18))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<17)|(x>>>15))>>>0;x=(x+2630611133)>>>0;return x>>>0;",
+    "answer": "1886911155"
+  },
+  {
+    "js": "var x=348384547>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<21)|(x>>>11))>>>0;x=((x<<13)|(x>>>19))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^696483523)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<4)|(x>>>28))>>>0;x=((x<<25)|(x>>>7))>>>0;return x>>>0;",
+    "answer": "1867618634"
+  },
+  {
+    "js": "var x=1501617346>>>0;x=(x+document.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=((x<<20)|(x>>>12))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^3245246330)>>>0;x=Math.imul(x,3219136613)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^(x>>>17))>>>0;return x>>>0;",
+    "answer": "2182220029"
+  },
+  {
+    "js": "var x=1600145116>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.nodeType)>>>0;x=(x^1680497434)>>>0;x=(x+2093971014)>>>0;x=Math.imul(x,3520194897)>>>0;x=(x^3308507050)>>>0;x=(x^(x>>>13))>>>0;x=(x^1953671906)>>>0;return x>>>0;",
+    "answer": "4110320954"
+  },
+  {
+    "js": "var x=433034251>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.nodeType)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<19)|(x>>>13))>>>0;x=((x<<12)|(x>>>20))>>>0;x=(x^1801711238)>>>0;x=Math.imul(x,2744610219)>>>0;x=(x^3701335622)>>>0;return x>>>0;",
+    "answer": "1543527544"
+  },
+  {
+    "js": "var x=1954821776>>>0;x=(x+document.documentElement.nodeType)>>>0;x=((x<<17)|(x>>>15))>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,601293443)>>>0;x=Math.imul(x,2609159577)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,794354811)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;return x>>>0;",
+    "answer": "292757321"
+  },
+  {
+    "js": "var x=2967203017>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<17)|(x>>>15))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=((x<<15)|(x>>>17))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,25643447)>>>0;return x>>>0;",
+    "answer": "3590765451"
+  },
+  {
+    "js": "var x=1367299259>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=((x<<20)|(x>>>12))>>>0;x=Math.imul(x,2944698145)>>>0;x=(x^(x>>>22))>>>0;x=(x^(x>>>3))>>>0;return x>>>0;",
+    "answer": "2485093111"
+  },
+  {
+    "js": "var x=3350393666>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+document.nodeType)>>>0;x=Math.imul(x,3060862817)>>>0;x=(x^2113838125)>>>0;x=(x+document.nodeType)>>>0;x=((x<<22)|(x>>>10))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^1178896124)>>>0;return x>>>0;",
+    "answer": "3170836396"
+  },
+  {
+    "js": "var x=230199314>>>0;x=(x+document.nodeType)>>>0;x=(x+566781092)>>>0;x=((x<<25)|(x>>>7))>>>0;x=(x^(x>>>5))>>>0;x=((x<<22)|(x>>>10))>>>0;x=(x+3204205787)>>>0;x=(x+document.nodeType)>>>0;x=(x+(window===window.window?1:0))>>>0;return x>>>0;",
+    "answer": "949729379"
+  },
+  {
+    "js": "var x=1044924683>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>7))>>>0;x=((x<<4)|(x>>>28))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>16))>>>0;x=Math.imul(x,1635751191)>>>0;x=((x<<10)|(x>>>22))>>>0;return x>>>0;",
+    "answer": "2893684854"
+  },
+  {
+    "js": "var x=2743451256>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,215397093)>>>0;x=(x+document.nodeType)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+2751361547)>>>0;x=((x<<14)|(x>>>18))>>>0;x=(x^1535881560)>>>0;x=(x^3584009215)>>>0;return x>>>0;",
+    "answer": "608953444"
+  },
+  {
+    "js": "var x=85702989>>>0;x=(x+(window===window.window?1:0))>>>0;x=((x<<16)|(x>>>16))>>>0;x=(x^2556039195)>>>0;x=((x<<7)|(x>>>25))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^739976526)>>>0;x=(x+document.nodeType)>>>0;x=(x^4017990190)>>>0;return x>>>0;",
+    "answer": "1231818566"
+  },
+  {
+    "js": "var x=2612551571>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^1438971045)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^3547701828)>>>0;x=(x^(x>>>3))>>>0;x=(x^(x>>>26))>>>0;x=((x<<11)|(x>>>21))>>>0;x=((x<<14)|(x>>>18))>>>0;return x>>>0;",
+    "answer": "1614630992"
+  },
+  {
+    "js": "var x=1224262737>>>0;x=(x+document.nodeType)>>>0;x=(x^23646272)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^2390429388)>>>0;x=((x<<20)|(x>>>12))>>>0;x=(x+1638605119)>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "254255089"
+  },
+  {
+    "js": "var x=739416280>>>0;x=(x+document.nodeType)>>>0;x=(x+3772137549)>>>0;x=(x^(x>>>27))>>>0;x=Math.imul(x,2467283265)>>>0;x=Math.imul(x,1646495159)>>>0;x=Math.imul(x,2360136529)>>>0;x=(x^679893077)>>>0;x=(x^1610718974)>>>0;return x>>>0;",
+    "answer": "2720788226"
+  },
+  {
+    "js": "var x=3183932196>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+1773393089)>>>0;x=(x+1679334696)>>>0;x=(x^(x>>>15))>>>0;x=Math.imul(x,3176917885)>>>0;x=(x^(x>>>9))>>>0;x=(x+361067980)>>>0;return x>>>0;",
+    "answer": "3453630312"
+  },
+  {
+    "js": "var x=2060348238>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+879284950)>>>0;x=Math.imul(x,2974330915)>>>0;x=(x+290289017)>>>0;x=((x<<19)|(x>>>13))>>>0;x=(x^(x>>>23))>>>0;x=(x+77939134)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;return x>>>0;",
+    "answer": "686145899"
+  },
+  {
+    "js": "var x=1605944022>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>31))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=Math.imul(x,537739809)>>>0;x=(x^(x>>>21))>>>0;x=(x+3264294322)>>>0;return x>>>0;",
+    "answer": "19386985"
+  },
+  {
+    "js": "var x=1803403616>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>8))>>>0;x=(x^3759278179)>>>0;x=(x^3246364487)>>>0;x=(x^(x>>>27))>>>0;x=(x^1440702763)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,2979153621)>>>0;return x>>>0;",
+    "answer": "680556304"
+  },
+  {
+    "js": "var x=848157988>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^1333134677)>>>0;x=(x+document.nodeType)>>>0;x=(x^690348140)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+2960832679)>>>0;x=(x+document.nodeType)>>>0;x=(x^958489984)>>>0;return x>>>0;",
+    "answer": "1014600846"
+  },
+  {
+    "js": "var x=1354950704>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+2769354884)>>>0;x=((x<<22)|(x>>>10))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<11)|(x>>>21))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+document.nodeType)>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "3953844595"
+  },
+  {
+    "js": "var x=4273425412>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>13))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<2)|(x>>>30))>>>0;x=Math.imul(x,4267595819)>>>0;return x>>>0;",
+    "answer": "1588172977"
+  },
+  {
+    "js": "var x=269354497>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x^1975798324)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,4186349137)>>>0;x=(x^301273514)>>>0;return x>>>0;",
+    "answer": "3184386206"
+  },
+  {
+    "js": "var x=2150287722>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+2916726726)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,182759025)>>>0;x=(x+1631236154)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<27)|(x>>>5))>>>0;x=(x+3601133079)>>>0;return x>>>0;",
+    "answer": "1580057070"
+  },
+  {
+    "js": "var x=1766718855>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,1077617849)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>30))>>>0;x=((x<<22)|(x>>>10))>>>0;x=(x+2347214867)>>>0;x=(x^2750259020)>>>0;x=((x<<22)|(x>>>10))>>>0;return x>>>0;",
+    "answer": "2614455329"
+  },
+  {
+    "js": "var x=2931177272>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>16))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=Math.imul(x,3924412527)>>>0;x=((x<<3)|(x>>>29))>>>0;x=(x^1558520760)>>>0;x=((x<<23)|(x>>>9))>>>0;x=(x+4139807212)>>>0;return x>>>0;",
+    "answer": "437636216"
+  },
+  {
+    "js": "var x=2413663149>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+2915119565)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+219218794)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>1))>>>0;x=Math.imul(x,4000268273)>>>0;x=(x^(x>>>13))>>>0;return x>>>0;",
+    "answer": "3383357360"
+  },
+  {
+    "js": "var x=2079381560>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>13))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=((x<<3)|(x>>>29))>>>0;x=(x^(x>>>24))>>>0;x=((x<<8)|(x>>>24))>>>0;return x>>>0;",
+    "answer": "2554053855"
+  },
+  {
+    "js": "var x=4095388826>>>0;x=(x+document.documentElement.nodeType)>>>0;x=Math.imul(x,2765353759)>>>0;x=(x^2202813217)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>7))>>>0;x=(x+1599357830)>>>0;return x>>>0;",
+    "answer": "1372372809"
+  },
+  {
+    "js": "var x=1831230826>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,1691694635)>>>0;x=(x^(x>>>20))>>>0;x=(x^2535762887)>>>0;x=(x+1788649278)>>>0;x=((x<<31)|(x>>>1))>>>0;x=(x^(x>>>6))>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "2660384190"
+  },
+  {
+    "js": "var x=2436320081>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^2916054876)>>>0;x=(x^(x>>>19))>>>0;x=Math.imul(x,2688312899)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=((x<<6)|(x>>>26))>>>0;x=((x<<3)|(x>>>29))>>>0;x=(x^(x>>>3))>>>0;return x>>>0;",
+    "answer": "1433328185"
+  },
+  {
+    "js": "var x=1130409001>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+545719636)>>>0;x=Math.imul(x,2230225153)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+3205232569)>>>0;x=((x<<17)|(x>>>15))>>>0;x=((x<<20)|(x>>>12))>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "542377749"
+  },
+  {
+    "js": "var x=995705402>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+2647319316)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=((x<<14)|(x>>>18))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>2))>>>0;return x>>>0;",
+    "answer": "188738520"
+  },
+  {
+    "js": "var x=60208763>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^834368335)>>>0;x=Math.imul(x,1233950523)>>>0;x=Math.imul(x,4037905379)>>>0;x=(x^2595564569)>>>0;x=(x^(x>>>20))>>>0;x=(x^1459716741)>>>0;x=(x^1718867939)>>>0;return x>>>0;",
+    "answer": "2594411760"
+  },
+  {
+    "js": "var x=3116338109>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>16))>>>0;x=Math.imul(x,3474841417)>>>0;x=(x^(x>>>14))>>>0;x=(x^(x>>>5))>>>0;x=(x+2589658458)>>>0;x=(x+document.nodeType)>>>0;return x>>>0;",
+    "answer": "3767367927"
+  },
+  {
+    "js": "var x=2624058384>>>0;x=(x+document.nodeType)>>>0;x=(x+2521198068)>>>0;x=(x^(x>>>23))>>>0;x=Math.imul(x,398247995)>>>0;x=Math.imul(x,2282155583)>>>0;x=((x<<28)|(x>>>4))>>>0;x=(x^(x>>>7))>>>0;x=((x<<18)|(x>>>14))>>>0;return x>>>0;",
+    "answer": "2199003471"
+  },
+  {
+    "js": "var x=3926005991>>>0;x=(x+document.nodeType)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,556825969)>>>0;x=((x<<27)|(x>>>5))>>>0;x=((x<<24)|(x>>>8))>>>0;x=Math.imul(x,3194898899)>>>0;return x>>>0;",
+    "answer": "3070835965"
+  },
+  {
+    "js": "var x=1113938814>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<31)|(x>>>1))>>>0;x=(x^4233219238)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=Math.imul(x,2296600443)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;return x>>>0;",
+    "answer": "3348363064"
+  },
+  {
+    "js": "var x=715931670>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<25)|(x>>>7))>>>0;x=(x^(x>>>8))>>>0;x=Math.imul(x,969745885)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>17))>>>0;x=Math.imul(x,911770813)>>>0;x=((x<<14)|(x>>>18))>>>0;return x>>>0;",
+    "answer": "4151843305"
+  },
+  {
+    "js": "var x=1683534998>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=((x<<15)|(x>>>17))>>>0;x=((x<<15)|(x>>>17))>>>0;x=(x^2463537995)>>>0;x=((x<<8)|(x>>>24))>>>0;x=(x^2481593477)>>>0;x=Math.imul(x,1336059121)>>>0;x=(x^18947500)>>>0;return x>>>0;",
+    "answer": "2389605250"
+  },
+  {
+    "js": "var x=1152810971>>>0;x=(x+document.nodeType)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=((x<<31)|(x>>>1))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^1442945518)>>>0;x=(x^1257553144)>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^(x>>>16))>>>0;return x>>>0;",
+    "answer": "1051614066"
+  },
+  {
+    "js": "var x=516301431>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>10))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^1086808043)>>>0;x=(x^(x>>>29))>>>0;x=((x<<25)|(x>>>7))>>>0;x=(x^291312232)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;return x>>>0;",
+    "answer": "3621855217"
+  },
+  {
+    "js": "var x=2558105355>>>0;x=(x+document.nodeType)>>>0;x=Math.imul(x,1604611887)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+2724013569)>>>0;x=Math.imul(x,3939047467)>>>0;x=((x<<4)|(x>>>28))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>28))>>>0;return x>>>0;",
+    "answer": "605320168"
+  },
+  {
+    "js": "var x=979499776>>>0;x=(x+document.nodeType)>>>0;x=(x^2195228842)>>>0;x=(x^(x>>>14))>>>0;x=((x<<23)|(x>>>9))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^4190052052)>>>0;x=((x<<3)|(x>>>29))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "3608811819"
+  },
+  {
+    "js": "var x=2844625697>>>0;x=(x+['b','a','c'].sort().join('').charCodeAt(1))>>>0;x=(x^1902318674)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+3313790556)>>>0;x=(x^3870581117)>>>0;x=Math.imul(x,1124338295)>>>0;x=(x^(x>>>9))>>>0;return x>>>0;",
+    "answer": "574937575"
+  },
+  {
+    "js": "var x=3567733545>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>28))>>>0;x=(x^(x>>>30))>>>0;x=(x+document.nodeType)>>>0;x=(x^388340829)>>>0;x=Math.imul(x,82589187)>>>0;x=(x^3397688420)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;return x>>>0;",
+    "answer": "4122917430"
+  },
+  {
+    "js": "var x=1082489856>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x^(x>>>2))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+document.nodeType)>>>0;x=(x+4288128530)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=((x<<26)|(x>>>6))>>>0;return x>>>0;",
+    "answer": "2101407524"
+  },
+  {
+    "js": "var x=227899105>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>7))>>>0;x=(x+1835955048)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,171782239)>>>0;x=(x^255174188)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;return x>>>0;",
+    "answer": "3239930982"
+  },
+  {
+    "js": "var x=3123336388>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>16))>>>0;x=(x^(x>>>25))>>>0;x=(x^3730701249)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=((x<<5)|(x>>>27))>>>0;return x>>>0;",
+    "answer": "2397225164"
+  },
+  {
+    "js": "var x=4133614316>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+(window===window.window?1:0))>>>0;x=Math.imul(x,102142013)>>>0;x=(x^1442731483)>>>0;x=((x<<18)|(x>>>14))>>>0;x=Math.imul(x,1765327255)>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x^(x>>>12))>>>0;return x>>>0;",
+    "answer": "2803318755"
+  },
+  {
+    "js": "var x=342806292>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=(x^(x>>>18))>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,664704387)>>>0;x=(x^(x>>>18))>>>0;x=((x<<15)|(x>>>17))>>>0;x=(x+(window===window.window?1:0))>>>0;x=(x+document.documentElement.nodeType)>>>0;return x>>>0;",
+    "answer": "226981705"
+  },
+  {
+    "js": "var x=3630995204>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^3986637973)>>>0;x=(x^(x>>>15))>>>0;x=(x+document.documentElement.nodeType)>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^2222075623)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=Math.imul(x,678535023)>>>0;return x>>>0;",
+    "answer": "1527761552"
+  },
+  {
+    "js": "var x=2414378680>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x+document.nodeType)>>>0;x=(x^(x>>>5))>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=(x^(x>>>28))>>>0;x=(x+document.nodeType)>>>0;x=(x^1538702659)>>>0;x=(x+1008677686)>>>0;return x>>>0;",
+    "answer": "205566901"
+  },
+  {
+    "js": "var x=3368816438>>>0;x=(x+parseInt((255).toString(36),10))>>>0;x=((x<<8)|(x>>>24))>>>0;x=(x+3915621247)>>>0;x=(x+'\\u00e9'.normalize('NFD').length)>>>0;x=(x+3655929416)>>>0;x=(x+(0.1+0.2===0.3?1:0))>>>0;x=Math.imul(x,1443420359)>>>0;x=(x+(window===window.window?1:0))>>>0;return x>>>0;",
+    "answer": "2097471416"
+  }
+]

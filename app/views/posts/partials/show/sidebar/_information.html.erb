@@ -69,6 +69,14 @@
       <%= link_to "Show", post_favorites_path(post.id), style: ("display: none;" if post.fav_count == 0) %>
     <% end %>
   </div>
+
+  <% if CurrentUser.is_staff? %>
+    <div class="post-sidebar-label">Views</div>
+    <div class="post-sidebar-value">
+      <% total_views, daily_views = PostViewStat.value_for(post.id) %>
+      <%= daily_views %> (today), <%= total_views %> (overall)
+    </div>
+  <% end %>
 </div>
 
 

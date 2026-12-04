@@ -17,8 +17,8 @@
 <% end %>
 
 <%# Data for autocomplete %>
-<meta name="metatags" content="<%= TagQuery::METATAGS.to_json %>">
-<meta name="order-metatags" content="<%= TagQuery::ORDER_METATAGS_AUTOCOMPLETE.to_json %>">
+<meta name="metatags" content="<%= TagQuery.autocomplete_metatags.to_json %>">
+<meta name="order-metatags" content="<%= TagQuery.autocomplete_order_metatags.to_json %>">
 <meta name="tag-categories" content="<%= TagCategory::MAPPING.keys.to_json %>">
 <meta name="tag-category-ids" content="<%= TagCategory::CANONICAL_MAPPING.to_json %>">
 

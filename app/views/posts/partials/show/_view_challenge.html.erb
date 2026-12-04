@@ -1,0 +1,11 @@
+<%# Rendered when PostViews.issue_for returned a challenge. The JS body is generated server-side from integers and fixed tokens only; it is delivered as a nonce'd inline script (the CSP forbids unsafe-eval). %>
+<% if @view_challenge %>
+  <%= javascript_tag nonce: true do -%>
+    window.__pvc = function () { <%= raw @view_challenge.js %> };
+  <% end -%>
+  <span id="post-view-challenge" hidden
+        data-endpoint="<%= post_view_path(@post) %>"
+        data-iat="<%= @view_challenge.iat %>"
+        data-proof="<%= @view_challenge.proof %>"
+        <% if @view_challenge.uid %>data-uid="<%= @view_challenge.uid %>"<% end %>></span>
+<% end %>
