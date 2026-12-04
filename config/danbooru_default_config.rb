@@ -1120,6 +1120,31 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
     def redis_url
     end
 
+    # Redis instance for post view counters. Leave nil to disable view counting entirely.
+    # It *must* be a dedicated instance, preferrably with `maxmemory`, `maxmemory-policy allkeys-lru`,
+    # and no persistence.
+    def post_views_redis_url
+    end
+
+    # Per-IP (and if logged in, per-user) rate limit on POST /posts/:id/view.
+    def post_views_hits_per_minute
+      120
+    end
+
+    # Seconds a post must stay visible before its view is reported.
+    def post_views_dwell_seconds
+      2
+    end
+
+    def post_views_challenge_max_age
+      1.hour
+    end
+
+    # How long to keep daily view counts.
+    def post_views_ledger_retention_days
+      3
+    end
+
     def bypass_upload_whitelist?(user)
       user.is_admin?
     end

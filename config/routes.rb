@@ -360,6 +360,7 @@ Rails.application.routes.draw do
   resources :posts, only: %i[index show update] do
     resources :replacements, only: %i[index new create], controller: "post_replacements"
     resource :votes, controller: "post_votes", only: %i[create destroy]
+    resource :view, controller: "post_views", only: %i[create]
     resource :flag, controller: "post_flags", only: %i[destroy]
     resources :favorites, controller: "post_favorites", only: %i[index]
     collection do
