@@ -142,6 +142,10 @@ RSpec.describe StaticController do
     include_examples "a wiki page action", "/static/avoid_posting", "floof:avoid_posting_notice"
   end
 
+  describe "GET /static/about_us" do
+    include_examples "a wiki page action", "/static/about_us", "floof:about_us"
+  end
+
   # ---------------------------------------------------------------------------
   # site_map — role-based link visibility
   # ---------------------------------------------------------------------------
