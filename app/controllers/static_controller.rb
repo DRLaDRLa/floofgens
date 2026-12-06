@@ -31,6 +31,11 @@ class StaticController < ApplicationController
     @page = format_wiki_page(@page_name)
   end
 
+  def about_us
+    @page_name = "floof:about_us"
+    @page = format_wiki_page(@page_name)
+  end
+
   def furid
   end
 
