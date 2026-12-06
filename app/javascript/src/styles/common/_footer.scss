@@ -9,7 +9,7 @@ footer.footer-wrapper {
     display: grid;
     grid-template-columns: min-content min-content;
     grid-template-areas:
-      "logo .    "
+      "logo logo"
       "left right";
     justify-items: center;
     gap: 0.5rem 0;
@@ -22,14 +22,11 @@ footer.footer-wrapper {
   .footer-logo {
     grid-area: logo;
     width: 100%;
-    text-align: right;
+    text-align: center;
 
     img {
       width: 5rem;
       height: auto;
-
-      // Aligning the logo with the line below
-      margin-right: -3.25rem;
 
       background: theme.color("background") theme.image("background");
       border-radius: 25%;
@@ -43,9 +40,9 @@ footer.footer-wrapper {
     box-sizing: border-box;
     width: 100%;
     gap: 0.25rem;
-  
+
     font-size: 1rem;
-  
+
     a, span { white-space: nowrap; }
     span { line-height: 1.25em; }
   }
