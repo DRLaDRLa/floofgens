@@ -72,14 +72,15 @@ class SitemapGeneratorJob < ApplicationJob
       link_set.create do # rubocop:disable Metrics/BlockLength
         # Static Pages
         add "/static/site_map"
-        include_static_page("/static/code_of_conduct", "#{Danbooru.config.app_name}:rules")
-        include_static_page("/static/contact", "#{Danbooru.config.app_name}:contact")
-        include_static_page("/static/takedown", "#{Danbooru.config.app_name}:takedown")
-        include_static_page("/static/privacy", "#{Danbooru.config.app_name}:privacy_policy")
+        include_static_page("/static/code_of_conduct", "floof:rules")
+        include_static_page("/static/contact", "floof:contact")
+        include_static_page("/static/takedown", "floof:takedown")
+        include_static_page("/static/privacy", "floof:privacy_policy")
+        include_static_page("/static/about_us", "floof:about_us")
         add "/static/avoid_posting", changefreq: "daily"
 
         # Utility Pages
-        include_static_page("/terms_of_use", "#{Danbooru.config.app_name}:terms_of_service")
+        include_static_page("/terms_of_use", "floof:terms_of_service")
         add "/news_updates"
 
         # Help Pages
@@ -92,7 +93,7 @@ class SitemapGeneratorJob < ApplicationJob
         if wiki_home.present?
           add "/wiki_pages/#{wiki_home.id}", lastmod: wiki_home.updated_at
         end
-        WikiPage.active.search(title: "#{Danbooru.config.app_name}:*").find_each do |wiki_page|
+        WikiPage.active.search(title: "floof:*").find_each do |wiki_page|
           add "/wiki_pages/#{wiki_page.id}", lastmod: wiki_page.updated_at
         end
 
