@@ -31,9 +31,9 @@
     <div class="uploader-row">
       <div class="uploader-row-label">
         <label class="section-label" for="post_sources">Sources</label>
-        <div>You should include: A link to the artists page where this was obtained, and a link to the
-          submission page where this image was obtained. No available source should ONLY be used if the
-          content has never been posted online anywhere else.
+        <div>Links to the exact submission page where the artwork can be found should be prioritized.
+          This is not the same as the direct image link, which isn't helpful.
+          Links to the artist's gallery pages should be added to their artist page.
         </div>
       </div>
       <div class="uploader-row-input">
@@ -53,7 +53,7 @@
       <div class="uploader-row">
         <div class="uploader-row-label">
           <label class="section-label" for="names">Artists and Contributors</label>
-          <div><a href="/forum_topics/23553">How do I tag an artist?</a></div>
+          <div><a href="/help/tagging_artists">How do I tag an artist?</a></div>
           <div>
             Please don't use <a href="/wiki_pages/anonymous_artist">anonymous_artist</a> or
             <a href="/wiki_pages/unknown_artist">unknown_artist</a> tags unless they fall under
