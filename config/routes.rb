@@ -277,6 +277,7 @@ Rails.application.routes.draw do
   end
   resources :forum_topics do
     member do
+      get :latest
       post :hide
       post :unhide
       post :subscribe
