@@ -2,9 +2,6 @@
 
 module LinkHelper
   DECORATABLE_DOMAINS = [
-    "floofgens.net",
-    "e621.net",
-    "e6ai.net",
     #
     # Aggregators
     "linktr.ee",
@@ -40,6 +37,7 @@ module LinkHelper
     "yiff.life",
     "weasyl.com",
     "webtoons.com",
+    #
     # AI Art sites
     "civitai.com",
     "civitai.red",
@@ -109,6 +107,12 @@ module LinkHelper
     "rule34.paheal.net",
     "rule34.xxx",
     "u18chan.com",
+    "e621.net",
+    "e6ai.net",
+    "floofgens.net",
+    "beastforge.org",
+    "pawbooru.org",
+    "yerf.org",
     #
     # Booru.org boards
     "img.booru.org", # image server
