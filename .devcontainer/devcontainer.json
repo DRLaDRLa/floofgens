@@ -1,5 +1,5 @@
 {
-  "name": "E621ng project development",
+  "name": "floofgens project development",
   "dockerComposeFile": ["../docker-compose.yml", "docker-compose.extend.yml"],
   "service": "dev-container",
   "overrideCommand": true,
@@ -19,7 +19,7 @@
   "postCreateCommand": {
     "bash-completion": "apk update && apk --no-cache add bash-completion docker-cli && echo 'source /etc/bash/bash_completion.sh' >> ~/.bash_profile"
   },
-  
+
   "customizations": {
     "vscode": {
       "extensions": [

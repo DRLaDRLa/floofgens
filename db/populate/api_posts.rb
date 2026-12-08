@@ -73,7 +73,7 @@ module Populate
     private
 
     def api_request(path)
-      response = Faraday.get("https://floofgens.net#{path}", nil, user_agent: "e621ng/seeding")
+      response = Faraday.get("https://floofgens.net#{path}", nil, user_agent: "glutamate/seeding")
       JSON.parse(response.body)
     end
 

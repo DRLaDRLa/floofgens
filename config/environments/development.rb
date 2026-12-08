@@ -80,6 +80,8 @@ Rails.application.configure do # rubocop:disable Metrics/BlockLength
   config.assume_ssl = ENV.fetch("RAILS_ASSUME_SSL", "false") == "true"
 
   config.hosts << "e621ng.local"
+  config.hosts << "glutamate.local"
+  config.hosts << "floofgens.local"
 
   # Allow access from GitHub Codespaces, if applicable
   if ENV["CODESPACES"].present? && ENV.fetch("CODESPACES", "false") == "true"
