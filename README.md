@@ -64,8 +64,8 @@
     \
     For realistic data, download the site's [database exports](https://e621.net/db_exports) into `db/exports/` and import from them:
     ```
-    docker exec -it e621ng-e621-1 /app/bin/populate exports:load tags wiki artists burs
-    docker exec -it e621ng-e621-1 /app/bin/populate posts COUNT=10000
+    docker exec -it floofgens-e621-1 /app/bin/populate exports:load tags wiki artists burs
+    docker exec -it floofgens-e621-1 /app/bin/populate posts COUNT=10000
     ```
     [db/populate/README.md](/db/populate/README.md) lists every task and option, including how to get real images instead of placeholders.
 
