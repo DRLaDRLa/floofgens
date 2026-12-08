@@ -3467,6 +3467,43 @@ ALTER SEQUENCE public.wiki_pages_id_seq OWNED BY public.wiki_pages.id;
 
 
 --
+-- Name: wrapped_reports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wrapped_reports (
+    id bigint NOT NULL,
+    user_id integer NOT NULL,
+    year integer NOT NULL,
+    status character varying DEFAULT 'pending'::character varying NOT NULL,
+    data jsonb,
+    schema_version integer DEFAULT 0 NOT NULL,
+    final boolean DEFAULT false NOT NULL,
+    generated_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: wrapped_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.wrapped_reports_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: wrapped_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.wrapped_reports_id_seq OWNED BY public.wrapped_reports.id;
+
+
+--
 -- Name: api_keys id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -4080,6 +4117,13 @@ ALTER TABLE ONLY public.wiki_page_versions ALTER COLUMN id SET DEFAULT nextval('
 --
 
 ALTER TABLE ONLY public.wiki_pages ALTER COLUMN id SET DEFAULT nextval('public.wiki_pages_id_seq'::regclass);
+
+
+--
+-- Name: wrapped_reports id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_reports ALTER COLUMN id SET DEFAULT nextval('public.wrapped_reports_id_seq'::regclass);
 
 
 --
@@ -4805,6 +4849,14 @@ ALTER TABLE ONLY public.wiki_pages
 
 
 --
+-- Name: wrapped_reports wrapped_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_reports
+    ADD CONSTRAINT wrapped_reports_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: index_api_keys_on_expires_at_and_notified_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5033,6 +5085,13 @@ CREATE INDEX index_bans_on_expires_at ON public.bans USING btree (expires_at);
 --
 
 CREATE INDEX index_bans_on_user_id ON public.bans USING btree (user_id);
+
+
+--
+-- Name: index_blips_on_creator_id_and_created_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_blips_on_creator_id_and_created_at ON public.blips USING btree (creator_id, created_at);
 
 
 --
@@ -5810,6 +5869,13 @@ CREATE INDEX index_post_replacements2_on_post_id ON public.post_replacements2 US
 --
 
 CREATE UNIQUE INDEX index_post_replacements2_on_post_id_and_sequence_number ON public.post_replacements2 USING btree (post_id, sequence_number);
+
+
+--
+-- Name: index_post_sets_on_creator_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_post_sets_on_creator_id ON public.post_sets USING btree (creator_id);
 
 
 --
@@ -6591,6 +6657,13 @@ CREATE INDEX index_wiki_page_versions_on_created_at ON public.wiki_page_versions
 
 
 --
+-- Name: index_wiki_page_versions_on_updater_id_and_updated_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_wiki_page_versions_on_updater_id_and_updated_at ON public.wiki_page_versions USING btree (updater_id, updated_at);
+
+
+--
 -- Name: index_wiki_page_versions_on_updater_ip_addr; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6651,6 +6724,13 @@ CREATE INDEX index_wiki_pages_on_to_tsvector_english_body ON public.wiki_pages U
 --
 
 CREATE INDEX index_wiki_pages_on_updated_at ON public.wiki_pages USING btree (updated_at);
+
+
+--
+-- Name: index_wrapped_reports_on_user_id_and_year; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_wrapped_reports_on_user_id_and_year ON public.wrapped_reports USING btree (user_id, year);
 
 
 --
@@ -7013,6 +7093,14 @@ ALTER TABLE ONLY public.avoid_postings
 
 
 --
+-- Name: wrapped_reports fk_rails_db5ec2d13f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_reports
+    ADD CONSTRAINT fk_rails_db5ec2d13f FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: staff_notes fk_rails_eaa7223eea; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7043,6 +7131,8 @@ ALTER TABLE ONLY public.post_deletions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261208214450'),
+('20261208211005'),
 ('20261207190548'),
 ('20261130153010'),
 ('20261120180646'),
