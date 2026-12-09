@@ -361,13 +361,7 @@ class UsersController < ApplicationController
     permitted_params += %i[enable_compact_uploader] if context != :create && CurrentUser.post_upload_count >= 10
     permitted_params += %i[name email] if context == :create
 
-    permitted = params.require(:user).permit(permitted_params)
-
-    if !permitted.key?(:enable_privacy_mode) || permitted[:enable_privacy_mode].nil?
-      permitted[:enable_privacy_mode] = PRIVACY_MODE_DEFAULT
-    end
-
-    permitted
+    params.require(:user).permit(permitted_params)
   end
 
   def search_params
