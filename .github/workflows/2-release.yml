@@ -3,13 +3,9 @@ name: 2. Release
 on:
   workflow_dispatch:
     inputs:
-      bump:
-        description: "release = weekly (minor), patch = mid-week fix"
-        type: choice
-        options:
-          - release
-          - patch
-        default: release
+      upstream_version:
+        description: "Existing upstream release tag to package (e.g. 6.1.0)"
+        type: string
         required: true
 
 permissions:
@@ -43,39 +39,41 @@ jobs:
 
       - name: Create and push tag
         env:
-          BUMP: ${{ inputs.bump }}
-          # Bump by hand for a major release. Scoping to one major keeps the
-          # pre-2027 calendar tags (26.12.02) out of the version lookup.
-          MAJOR: "6"
+          UPSTREAM_VERSION: ${{ inputs.upstream_version }}
         run: |
-          if [[ -n "$(git tag --points-at HEAD)" ]]; then
-            echo "Error: HEAD is already tagged: $(git tag --points-at HEAD | xargs)" >&2
+          if [[ -z "$UPSTREAM_VERSION" ]]; then
+            echo "Error: upstream_version is required" >&2
             exit 1
           fi
 
-          latest="$(git tag --list "${MAJOR}.*" | grep -E "^${MAJOR}\.[0-9]+\.[0-9]+$" | sort -V | tail -n1 || true)"
-          if [[ -z "$latest" ]]; then
-            if [[ "$BUMP" != "release" ]]; then
-              echo "Error: no ${MAJOR}.x.y release to patch" >&2
-              exit 1
-            fi
-            VERSION="${MAJOR}.0.0"
-          else
-            IFS=. read -r _ minor patch <<< "$latest"
-            if [[ "$BUMP" == "release" ]]; then
-              VERSION="${MAJOR}.$((minor + 1)).0"
-            else
-              # A patch must build on the release it fixes.
-              if ! git merge-base --is-ancestor "$latest" HEAD; then
-                echo "Error: $latest is not an ancestor of HEAD" >&2
-                exit 1
-              fi
-              VERSION="${MAJOR}.${minor}.$((patch + 1))"
-            fi
+          if ! git rev-parse -q --verify "refs/tags/${UPSTREAM_VERSION}" >/dev/null; then
+            echo "Error: upstream tag '$UPSTREAM_VERSION' does not exist" >&2
+            exit 1
           fi
 
-          echo "Tagging $VERSION (previous: ${latest:-none})"
-          echo "Released **$VERSION** (previous: ${latest:-none})" >> "$GITHUB_STEP_SUMMARY"
+          max_n=-1
+          while IFS= read -r tag; do
+            [[ -z "$tag" ]] && continue
+            if [[ "$tag" == "${UPSTREAM_VERSION}-floof" ]]; then
+              n=0
+            elif [[ "$tag" =~ ^${UPSTREAM_VERSION}-floof([1-9][0-9]*)$ ]]; then
+              n="${BASH_REMATCH[1]}"
+            else
+              continue
+            fi
+            if (( n > max_n )); then
+              max_n=$n
+            fi
+          done < <(git tag --list "${UPSTREAM_VERSION}-floof*")
+
+          if (( max_n < 0 )); then
+            VERSION="${UPSTREAM_VERSION}-floof"
+          else
+            VERSION="${UPSTREAM_VERSION}-floof$((max_n + 1))"
+          fi
+
+          echo "Tagging $VERSION (upstream: $UPSTREAM_VERSION)"
+          echo "Released **$VERSION** (upstream: $UPSTREAM_VERSION)" >> "$GITHUB_STEP_SUMMARY"
 
           git config user.email "action@github.com"
           git config user.name "github-actions[bot]"
