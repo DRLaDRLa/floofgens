@@ -36,7 +36,9 @@ RSpec.describe SessionsController do
 
       it "allows the registered redirect origin as a form-action" do
         get new_session_path(url: authorize_path("https://wrapped.example.com/auth/callback"))
-        expect(form_action).to include("https://wrapped.example.com", "'self'", "discord.com")
+        expect(form_action).to include("https://wrapped.example.com", "'self'")
+        # Remove if we revert policy.form_action to upstream
+        expect(form_action).not_to include("discord.com")
       end
 
       it "does not allow an unregistered redirect origin" do
