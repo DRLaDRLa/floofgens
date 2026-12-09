@@ -5,7 +5,7 @@ require "rails_helper"
 # config/initializers/request_limits.rb applies Rack's form limits to GET query strings and JSON bodies.
 RSpec.describe "Request parameter limits" do
   describe "GET query strings" do
-    let(:path) { furid_path }
+    let(:path) { contact_path }
 
     def query(count)
       (1..count).map { |i| "a#{i}=1" }.join("&")
