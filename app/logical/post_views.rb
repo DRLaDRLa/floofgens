@@ -18,15 +18,33 @@ module PostViews
 
   module_function
 
-  def enabled? = Danbooru.config.post_views_redis_url.present?
+  def enabled?
+    Danbooru.config.post_views_redis_url.present?
+  end
 
-  def today = Time.now.utc.to_date
+  def index_enabled?
+    Danbooru.config.post_views_indexing_job_enabled?
+  end
 
-  def max_new_hll_per_day = Danbooru.config.post_views_max_new_hll_per_day
-  def hits_per_minute = Danbooru.config.post_views_hits_per_minute
-  def dwell_seconds = Danbooru.config.post_views_dwell_seconds
-  def challenge_max_age = Danbooru.config.post_views_challenge_max_age
-  def ledger_retention_days = Danbooru.config.post_views_ledger_retention_days
+  def today
+    Time.now.utc.to_date
+  end
+
+  def hits_per_minute
+    Danbooru.config.post_views_hits_per_minute
+  end
+
+  def dwell_seconds
+    Danbooru.config.post_views_dwell_seconds
+  end
+
+  def challenge_max_age
+    Danbooru.config.post_views_challenge_max_age
+  end
+
+  def ledger_retention_days
+    Danbooru.config.post_views_ledger_retention_days
+  end
 
   # One client per process like Cache.redis
   def redis

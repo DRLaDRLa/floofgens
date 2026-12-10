@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe PostViews::Challenge do
   let(:identifier) { "ip:1.2.3.4" }
   let(:t0) { Time.utc(2026, 11, 30, 12, 0, 0) }
-  let(:issued) { described_class.issue(identifier: identifier, post_id: 7, now: t0) }
+  let(:issued) { described_class.create(identifier: identifier, post_id: 7, now: t0) }
   # What the browser would compute by running issued.js (the Ruby twin of that program).
   let(:answer) { described_class.send(:program_for, identifier, 7, issued.iat).run.to_s }
 
@@ -45,7 +45,7 @@ RSpec.describe PostViews::Challenge do
 
     # The parts are joined with a separator; without one, "user:7" + 12 and "user:71" + 2 hash the same string.
     it "does not let a proof for one (viewer, post) pair verify for another that concatenates the same" do
-      issued_a = described_class.issue(identifier: "user:7", post_id: 12, now: t0)
+      issued_a = described_class.create(identifier: "user:7", post_id: 12, now: t0)
       answer_a = described_class.send(:program_for, "user:7", 12, issued_a.iat).run.to_s
 
       result = described_class.verify(identifier: "user:71", post_id: 2, iat: issued_a.iat, proof: issued_a.proof, answer: answer_a, now: t0 + 5)
@@ -54,16 +54,16 @@ RSpec.describe PostViews::Challenge do
     end
   end
 
-  describe ".issue" do
+  describe ".create" do
     it "is deterministic for the same inputs" do
-      expect(described_class.issue(identifier: identifier, post_id: 7, now: t0)).to eq(issued)
+      expect(described_class.create(identifier: identifier, post_id: 7, now: t0)).to eq(issued)
     end
 
     it "issues a different program and proof for a different post, viewer or moment" do
       others = [
-        described_class.issue(identifier: identifier, post_id: 8, now: t0),
-        described_class.issue(identifier: "ip:9.9.9.9", post_id: 7, now: t0),
-        described_class.issue(identifier: identifier, post_id: 7, now: t0 + 1),
+        described_class.create(identifier: identifier, post_id: 8, now: t0),
+        described_class.create(identifier: "ip:9.9.9.9", post_id: 7, now: t0),
+        described_class.create(identifier: identifier, post_id: 7, now: t0 + 1),
       ]
       others.each do |other|
         expect(other.js).not_to eq(issued.js)
