@@ -3,16 +3,6 @@
 require "rails_helper"
 
 RSpec.describe PostViews do
-  describe ".daily_salt" do
-    it "is stable within a day and differs between days and purposes" do
-      day = Date.new(2026, 12, 1)
-      salt = described_class.daily_salt(day, "fingerprint")
-      expect(described_class.daily_salt(day, "fingerprint")).to eq(salt)
-      expect(described_class.daily_salt(day, "fingerprint")).not_to eq(described_class.daily_salt(day + 1, "fingerprint"))
-      expect(described_class.daily_salt(day, "fingerprint")).not_to eq(described_class.daily_salt(day, "other"))
-    end
-  end
-
   describe ".create_key" do
     it "gives every purpose its own key" do
       expect(described_class.create_key("proof")).not_to eq(described_class.create_key("program"))

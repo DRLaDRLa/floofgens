@@ -1145,6 +1145,11 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
       3
     end
 
+    # Disable the job that periodically updates the OpenSearch index with the new view counts.
+    def post_views_indexing_job_enabled?
+      true
+    end
+
     def bypass_upload_whitelist?(user)
       user.is_admin?
     end

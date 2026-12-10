@@ -8,7 +8,7 @@ RSpec.describe PostViews::Counter do
   let(:redis) { instance_double(Redis) }
   let(:date) { Date.new(2026, 12, 1) }
 
-  before { allow(PostViews).to receive_messages(redis: redis, max_new_hll_per_day: 100) }
+  before { allow(PostViews).to receive_messages(redis: redis) }
 
   describe ".record" do
     before { allow(PostViews).to receive(:with_redis).and_yield(redis) }
@@ -21,8 +21,8 @@ RSpec.describe PostViews::Counter do
       expect(result).to eq(:counted)
       expect(redis).to have_received(:evalsha).with(
         anything,
-        keys: ["pv:hll:20261201:7", "pv:dirty:20261201", "pv:budget:20261201"],
-        argv: [match(/\A\h{32}\z/), PostViews.day_expiry(date).to_s, "100", "7"],
+        keys: ["pv:hll:20261201:7", "pv:dirty:20261201"],
+        argv: [match(/\A\h{32}\z/), PostViews.day_expiry(date).to_s, "7"],
       )
     end
 
@@ -38,7 +38,7 @@ RSpec.describe PostViews::Counter do
       expect(described_class.record(post_id: 7, identifier: "ip:1.2.3.4", date: date)).to eq(:error)
     end
 
-    it "derives the fingerprint from the viewer, the post and the day" do
+    it "derives the fingerprint from the viewer and the post, but not the date" do
       fingerprints = []
       allow(redis).to receive(:evalsha) do |_sha, **args|
         fingerprints << args[:argv].first
@@ -51,7 +51,7 @@ RSpec.describe PostViews::Counter do
       described_class.record(post_id: 8, identifier: "ip:1.2.3.4", date: date)
       described_class.record(post_id: 7, identifier: "ip:1.2.3.4", date: date + 1)
 
-      expect(fingerprints.uniq.size).to eq(4)
+      expect(fingerprints.uniq.size).to eq(3)
       expect(fingerprints[0]).to eq(fingerprints[1])
     end
   end

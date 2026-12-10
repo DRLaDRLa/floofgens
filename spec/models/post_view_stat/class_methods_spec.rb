@@ -10,22 +10,22 @@ RSpec.describe PostViewStat do
   let(:today) { Date.new(2026, 12, 2) }
 
   describe ".value_for" do
-    context "when the stored day is today" do
-      before { described_class.create!(post_id: 1, total_views: 10, daily_views: 4, daily_on: today) }
+    before { described_class.create!(post_id: 1, total_views: 10, daily_views: 4, daily_on: today) }
 
-      it { expect(described_class.value_for(1, today: today)).to eq([10, 4]) }
+    context "when the stored day is today" do
+      it do
+        travel_to(today) { expect(described_class.value_for(1)).to eq([10, 4]) }
+      end
     end
 
     context "when the stored day has passed" do
-      before { described_class.create!(post_id: 1, total_views: 10, daily_views: 4, daily_on: today - 1) }
-
-      it "reports 0 views today" do
-        expect(described_class.value_for(1, today: today)).to eq([10, 0])
+      it "now reports 0 views" do
+        travel_to(today + 1) { expect(described_class.value_for(1)).to eq([10, 0]) }
       end
     end
 
     it "is all zeros for a post that was never viewed" do
-      expect(described_class.value_for(999, today: today)).to eq([0, 0])
+      travel_to(today) { expect(described_class.value_for(999)).to eq([0, 0]) }
     end
   end
 
