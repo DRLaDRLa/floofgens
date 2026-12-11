@@ -1124,6 +1124,7 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
     # It *must* be a dedicated instance, preferrably with `maxmemory`, `maxmemory-policy allkeys-lru`,
     # and no persistence.
     def post_views_redis_url
+      nil
     end
 
     # Per-IP (and if logged in, per-user) rate limit on POST /posts/:id/view.
@@ -1142,7 +1143,7 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
 
     # How long to keep daily view counts.
     def post_views_ledger_retention_days
-      3
+      30
     end
 
     # Disable the job that periodically updates the OpenSearch index with the new view counts.

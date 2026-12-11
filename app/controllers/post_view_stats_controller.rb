@@ -11,7 +11,7 @@ class PostViewStatsController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.json { render json: @stats.as_json(only: %i[post_id total_views]) }
+      format.json { render json: @stats.as_json(only: %i[post_id total_views index_dirty]) }
     end
   end
 end
