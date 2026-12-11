@@ -10,6 +10,7 @@ class CreatePostViewStats < ActiveRecord::Migration[8.1]
       t.boolean :index_dirty, null: false, default: false
     end
 
+    add_index :post_view_stats, %i[total_views post_id]
     add_index :post_view_stats, :post_id, where: "index_dirty", name: "index_post_view_stats_on_dirty"
 
     create_table :post_daily_views, primary_key: %i[post_id viewed_on] do |t| # rubocop:disable Rails/CreateTableWithTimestamps

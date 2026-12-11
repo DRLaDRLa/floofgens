@@ -147,6 +147,7 @@ module SiteMap
        gate: { inline: "shows the current user's favorites; 404s without a user_id when logged out" },
        visible: ->(u) { u.is_logged_in? }
   page :posts, :post_versions, "Changes"
+  page :posts, :post_view_stats, "Views", level: UserLevel::STAFF
   page :posts, :iqdb_queries, "Similar Images Search", gate: { inline: "feature flag (iqdb_enabled?)" }, visible: ->(_u) { IqdbProxy.enabled? }
   page :posts, :uploads, "Upload Listing", level: UserLevel::STAFF
   page :posts, :help_page, "Help", params: { id: "posts" }
@@ -321,7 +322,7 @@ module SiteMap
   exclude :api_keys, :user_sessions, reason: :requires_context
   exclude :forum_posts, reason: :main_nav
   exclude :avoid_posting_versions, :search_trend_blacklists, :search_trend_hourlies,
-          :staff_wiki_versions, :post_set_maintainers, :sitemap, reason: :utility
+          :staff_wiki_versions, :post_set_maintainers, :sitemap, :post_daily_views, reason: :utility
   exclude :oauth_applications, :oauth_authorized_applications, :preview_view_components,
           :staff_discord_reports, :staff_vote_trends, :maintenance_user_data_imports, reason: :internal
 end

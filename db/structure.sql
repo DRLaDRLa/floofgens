@@ -5983,6 +5983,13 @@ CREATE INDEX index_post_view_stats_on_dirty ON public.post_view_stats USING btre
 
 
 --
+-- Name: index_post_view_stats_on_total_views_and_post_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_post_view_stats_on_total_views_and_post_id ON public.post_view_stats USING btree (total_views, post_id);
+
+
+--
 -- Name: index_post_votes_on_post_id; Type: INDEX; Schema: public; Owner: -
 --
 
