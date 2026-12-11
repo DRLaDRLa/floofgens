@@ -140,6 +140,8 @@ Rails.application.routes.draw do
     end
   end
   resources :search_trend_hourlies, only: %i[index]
+  resources :post_view_stats, only: %i[index]
+  resources :post_daily_views, only: %i[index]
   namespace :maintenance do
     namespace :user do
       resource :count_fixes, only: %i[new create]
@@ -360,6 +362,7 @@ Rails.application.routes.draw do
   resources :posts, only: %i[index show update] do
     resources :replacements, only: %i[index new create], controller: "post_replacements"
     resource :votes, controller: "post_votes", only: %i[create destroy]
+    resource :view, controller: "post_views", only: %i[create]
     resource :flag, controller: "post_flags", only: %i[destroy]
     resources :favorites, controller: "post_favorites", only: %i[index]
     collection do

@@ -32,6 +32,7 @@ module PostIndex
           score: { type: "integer" },
           hotness: { type: "double" },
           fav_count: { type: "integer" },
+          view_count: { type: "long" },
           tag_count: { type: "integer" },
           change_seq: { type: "long" },
 
@@ -185,6 +186,7 @@ module PostIndex
 
         # Run queries
         conn = ApplicationRecord.connection
+        view_totals      = PostViewStat.totals_for(batch.map(&:id))
         deletions        = conn.execute(deletion_sql)
         # For deletions, we map `post_id`, `deleter_id`, `reason`, `created_at`
         deleter_ids      = deletions.values.map { |p, did, dr, dca| [p, did] }.to_h
@@ -239,6 +241,7 @@ module PostIndex
             flag_reason:              flag_reasons[p.id]   || empty,
             flag_note:                flag_notes[p.id]     || empty,
             fav_count:                fav_counts[p.id]     || 0,
+            view_count:               view_totals[p.id]    || 0,
             flagged_at:               flag_dates[p.id],
             has_pending_replacements: pending_replacements[p.id],
             artverified:              p.tag_array.any? { |tag| verified_artists.key?(tag) && verified_artists[tag] == p.uploader_id },
@@ -297,6 +300,7 @@ module PostIndex
     deletion = unless options.key?(:deleter) && options.key?(:del_reason) && options.key?(:deleted_at)
                  ::PostDeletion.current_for(self)
                end
+    views = options.key?(:view_count) ? options[:view_count] : ::PostViewStat.total_for(id)
 
     {
       created_at:               created_at,
@@ -310,6 +314,7 @@ module PostIndex
       score:                    score,
       hotness:                  hotness,
       fav_count:                options.key?(:fav_count) ? options[:fav_count] : fav_count,
+      view_count:               views,
       tag_count:                tag_count,
       change_seq:               change_seq,
 

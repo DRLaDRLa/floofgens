@@ -17,7 +17,7 @@ RSpec.describe PostIndex do
         category_count_keys = TagCategory::REVERSE_MAPPING.values.map { |name| :"tag_count_#{name}" }
         expected_keys = %i[
           created_at updated_at commented_at comment_bumped_at noted_at
-          id up_score down_score score hotness fav_count tag_count change_seq
+          id up_score down_score score hotness fav_count view_count tag_count change_seq
           comment_count file_size parent pools sets commenters noters
           faves upvotes downvotes children uploader approver deleter
           width height mpixels aspect_ratio duration
@@ -302,6 +302,28 @@ RSpec.describe PostIndex do
 
       it "uses options[:del_reason]" do
         expect(post.as_indexed_json(del_reason: "spam")[:del_reason]).to eq("spam")
+      end
+    end
+
+    describe "view_count" do
+      let(:post) { create(:post) }
+
+      before { create(:post_view_stat, post_id: post.id, total_views: 42, daily_views: 0, daily_on: nil) }
+
+      it "returns the stored total" do
+        expect(post.as_indexed_json[:view_count]).to eq(42)
+      end
+
+      it "uses options[:view_count]" do
+        expect(post.as_indexed_json(view_count: 7)[:view_count]).to eq(7)
+      end
+
+      it "still reflects the latest view count even if the indexing job is disabled" do
+        allow(PostViews).to receive(:index_enabled?).and_return(false)
+        allow(PostViewStat).to receive(:total_for).and_return(42)
+
+        expect(post.as_indexed_json[:view_count]).to eq(42)
+        expect(PostViewStat).to have_received(:total_for)
       end
     end
 

@@ -1,0 +1,34 @@
+<% content_for(:page_title, "Post Views") %>
+
+<div id="c-post-view-stats"><div id="a-index">
+  <h1>Post Views</h1>
+
+  <% if @stats.any? %>
+    <table class="striped">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Post</th>
+          <th>Views</th>
+          <th>Indexed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @stats.each_with_index do |stat, index| %>
+          <tr>
+            <td><%= @count_offset + index + 1 %></td>
+            <td><%= link_to "post ##{stat.post_id}", post_path(stat.post_id) %></td>
+            <td><%= number_with_delimiter stat.total_views %></td>
+            <td><%= stat.index_dirty ? "No" : "Yes" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <%= render PaginatorComponent.new(records: @stats) %>
+  <% else %>
+    <p>No views have been counted yet.</p>
+  <% end %>
+</div></div>
+
+<%= render "secondary_links" %>
