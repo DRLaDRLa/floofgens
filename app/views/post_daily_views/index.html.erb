@@ -1,0 +1,46 @@
+<% content_for(:page_title, "Daily Post Views") %>
+
+<div id="c-post-daily-views"><div id="a-index">
+  <h1>Daily Post Views</h1>
+
+  <div class="search-trend-nav">
+    <% if @has_previous_day %>
+      <a href="<%= url_for(params: request.query_parameters.except("day").merge(day: (@day - 1).to_s)) %>"><%= svg_icon(:chevron_left) %> Previous</a>
+    <% else %>
+      <span class="disabled"><%= svg_icon(:chevron_left) %> Previous</span>
+    <% end %>
+    <strong><%= @day.to_s %></strong>
+    <% if @has_next_day %>
+      <a href="<%= url_for(params: request.query_parameters.except("day").merge(day: (@day + 1).to_s)) %>">Next <%= svg_icon(:chevron_right) %></a>
+    <% else %>
+      <span class="disabled">Next <%= svg_icon(:chevron_right) %></span>
+    <% end %>
+  </div>
+
+  <% if @views.any? %>
+    <table class="striped">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Post</th>
+          <th>Views</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @views.each_with_index do |view, index| %>
+          <tr>
+            <td><%= @count_offset + index + 1 %></td>
+            <td><%= link_to "post ##{view.post_id}", post_path(view.post_id) %></td>
+            <td><%= number_with_delimiter view.view_count %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <%= render PaginatorComponent.new(records: @views) %>
+  <% else %>
+    <p>No views counted for this day.</p>
+  <% end %>
+</div></div>
+
+<%= render "secondary_links" %>
