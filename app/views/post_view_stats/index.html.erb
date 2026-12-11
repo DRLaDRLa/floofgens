@@ -10,6 +10,7 @@
           <th>Rank</th>
           <th>Post</th>
           <th>Views</th>
+          <th>Indexed</th>
         </tr>
       </thead>
       <tbody>
@@ -18,6 +19,7 @@
             <td><%= @count_offset + index + 1 %></td>
             <td><%= link_to "post ##{stat.post_id}", post_path(stat.post_id) %></td>
             <td><%= number_with_delimiter stat.total_views %></td>
+            <td><%= stat.index_dirty ? "No" : "Yes" %></td>
           </tr>
         <% end %>
       </tbody>
