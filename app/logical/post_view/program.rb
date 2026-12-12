@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module PostViews
+module PostView
   # A randomized program that does some simple and cheap interger arithmetic.
   # A JS version is loaded into the post page, it must send back the results of loading the program
   # to the view endpoint, and it will check that the results match by creating the equivalent Ruby

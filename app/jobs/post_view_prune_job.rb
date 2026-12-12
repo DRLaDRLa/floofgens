@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Delete old daily view records
-class PostViewsPruneJob < ApplicationJob
+class PostViewPruneJob < ApplicationJob
   sidekiq_options queue: "low_prio", retry: 0, lock: :until_executed, lock_ttl: 1.hour.to_i
 
   def perform

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module PostViews
+module PostView
   class Challenge
     Data = Struct.new(:iat, :proof, :js, :uid, keyword_init: true)
 
@@ -14,7 +14,7 @@ module PostViews
       post_id = Integer(post_id.to_s, 10)
       age = now.to_i - iat
       return :too_fast if age < min_age
-      return :expired if age > PostViews.challenge_max_age
+      return :expired if age > PostView.challenge_max_age
       return :bad_proof unless same?(proof_for(identifier, post_id, iat), proof)
 
       same?(program_for(identifier, post_id, iat).run.to_s, answer) ? :ok : :bad_answer
@@ -23,7 +23,7 @@ module PostViews
     end
 
     private_class_method def self.proof_for(identifier, post_id, iat)
-      PostViews.derive_key(proof_key, identifier, post_id, iat)
+      PostView.derive_key(proof_key, identifier, post_id, iat)
     end
 
     private_class_method def self.program_for(identifier, post_id, iat)
@@ -35,15 +35,15 @@ module PostViews
     end
 
     private_class_method def self.min_age
-      [PostViews.dwell_seconds - 1, 0].max
+      [PostView.dwell_seconds - 1, 0].max
     end
 
     private_class_method def self.proof_key
-      @proof_key ||= PostViews.create_key("proof").freeze
+      @proof_key ||= PostView.create_key("proof").freeze
     end
 
     private_class_method def self.program_key
-      @program_key ||= PostViews.create_key("program").freeze
+      @program_key ||= PostView.create_key("program").freeze
     end
   end
 end

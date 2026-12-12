@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-class PostViewStatsController < ApplicationController
+class PostViewCountsController < ApplicationController
   respond_to :html, :json
   before_action :staff_only
 
   def index
-    @stats = PostViewStat.order(total_views: :desc, post_id: :desc)
-                         .paginate(params[:page], limit: params[:limit])
+    @stats = PostViewCount.order(total_views: :desc, post_id: :desc)
+                          .paginate(params[:page], limit: params[:limit])
     @count_offset = (@stats.current_page - 1) * @stats.records_per_page
 
     respond_to do |format|

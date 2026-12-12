@@ -75,7 +75,7 @@ class PostsController < ApplicationController
     @post = Post.includes(:uploader, :approver).find(params[:id])
 
     raise User::PrivilegeError, "Post unavailable" unless Security::Lockdown.post_visible?(@post, CurrentUser.user)
-    @view_challenge = PostViews.create_challenge(request, CurrentUser.user, @post)
+    @view_challenge = PostView.create_challenge(request, CurrentUser.user, @post)
 
     # Parse params
     @current_set_id = params[:post_set_id].to_i if params[:post_set_id].is_a?(String)
@@ -105,7 +105,7 @@ class PostsController < ApplicationController
     @post = PostSearchContext.new(params).post
 
     raise User::PrivilegeError, "Post unavailable" unless Security::Lockdown.post_visible?(@post, CurrentUser.user)
-    @view_challenge = PostViews.create_challenge(request, CurrentUser.user, @post)
+    @view_challenge = PostView.create_challenge(request, CurrentUser.user, @post)
 
     # Parse params
     params[:post_set_id] = params[:post_set_id].is_a?(String) ? params[:post_set_id].to_i : nil

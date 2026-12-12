@@ -2,18 +2,18 @@
 
 require "rails_helper"
 
-RSpec.describe PostViews::Flusher do
-  let(:counter) { class_double(PostViews::Counter).as_stubbed_const }
+RSpec.describe PostView::Flusher do
+  let(:counter) { class_double(PostView::Counter).as_stubbed_const }
   let(:day) { Date.new(2026, 12, 1) }
   let(:next_day) { day + 1 }
 
   def flush(estimates, date: day)
     allow(counter).to receive(:drain_dirty).and_return(estimates.keys, [])
     allow(counter).to receive(:estimates).and_return(estimates.values) # parallel to the drained ids
-    PostViews::Flusher.run(date)
+    PostView::Flusher.run(date)
   end
 
-  def stat(id) = PostViewStat.find(id)
+  def stat(id) = PostViewCount.find(id)
 
   it "creates the ledger row and stats on the first flush" do
     flush({ 10 => 3 })
@@ -37,7 +37,7 @@ RSpec.describe PostViews::Flusher do
 
   it "ignores missing/empty HLLs" do
     flush({ 10 => 0 })
-    expect(PostViewStat.where(post_id: 10)).to be_empty
+    expect(PostViewCount.where(post_id: 10)).to be_empty
   end
 
   it "accumulates the total across days and replaces the daily value" do
@@ -58,17 +58,17 @@ RSpec.describe PostViews::Flusher do
       flush({ 10 => 1, 11 => 1 })
       allow(BulkIndexUpdateJob).to receive(:perform_async)
 
-      PostViews::Flusher.enqueue_index_updates!
+      PostView::Flusher.enqueue_index_updates!
 
       expect(BulkIndexUpdateJob).to have_received(:perform_async).with("Post", contain_exactly(10, 11))
 
-      expect(PostViewStat.where(index_dirty: true)).to be_empty
+      expect(PostViewCount.where(index_dirty: true)).to be_empty
     end
   end
 
   describe "#prune!" do
     it "removes ledger rows past the retention window only" do
-      PostDailyView.create!(post_id: 1, viewed_on: day - PostViews.ledger_retention_days - 1, view_count: 1)
+      PostDailyView.create!(post_id: 1, viewed_on: day - PostView.ledger_retention_days - 1, view_count: 1)
       PostDailyView.create!(post_id: 2, viewed_on: day, view_count: 1)
       PostDailyView.prune!(day)
       expect(PostDailyView.pluck(:post_id)).to eq([2])

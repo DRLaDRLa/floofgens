@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe PostViews do
+RSpec.describe PostView do
   describe ".create_key" do
     it "gives every purpose its own key" do
       expect(described_class.create_key("proof")).not_to eq(described_class.create_key("program"))
@@ -48,8 +48,8 @@ RSpec.describe PostViews do
       issued = described_class.create_challenge(request, anonymous, post_record)
       expect(issued.uid).to be_nil
 
-      answer = PostViews::Challenge.send(:program_for, "ip:1.2.3.4", 5, issued.iat).run.to_s
-      result = PostViews::Challenge.verify(identifier: "ip:1.2.3.4", post_id: 5, iat: issued.iat, proof: issued.proof, answer: answer, now: Time.at(issued.iat).utc + 5)
+      answer = PostView::Challenge.send(:program_for, "ip:1.2.3.4", 5, issued.iat).run.to_s
+      result = PostView::Challenge.verify(identifier: "ip:1.2.3.4", post_id: 5, iat: issued.iat, proof: issued.proof, answer: answer, now: Time.at(issued.iat).utc + 5)
       expect(result).to eq(:ok)
     end
 
@@ -57,8 +57,8 @@ RSpec.describe PostViews do
       issued = described_class.create_challenge(request, member, post_record)
       expect(issued.uid).to eq(3)
 
-      answer = PostViews::Challenge.send(:program_for, "user:3", 5, issued.iat).run.to_s
-      result = PostViews::Challenge.verify(identifier: "user:3", post_id: 5, iat: issued.iat, proof: issued.proof, answer: answer, now: Time.at(issued.iat).utc + 5)
+      answer = PostView::Challenge.send(:program_for, "user:3", 5, issued.iat).run.to_s
+      result = PostView::Challenge.verify(identifier: "user:3", post_id: 5, iat: issued.iat, proof: issued.proof, answer: answer, now: Time.at(issued.iat).utc + 5)
       expect(result).to eq(:ok)
     end
 

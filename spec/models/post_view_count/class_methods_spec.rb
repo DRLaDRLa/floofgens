@@ -3,10 +3,10 @@
 require "rails_helper"
 
 # --------------------------------------------------------------------------- #
-#                        PostViewStat Class Methods                           #
+#                        PostViewCount Class Methods                           #
 # --------------------------------------------------------------------------- #
 
-RSpec.describe PostViewStat do
+RSpec.describe PostViewCount do
   let(:today) { Date.new(2026, 12, 2) }
 
   describe ".value_for" do

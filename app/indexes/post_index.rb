@@ -181,7 +181,7 @@ module PostIndex
 
         # Run queries
         conn = ApplicationRecord.connection
-        view_totals      = PostViewStat.totals_for(batch.map(&:id))
+        view_totals      = PostViewCount.totals_for(batch.map(&:id))
         deletions        = conn.execute(deletion_sql)
         # For deletions, we map `post_id`, `deleter_id`, `reason`, `created_at`
         deleter_ids      = deletions.values.map { |p, did, dr, dca| [p, did] }.to_h
@@ -293,7 +293,7 @@ module PostIndex
     deletion = unless options.key?(:deleter) && options.key?(:del_reason) && options.key?(:deleted_at)
                  ::PostDeletion.current_for(self)
                end
-    views = options.key?(:view_count) ? options[:view_count] : ::PostViewStat.total_for(id)
+    views = options.key?(:view_count) ? options[:view_count] : ::PostViewCount.total_for(id)
 
     {
       created_at:               created_at,

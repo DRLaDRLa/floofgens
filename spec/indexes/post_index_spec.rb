@@ -304,7 +304,7 @@ RSpec.describe PostIndex do
     describe "view_count" do
       let(:post) { create(:post) }
 
-      before { create(:post_view_stat, post_id: post.id, total_views: 42, daily_views: 0, daily_on: nil) }
+      before { create(:post_view_count, post_id: post.id, total_views: 42, daily_views: 0, daily_on: nil) }
 
       it "returns the stored total" do
         expect(post.as_indexed_json[:view_count]).to eq(42)
@@ -315,11 +315,11 @@ RSpec.describe PostIndex do
       end
 
       it "still reflects the latest view count even if the indexing job is disabled" do
-        allow(PostViews).to receive(:index_enabled?).and_return(false)
-        allow(PostViewStat).to receive(:total_for).and_return(42)
+        allow(PostView).to receive(:index_enabled?).and_return(false)
+        allow(PostViewCount).to receive(:total_for).and_return(42)
 
         expect(post.as_indexed_json[:view_count]).to eq(42)
-        expect(PostViewStat).to have_received(:total_for)
+        expect(PostViewCount).to have_received(:total_for)
       end
     end
 

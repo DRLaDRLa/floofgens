@@ -73,7 +73,7 @@
   <% if CurrentUser.is_staff? %>
     <div class="post-sidebar-label">Views</div>
     <div class="post-sidebar-value">
-      <% total_views, daily_views = PostViewStat.value_for(post.id) %>
+      <% total_views, daily_views = PostViewCount.value_for(post.id) %>
       <% format_count = ->(count) { number_to_human(count, precision: 2, format: "%n%u", units: { thousand: "k", million: "M", billion: "G" }) } %>
       <%= format_count.call(total_views) %>
       <% if daily_views > 0 %>

@@ -2,11 +2,11 @@
 
 # Move the view counters from Redis into PostgreSQL.
 # Priority can't be too low because Redis keys eventually expire at the end of the day.
-class PostViewsFlushJob < ApplicationJob
+class PostViewFlushJob < ApplicationJob
   sidekiq_options queue: "default", retry: 0, lock: :until_executed, lock_ttl: 10.minutes.to_i
 
   def perform
-    return unless PostViews.enabled?
+    return unless PostView.enabled?
 
     now = Time.now.utc
     today = now.to_date
@@ -14,8 +14,8 @@ class PostViewsFlushJob < ApplicationJob
 
     ApplicationRecord.without_timeout do
       # Make sure yesterday's keys are flushed while they're still live
-      PostViews::Flusher.run(yesterday) if now.to_i < PostViews.day_expiry(yesterday)
-      PostViews::Flusher.run(today)
+      PostView::Flusher.run(yesterday) if now.to_i < PostView.day_expiry(yesterday)
+      PostView::Flusher.run(today)
     end
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module PostViews
+module PostView
   # Minimal EVALSHA helper (falls back to EVAL, which also primes the script cache).
   class Script
     def initialize(source)
@@ -43,28 +43,28 @@ module PostViews
     LUA
 
     class << self
-      def record(post_id:, identifier:, date: PostViews.today)
-        fingerprint = PostViews.derive_key(PostViews.create_key("fingerprint"), post_id, identifier)
-        result = PostViews.with_redis do |redis|
+      def record(post_id:, identifier:, date: PostView.today)
+        fingerprint = PostView.derive_key(PostView.create_key("fingerprint"), post_id, identifier)
+        result = PostView.with_redis do |redis|
           RECORD.call(redis,
                       keys: [hll_key(date, post_id), dirty_key(date)],
-                      argv: [fingerprint, PostViews.day_expiry(date), post_id])
+                      argv: [fingerprint, PostView.day_expiry(date), post_id])
         end
         { 1 => :counted, 0 => :duplicate, -1 => :dropped }.fetch(result, :error)
       end
 
       # Atomically removes and returns dirty post ids.
       def drain_dirty(date, count: 1000)
-        Array(PostViews.redis.spop(dirty_key(date), count)).map(&:to_i)
+        Array(PostView.redis.spop(dirty_key(date), count)).map(&:to_i)
       end
 
       def requeue_dirty(date, ids)
-        PostViews.redis.sadd(dirty_key(date), ids) if ids.any?
+        PostView.redis.sadd(dirty_key(date), ids) if ids.any?
       end
 
       # The HLL estimate for each id, in the same order as the ids.
       def estimates(date, ids)
-        PostViews.redis.pipelined { |pipe| ids.each { |id| pipe.pfcount(hll_key(date, id)) } }
+        PostView.redis.pipelined { |pipe| ids.each { |id| pipe.pfcount(hll_key(date, id)) } }
       end
 
       private

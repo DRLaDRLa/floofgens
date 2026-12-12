@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module PostViews
+module PostView
   # Flush from Redis to Postgres, then update OpenSearch indices.
   # Designed to be incremental, so it doesn't have to run on any specific schedule,
   # except that Redis only keeps views for a day plus a bit more.
@@ -25,8 +25,8 @@ module PostViews
     end
 
     def self.enqueue_index_updates!(limit: 50_000)
-      PostViewStat.transaction do
-        PostViewStat.claim_dirty!(limit).each_slice(INDEX_BATCH) do |ids|
+      PostViewCount.transaction do
+        PostViewCount.claim_dirty!(limit).each_slice(INDEX_BATCH) do |ids|
           BulkIndexUpdateJob.perform_async("Post", ids)
         end
       end
@@ -59,7 +59,7 @@ module PostViews
             WHERE EXCLUDED.view_count > d.view_count
           RETURNING post_id, view_count
         )
-        INSERT INTO post_view_stats AS s
+        INSERT INTO post_view_counts AS s
           (post_id, total_views, daily_views, daily_on, index_dirty)
         SELECT c.post_id, c.view_count - COALESCE(p.view_count, 0),
               c.view_count, CAST(:date AS date), TRUE

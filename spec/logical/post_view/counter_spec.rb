@@ -4,14 +4,14 @@ require "rails_helper"
 
 # Redis itself is faked: this covers the key names, the arguments handed to the Lua script and the result mapping.
 # The script's behaviour needs a real Redis.
-RSpec.describe PostViews::Counter do
+RSpec.describe PostView::Counter do
   let(:redis) { instance_double(Redis) }
   let(:date) { Date.new(2026, 12, 1) }
 
-  before { allow(PostViews).to receive_messages(redis: redis) }
+  before { allow(PostView).to receive_messages(redis: redis) }
 
   describe ".record" do
-    before { allow(PostViews).to receive(:with_redis).and_yield(redis) }
+    before { allow(PostView).to receive(:with_redis).and_yield(redis) }
 
     it "runs the script against the day's keys" do
       allow(redis).to receive(:evalsha).and_return(1)
@@ -22,7 +22,7 @@ RSpec.describe PostViews::Counter do
       expect(redis).to have_received(:evalsha).with(
         anything,
         keys: ["pv:hll:20261201:7", "pv:dirty:20261201"],
-        argv: [match(/\A\h{32}\z/), PostViews.day_expiry(date).to_s, "7"],
+        argv: [match(/\A\h{32}\z/), PostView.day_expiry(date).to_s, "7"],
       )
     end
 
@@ -34,7 +34,7 @@ RSpec.describe PostViews::Counter do
     end
 
     it "reports :error when Redis is unavailable" do
-      allow(PostViews).to receive(:with_redis).and_return(nil)
+      allow(PostView).to receive(:with_redis).and_return(nil)
       expect(described_class.record(post_id: 7, identifier: "ip:1.2.3.4", date: date)).to eq(:error)
     end
 

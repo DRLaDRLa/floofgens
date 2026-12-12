@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Shared with spec/logical/post_views/challenge_spec.rb: Ruby generated these programs and their answers.
+// Shared with spec/logical/post_view/challenge_spec.rb: Ruby generated these programs and their answers.
 const fixtures = JSON.parse(readFileSync(
-  resolve(process.cwd(), "spec/fixtures/post_views/programs.json"),
+  resolve(process.cwd(), "spec/fixtures/post_view/programs.json"),
   "utf8",
 )) as { js: string; answer: string }[];
 

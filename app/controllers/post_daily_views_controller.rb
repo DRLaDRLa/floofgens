@@ -5,8 +5,8 @@ class PostDailyViewsController < ApplicationController
   before_action :staff_only
 
   def index
-    today = PostViews.today
-    oldest = today - PostViews.ledger_retention_days
+    today = PostView.today
+    oldest = today - PostView.ledger_retention_days
 
     @day = parse_clamped_day(today, oldest)
     @has_previous_day = @day > oldest

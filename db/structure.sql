@@ -2032,10 +2032,10 @@ ALTER SEQUENCE public.post_versions_id_seq OWNED BY public.post_versions.id;
 
 
 --
--- Name: post_view_stats; Type: TABLE; Schema: public; Owner: -
+-- Name: post_view_counts; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.post_view_stats (
+CREATE TABLE public.post_view_counts (
     post_id integer NOT NULL,
     total_views bigint DEFAULT 0 NOT NULL,
     daily_views integer DEFAULT 0 NOT NULL,
@@ -4601,11 +4601,11 @@ ALTER TABLE public.post_versions CLUSTER ON post_versions_pkey;
 
 
 --
--- Name: post_view_stats post_view_stats_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: post_view_counts post_view_counts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.post_view_stats
-    ADD CONSTRAINT post_view_stats_pkey PRIMARY KEY (post_id);
+ALTER TABLE ONLY public.post_view_counts
+    ADD CONSTRAINT post_view_counts_pkey PRIMARY KEY (post_id);
 
 
 --
@@ -5977,17 +5977,17 @@ CREATE INDEX index_post_versions_on_updater_ip_addr ON public.post_versions USIN
 
 
 --
--- Name: index_post_view_stats_on_dirty; Type: INDEX; Schema: public; Owner: -
+-- Name: index_post_view_counts_on_dirty; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_post_view_stats_on_dirty ON public.post_view_stats USING btree (post_id) WHERE index_dirty;
+CREATE INDEX index_post_view_counts_on_dirty ON public.post_view_counts USING btree (post_id) WHERE index_dirty;
 
 
 --
--- Name: index_post_view_stats_on_total_views_and_post_id; Type: INDEX; Schema: public; Owner: -
+-- Name: index_post_view_counts_on_total_views_and_post_id; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_post_view_stats_on_total_views_and_post_id ON public.post_view_stats USING btree (total_views, post_id);
+CREATE INDEX index_post_view_counts_on_total_views_and_post_id ON public.post_view_counts USING btree (total_views, post_id);
 
 
 --
@@ -7215,9 +7215,9 @@ ALTER TABLE ONLY public.post_deletions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261212125631'),
 ('20261210204710'),
 ('20261209215018'),
-('20261209211533'),
 ('20261209185515'),
 ('20261208214450'),
 ('20261208211005'),
@@ -7568,4 +7568,3 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20100205162521'),
 ('20100204214746'),
 ('20100204211522');
-

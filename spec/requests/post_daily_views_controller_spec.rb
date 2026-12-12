@@ -5,8 +5,8 @@ require "rails_helper"
 RSpec.describe PostDailyViewsController do
   let(:staff)  { create(:staff_user) }
   let(:user)   { create(:member_user) }
-  let(:today)  { PostViews.today }
-  let(:oldest) { today - PostViews.ledger_retention_days }
+  let(:today)  { PostView.today }
+  let(:oldest) { today - PostView.ledger_retention_days }
 
   describe "GET /post_daily_views" do
     context "as anonymous" do
@@ -36,7 +36,7 @@ RSpec.describe PostDailyViewsController do
       it "shows today by default, with a link to the all time listing" do
         view = create(:post_daily_view, viewed_on: today, view_count: 1234)
         get post_daily_views_path
-        expect(response.body).to include(today.to_s, "post ##{view.post_id}", "1,234", post_view_stats_path)
+        expect(response.body).to include(today.to_s, "post ##{view.post_id}", "1,234", post_view_counts_path)
       end
 
       it "lists the most viewed posts of the day first, newest post first on ties" do

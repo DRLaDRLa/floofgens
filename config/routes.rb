@@ -140,7 +140,7 @@ Rails.application.routes.draw do
     end
   end
   resources :search_trend_hourlies, only: %i[index]
-  resources :post_view_stats, only: %i[index]
+  resources :post_view_counts, only: %i[index]
   resources :post_daily_views, only: %i[index]
   namespace :maintenance do
     namespace :user do

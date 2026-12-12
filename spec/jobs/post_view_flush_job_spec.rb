@@ -2,11 +2,11 @@
 
 require "rails_helper"
 
-RSpec.describe PostViewsFlushJob do
-  let(:flusher) { class_double(PostViews::Flusher).as_stubbed_const }
+RSpec.describe PostViewFlushJob do
+  let(:flusher) { class_double(PostView::Flusher).as_stubbed_const }
 
   before do
-    allow(PostViews).to receive(:enabled?).and_return(true)
+    allow(PostView).to receive(:enabled?).and_return(true)
     allow(flusher).to receive(:run).and_return(nil)
   end
 
@@ -15,7 +15,7 @@ RSpec.describe PostViewsFlushJob do
   end
 
   it "does nothing while the feature is disabled" do
-    allow(PostViews).to receive(:enabled?).and_return(false)
+    allow(PostView).to receive(:enabled?).and_return(false)
     described_class.new.perform
     expect(flusher).not_to have_received(:run)
   end

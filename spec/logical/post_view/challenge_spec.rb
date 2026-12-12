@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe PostViews::Challenge do
+RSpec.describe PostView::Challenge do
   let(:identifier) { "ip:1.2.3.4" }
   let(:t0) { Time.utc(2026, 11, 30, 12, 0, 0) }
   let(:issued) { described_class.create(identifier: identifier, post_id: 7, now: t0) }
@@ -10,8 +10,8 @@ RSpec.describe PostViews::Challenge do
   let(:answer) { described_class.send(:program_for, identifier, 7, issued.iat).run.to_s }
 
   before do
-    # Danbooru.config can't be stubbed directly (see spec/README.md), so stub the PostViews accessors.
-    allow(PostViews).to receive_messages(dwell_seconds: 2, challenge_max_age: 3600)
+    # Danbooru.config can't be stubbed directly (see spec/README.md), so stub the PostView accessors.
+    allow(PostView).to receive_messages(dwell_seconds: 2, challenge_max_age: 3600)
   end
 
   def verify(**overrides)
@@ -38,7 +38,7 @@ RSpec.describe PostViews::Challenge do
     end
 
     it "derives the minimum age from the configured dwell time" do
-      allow(PostViews).to receive(:dwell_seconds).and_return(5)
+      allow(PostView).to receive(:dwell_seconds).and_return(5)
       expect(verify(now: t0 + 3)).to eq(:too_fast)
       expect(verify(now: t0 + 4)).to eq(:ok)
     end

@@ -9,19 +9,19 @@ class PostViewsController < ActionController::Base # rubocop:disable Rails/Appli
   rescue_from(ActionDispatch::RemoteIp::IpSpoofAttackError) { head 400 }
 
   def create
-    return head 204 unless PostViews.enabled?
+    return head 204 unless PostView.enabled?
 
-    ip = PostViews.normalize_ip(request.remote_ip)
+    ip = PostView.normalize_ip(request.remote_ip)
     return head 400 if ip.nil?
 
-    return head 429 if RateLimiter.throttle!("post_views:ip:#{ip}", limit: PostViews.hits_per_minute, period: 1.minute)
-    return head 204 if PostViews.bot?(request)
+    return head 429 if RateLimiter.throttle!("post_view:ip:#{ip}", limit: PostView.hits_per_minute, period: 1.minute)
+    return head 204 if PostView.bot?(request)
 
     uid = parse_user_id
     return head 400 if uid == :invalid
 
-    identifier = PostViews.identifier(uid: uid, ip: ip)
-    result = PostViews::Challenge.verify(
+    identifier = PostView.identifier(uid: uid, ip: ip)
+    result = PostView::Challenge.verify(
       identifier: identifier, post_id: params[:post_id], iat: params[:iat], proof: params[:proof], answer: params[:answer],
     )
 
@@ -29,8 +29,8 @@ class PostViewsController < ActionController::Base # rubocop:disable Rails/Appli
     when :ok
       # Only after the proof verified, to avoid misuse of another user's ID.
       # Requests are always throttled by IP, this is an additional one on the user ID.
-      return head 429 if uid && RateLimiter.throttle!("post_views:user:#{uid}", limit: PostViews.hits_per_minute, period: 1.minute)
-      PostViews::Counter.record(post_id: params[:post_id].to_i, identifier: identifier)
+      return head 429 if uid && RateLimiter.throttle!("post_view:user:#{uid}", limit: PostView.hits_per_minute, period: 1.minute)
+      PostView::Counter.record(post_id: params[:post_id].to_i, identifier: identifier)
       head 204
     when :expired
       head 204 # someone forgot about a tab

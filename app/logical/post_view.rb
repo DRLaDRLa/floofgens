@@ -4,7 +4,7 @@ require "ipaddr"
 require "openssl"
 
 # Count post views. Each post can get one view per logged-in user ID or anonymous use IP.
-module PostViews
+module PostView
   # Redis keys of a day outlive midnight UTC by this long so the flush job can finish them off.
   DAY_GRACE_SECONDS = 1.hour.to_i
 
@@ -19,11 +19,11 @@ module PostViews
   module_function
 
   def enabled?
-    Danbooru.config.post_views_redis_url.present?
+    Danbooru.config.post_view_redis_url.present?
   end
 
   def index_enabled?
-    Danbooru.config.post_views_indexing_job_enabled?
+    Danbooru.config.post_view_indexing_job_enabled?
   end
 
   def today
@@ -31,24 +31,24 @@ module PostViews
   end
 
   def hits_per_minute
-    Danbooru.config.post_views_hits_per_minute
+    Danbooru.config.post_view_hits_per_minute
   end
 
   def dwell_seconds
-    Danbooru.config.post_views_dwell_seconds
+    Danbooru.config.post_view_dwell_seconds
   end
 
   def challenge_max_age
-    Danbooru.config.post_views_challenge_max_age
+    Danbooru.config.post_view_challenge_max_age
   end
 
   def ledger_retention_days
-    Danbooru.config.post_views_ledger_retention_days
+    Danbooru.config.post_view_ledger_retention_days
   end
 
   # One client per process like Cache.redis
   def redis
-    @redis ||= Redis.new(url: Danbooru.config.post_views_redis_url, connect_timeout: 0.1, read_timeout: 0.1, write_timeout: 0.1, reconnect_attempts: 0)
+    @redis ||= Redis.new(url: Danbooru.config.post_view_redis_url, connect_timeout: 0.1, read_timeout: 0.1, write_timeout: 0.1, reconnect_attempts: 0)
   end
 
   def with_redis
@@ -65,11 +65,11 @@ module PostViews
     return if @last_logged && now - @last_logged < 30
 
     @last_logged = now
-    Rails.logger.warn("[PostViews] redis unavailable, dropping views: #{error.class}")
+    Rails.logger.warn("[PostView] redis unavailable, dropping views: #{error.class}")
   end
 
   def create_key(label)
-    OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "post_views:#{label}")
+    OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "post_view:#{label}")
   end
 
   def derive_key(key, *parts)
