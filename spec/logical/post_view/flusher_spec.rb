@@ -13,7 +13,7 @@ RSpec.describe PostView::Flusher do
     PostView::Flusher.run(date)
   end
 
-  def stat(id) = PostViewCount.find(id)
+  def stat(id) = PostViewCount.find_by!(post_id: id)
 
   it "creates the ledger row and stats on the first flush" do
     flush({ 10 => 3 })

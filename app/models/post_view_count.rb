@@ -20,7 +20,7 @@ class PostViewCount < ApplicationRecord
   # { post_id => total_views }, for a batch of post ids.
   def self.totals_for(post_ids)
     return {} if post_ids.empty?
-    where(post_id: post_ids).pluck(:post_id, :total_views).to_h
+    PostViewCount.where(post_id: post_ids).pluck(:post_id, :total_views).to_h
   end
 
   # Atomically claims up to `limit` dirty rows (clears the flag, returns the id)

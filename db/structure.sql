@@ -1635,10 +1635,30 @@ ALTER SEQUENCE public.post_approvals_id_seq OWNED BY public.post_approvals.id;
 --
 
 CREATE TABLE public.post_daily_views (
+    id bigint NOT NULL,
     post_id integer NOT NULL,
     viewed_on date NOT NULL,
-    view_count bigint DEFAULT 0 NOT NULL
+    view_count integer DEFAULT 0 NOT NULL
 );
+
+
+--
+-- Name: post_daily_views_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.post_daily_views_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: post_daily_views_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.post_daily_views_id_seq OWNED BY public.post_daily_views.id;
 
 
 --
@@ -2036,12 +2056,32 @@ ALTER SEQUENCE public.post_versions_id_seq OWNED BY public.post_versions.id;
 --
 
 CREATE TABLE public.post_view_counts (
+    id bigint NOT NULL,
     post_id integer NOT NULL,
     total_views bigint DEFAULT 0 NOT NULL,
     daily_views integer DEFAULT 0 NOT NULL,
     daily_on date,
     index_dirty boolean DEFAULT false NOT NULL
 );
+
+
+--
+-- Name: post_view_counts_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.post_view_counts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: post_view_counts_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.post_view_counts_id_seq OWNED BY public.post_view_counts.id;
 
 
 --
@@ -3831,6 +3871,13 @@ ALTER TABLE ONLY public.post_approvals ALTER COLUMN id SET DEFAULT nextval('publ
 
 
 --
+-- Name: post_daily_views id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_daily_views ALTER COLUMN id SET DEFAULT nextval('public.post_daily_views_id_seq'::regclass);
+
+
+--
 -- Name: post_deletions id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3898,6 +3945,13 @@ ALTER TABLE ONLY public.post_sets ALTER COLUMN id SET DEFAULT nextval('public.po
 --
 
 ALTER TABLE ONLY public.post_versions ALTER COLUMN id SET DEFAULT nextval('public.post_versions_id_seq'::regclass);
+
+
+--
+-- Name: post_view_counts id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_view_counts ALTER COLUMN id SET DEFAULT nextval('public.post_view_counts_id_seq'::regclass);
 
 
 --
@@ -4515,7 +4569,7 @@ ALTER TABLE ONLY public.post_approvals
 --
 
 ALTER TABLE ONLY public.post_daily_views
-    ADD CONSTRAINT post_daily_views_pkey PRIMARY KEY (post_id, viewed_on);
+    ADD CONSTRAINT post_daily_views_pkey PRIMARY KEY (id);
 
 
 --
@@ -4605,7 +4659,7 @@ ALTER TABLE public.post_versions CLUSTER ON post_versions_pkey;
 --
 
 ALTER TABLE ONLY public.post_view_counts
-    ADD CONSTRAINT post_view_counts_pkey PRIMARY KEY (post_id);
+    ADD CONSTRAINT post_view_counts_pkey PRIMARY KEY (id);
 
 
 --
@@ -5788,10 +5842,17 @@ CREATE INDEX index_post_approvals_on_user_id ON public.post_approvals USING btre
 
 
 --
--- Name: index_post_daily_views_on_viewed_on; Type: INDEX; Schema: public; Owner: -
+-- Name: index_post_daily_views_on_post_id_and_viewed_on; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_post_daily_views_on_viewed_on ON public.post_daily_views USING btree (viewed_on);
+CREATE UNIQUE INDEX index_post_daily_views_on_post_id_and_viewed_on ON public.post_daily_views USING btree (post_id, viewed_on);
+
+
+--
+-- Name: index_post_daily_views_on_viewed_on_and_view_count_and_post_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_post_daily_views_on_viewed_on_and_view_count_and_post_id ON public.post_daily_views USING btree (viewed_on, view_count, post_id);
 
 
 --
@@ -5981,6 +6042,13 @@ CREATE INDEX index_post_versions_on_updater_ip_addr ON public.post_versions USIN
 --
 
 CREATE INDEX index_post_view_counts_on_dirty ON public.post_view_counts USING btree (post_id) WHERE index_dirty;
+
+
+--
+-- Name: index_post_view_counts_on_post_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_view_counts_on_post_id ON public.post_view_counts USING btree (post_id);
 
 
 --

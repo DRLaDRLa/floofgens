@@ -16,7 +16,7 @@ RSpec.describe PostViewIndexJob do
     described_class.new.perform
 
     expect(BulkIndexUpdateJob).to have_received(:perform_async).with("Post", [10])
-    expect(PostViewCount.find(10).index_dirty).to be(false)
+    expect(PostViewCount.find_by!(post_id: 10).index_dirty).to be(false)
   end
 
   context "when indexing is disabled" do
@@ -29,7 +29,7 @@ RSpec.describe PostViewIndexJob do
       described_class.new.perform
 
       expect(BulkIndexUpdateJob).not_to have_received(:perform_async)
-      expect(PostViewCount.find(10).index_dirty).to be(true)
+      expect(PostViewCount.find_by!(post_id: 10).index_dirty).to be(true)
     end
   end
 end
