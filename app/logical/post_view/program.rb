@@ -7,7 +7,8 @@ module PostView
   # program. It's basically a proof of JS code execution capability to prevent easy view boting.
   class Program
     MASK = 0xFFFF_FFFF
-    LENGTH = 8
+    # 10^10 possible programs, so can't be simply enumerated.
+    LENGTH = 10
 
     class Stream
       def initialize(key, material)
@@ -27,44 +28,92 @@ module PostView
       end
     end
 
-    def self.build(key:, material:)
+    def self.js_expr(key:, material:)
       stream = Stream.new(key, material)
-      init = stream.next_int
-      steps = Array.new(LENGTH) { random_step(stream) }
-      new(init, steps)
+      js_expr = stream.next_int.to_s
+      LENGTH.times { js_expr = random_js_step(stream, js_expr) }
+      "return #{js_expr}>>>0;"
     end
 
-    def self.random_step(stream)
-      case stream.next_int(5)
+    def self.answer(key:, material:)
+      stream = Stream.new(key, material)
+      x = stream.next_int
+      LENGTH.times { x = random_ruby_step(stream, x) }
+      x
+    end
+
+    # These two must be kept in sync. To prevent basic regex solutions, the JS is generated
+    # as one long nested expression. For computing the answer in Ruby we can just treat it as
+    # a simple list of steps.
+
+    private_class_method def self.random_js_step(stream, expr)
+      case stream.next_int(10)
       when 0
         k = stream.next_int
-        ["x=(x^#{k})>>>0;", ->(x) { x ^ k }]
+        "(((#{expr})^#{k})>>>0)"
       when 1
         k = stream.next_int
-        ["x=(x+#{k})>>>0;", ->(x) { (x + k) & MASK }]
+        "(((#{expr})+#{k})>>>0)"
       when 2
         k = stream.next_int | 1
-        ["x=Math.imul(x,#{k})>>>0;", ->(x) { (x * k) & MASK }]
+        "(Math.imul((#{expr}),#{k})>>>0)"
       when 3
         r = 1 + stream.next_int(31)
-        ["x=((x<<#{r})|(x>>>#{32 - r}))>>>0;", ->(x) { ((x << r) | (x >> (32 - r))) & MASK }]
+        "((((x=#{expr})<<#{r})|(x>>>#{32 - r}))>>>0)"
       when 4
         r = 1 + stream.next_int(31)
-        ["x=(x^(x>>>#{r}))>>>0;", ->(x) { x ^ (x >> r) }]
+        "(((x=#{expr})^(x>>>#{r}))>>>0)"
+      when 5
+        k = stream.next_int
+        "((~(#{expr})^#{k})>>>0)"
+      when 6
+        k = stream.next_int
+        "((~(#{expr})+#{k})>>>0)"
+      when 7
+        k = stream.next_int | 1
+        "(Math.imul(~(#{expr}),#{k})>>>0)"
+      when 8
+        r = 1 + stream.next_int(31)
+        "(((~(x=#{expr})<<#{r})|(x>>>#{32 - r}))>>>0)"
+      when 9
+        r = 1 + stream.next_int(31)
+        "((~(x=#{expr})^(x>>>#{r}))>>>0)"
       end
     end
 
-    def initialize(init, steps)
-      @init = init
-      @steps = steps
-    end
-
-    def run
-      @steps.reduce(@init) { |x, (_js, fn)| fn.call(x) }
-    end
-
-    def to_js
-      "var x=#{@init}>>>0;#{@steps.map(&:first).join}return x>>>0;"
+    private_class_method def self.random_ruby_step(stream, x) # rubocop:disable Naming/MethodParameterName
+      case stream.next_int(10)
+      when 0
+        k = stream.next_int
+        x ^ k
+      when 1
+        k = stream.next_int
+        (x + k) & MASK
+      when 2
+        k = stream.next_int | 1
+        (x * k) & MASK
+      when 3
+        r = 1 + stream.next_int(31)
+        ((x << r) | (x >> (32 - r))) & MASK
+      when 4
+        r = 1 + stream.next_int(31)
+        x ^ (x >> r)
+      when 5
+        k = stream.next_int
+        (~x ^ k) & MASK
+      when 6
+        k = stream.next_int
+        (~x + k) & MASK
+      when 7
+        k = stream.next_int | 1
+        (~x * k) & MASK
+      when 8
+        r = 1 + stream.next_int(31)
+        ((~x << r) | (x >> (32 - r))) & MASK
+      when 9
+        r = 1 + stream.next_int(31)
+        (~x ^ (x >> r)) & MASK
+      end
     end
   end
 end

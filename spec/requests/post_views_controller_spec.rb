@@ -14,8 +14,8 @@ RSpec.describe PostViewsController do
   # Redeems a challenge as the viewer `identifier` (a request spec's address is 127.0.0.1).
   def beacon(identifier: "ip:127.0.0.1", age: 5, headers: {}, **overrides)
     issued = PostView::Challenge.create(identifier: identifier, post_id: post_number, now: Time.now.utc - age)
-    answer = PostView::Challenge.send(:program_for, identifier, post_number, issued.iat).run.to_s
-    params = { iat: issued.iat, proof: issued.proof, answer: answer }.merge(overrides)
+    answer = PostView::Challenge.send(:program_answer_for, identifier, post_number, issued.iat).to_s
+    params = { iat: issued.iat, token: issued.token, answer: answer }.merge(overrides)
     post post_view_path(post_number), params: params, headers: headers, as: :json
   end
 
@@ -39,13 +39,13 @@ RSpec.describe PostViewsController do
       expect(PostView::Counter).not_to have_received(:record)
     end
 
-    it "rejects a proof issued to someone else" do
+    it "rejects a token issued to someone else" do
       beacon(identifier: "ip:9.9.9.9")
       expect(response).to have_http_status(:bad_request)
       expect(PostView::Counter).not_to have_received(:record)
     end
 
-    it "rejects a user id claim the proof was not issued for" do
+    it "rejects a user id claim the token was not issued for" do
       beacon(uid: 5)
       expect(response).to have_http_status(:bad_request)
       expect(PostView::Counter).not_to have_received(:record)
@@ -95,7 +95,7 @@ RSpec.describe PostViewsController do
       expect(PostView::Counter).not_to have_received(:record)
     end
 
-    it "does not spend the user's limit on a proof that does not verify" do
+    it "does not spend the user's limit on a token that does not verify" do
       beacon(uid: 5)
       expect(RateLimiter).to have_received(:throttle!).once # the address only
     end

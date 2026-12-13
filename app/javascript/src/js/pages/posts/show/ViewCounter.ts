@@ -26,8 +26,8 @@ export function startViewCounter (env: ViewCounterEnv = {}): void {
   const clearTimer = env.clearTimer ?? ((id) => window.clearTimeout(id));
 
   const el = doc.getElementById("post-view-challenge");
-  const { endpoint, iat, proof, uid, dwell } = el?.dataset ?? {};
-  if (!el || !endpoint || !iat || !proof) {
+  const { endpoint, iat, token, uid, dwell } = el?.dataset ?? {};
+  if (!el || !endpoint || !iat || !token) {
     return;
   }
 
@@ -56,7 +56,7 @@ export function startViewCounter (env: ViewCounterEnv = {}): void {
         credentials: "same-origin",
         keepalive: true,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ iat, proof, answer, ...(uid ? { uid } : {}) }),
+        body: JSON.stringify({ iat, token, answer, ...(uid ? { uid } : {}) }),
       });
     } catch {
       // Counting is best-effort.

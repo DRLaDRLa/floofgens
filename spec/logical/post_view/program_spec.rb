@@ -7,9 +7,10 @@ RSpec.describe PostView::Program do
   it "matches the checked-in parity fixtures (run `rake post_view:dump_fixtures` if this fails)" do
     fixtures = JSON.parse(Rails.root.join("spec/fixtures/post_view/programs.json").read)
     fixtures.each_with_index do |fixture, i|
-      program = described_class.build(key: "k" * 32, material: "fixture-#{i}")
-      expect(program.to_js).to eq(fixture["js"])
-      expect(program.run.to_s).to eq(fixture["answer"])
+      js_expr = described_class.js_expr(key: "k" * 32, material: "fixture-#{i}")
+      answer = described_class.answer(key: "k" * 32, material: "fixture-#{i}")
+      expect(js_expr).to eq(fixture["js"])
+      expect(answer.to_s).to eq(fixture["answer"])
     end
   end
 end

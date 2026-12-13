@@ -2,7 +2,7 @@
 
 # Deliberately *not* an ApplicationController since none of its features are needed here.
 class PostViewsController < ActionController::Base # rubocop:disable Rails/ApplicationController
-  # CSRF protection is skipped: a forged request cannot produce a valid proof,
+  # CSRF protection is skipped: a forged request cannot produce a valid token,
   # and requiring the token would force a session cookie onto anonymous users.
   skip_forgery_protection
 
@@ -22,12 +22,12 @@ class PostViewsController < ActionController::Base # rubocop:disable Rails/Appli
 
     identifier = PostView.identifier(uid: uid, ip: ip)
     result = PostView::Challenge.verify(
-      identifier: identifier, post_id: params[:post_id], iat: params[:iat], proof: params[:proof], answer: params[:answer],
+      identifier: identifier, post_id: params[:post_id], iat: params[:iat], token: params[:token], answer: params[:answer],
     )
 
     case result
     when :ok
-      # Only after the proof verified, to avoid misuse of another user's ID.
+      # Only after the token verified, to avoid misuse of another user's ID.
       # Requests are always throttled by IP, this is an additional one on the user ID.
       return head 429 if uid && RateLimiter.throttle!("post_view:user:#{uid}", limit: PostView.hits_per_minute, period: 1.minute)
       PostView::Counter.record(post_id: params[:post_id].to_i, identifier: identifier)

@@ -3,7 +3,7 @@
   <span id="post-view-challenge" hidden
         data-endpoint="<%= post_view_path(@post) %>"
         data-iat="<%= @view_challenge.iat %>"
-        data-proof="<%= @view_challenge.proof %>"
+        data-token="<%= @view_challenge.token %>"
         data-dwell="<%= PostView.dwell_seconds %>"
         <% if @view_challenge.uid %>data-uid="<%= @view_challenge.uid %>"<% end %>></span>
 <% end %>

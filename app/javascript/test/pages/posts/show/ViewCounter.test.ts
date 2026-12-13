@@ -21,7 +21,7 @@ describe("startViewCounter", () => {
   let fetchFn: ReturnType<typeof vi.fn>;
 
   function setup (opts: { visible?: boolean; uid?: string; dwell?: string; pvc?: () => number } = {}): void {
-    document.body.innerHTML = `<span id="post-view-challenge" hidden data-endpoint="/posts/1/view" data-iat="100" data-proof="abc"${opts.uid ? ` data-uid="${opts.uid}"` : ""}${opts.dwell ? ` data-dwell="${opts.dwell}"` : ""}></span>`;
+    document.body.innerHTML = `<span id="post-view-challenge" hidden data-endpoint="/posts/1/view" data-iat="100" data-token="abc"${opts.uid ? ` data-uid="${opts.uid}"` : ""}${opts.dwell ? ` data-dwell="${opts.dwell}"` : ""}></span>`;
     Object.defineProperty(document, "visibilityState", { value: opts.visible === false ? "hidden" : "visible", configurable: true });
     timers = [];
     fetchFn = vi.fn().mockResolvedValue({});
@@ -39,13 +39,13 @@ describe("startViewCounter", () => {
     fetchFn = vi.fn().mockResolvedValue({});
   });
 
-  it("posts iat, proof and the evaluated answer after the dwell", () => {
+  it("posts iat, token and the evaluated answer after the dwell", () => {
     setup();
     expect(fetchFn).not.toHaveBeenCalled();
     timers[0].fn();
     const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("/posts/1/view");
-    expect(JSON.parse(init.body as string)).toEqual({ iat: "100", proof: "abc", answer: "42" });
+    expect(JSON.parse(init.body as string)).toEqual({ iat: "100", token: "abc", answer: "42" });
   });
 
   it("includes uid for logged-in viewers", () => {
