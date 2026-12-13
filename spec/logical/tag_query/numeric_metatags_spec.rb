@@ -104,6 +104,15 @@ RSpec.describe TagQuery, type: :model do
     include_examples "a range metatag", metatag: "favcount", key: :fav_count
   end
 
+  describe "viewcount: metatag" do
+    # Staff only; see staff_only_metatags_spec.rb for the non-staff behaviour.
+    context "as staff" do
+      before { CurrentUser.user = create(:admin_user) }
+
+      include_examples "a range metatag", metatag: "viewcount", key: :view_count
+    end
+  end
+
   # ---------------------------------------------------------------------------
   # Dimensions
   # ---------------------------------------------------------------------------

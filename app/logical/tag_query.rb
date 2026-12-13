@@ -78,7 +78,7 @@ class TagQuery
     id filetype type rating description parent user user_id approver flagger deletedby delreason
     source status pool set search fav favoritedby note locked
     upvote votedup upvoted voteup downvote voteddown downvoted votedown voted vote
-    width height mpixels ratio filesize duration score favcount date age change tagcount
+    width height mpixels ratio filesize duration score favcount viewcount date age change tagcount
     commenter comm noter noteupdater flagreason flagnote flaggedby
   ].concat(CATEGORY_METATAG_MAP.keys).freeze
 
@@ -138,7 +138,7 @@ class TagQuery
 
   # NOTE: The first element (`id`) is the only one whose value is equivalent to the `_asc`-suffixed variant.
   ORDER_INVERTIBLE_ROOTS = %w[
-    id score md5 favcount note mpixels filesize tagcount change duration
+    id score md5 favcount viewcount note mpixels filesize tagcount change duration
     created updated comment comment_bumped aspect_ratio deleted flagged
   ].concat(COUNT_METATAGS, CATEGORY_METATAG_MAP.keys).freeze
 
@@ -156,6 +156,13 @@ class TagQuery
       .flat_map { |str| [str, -"#{str}_desc", -"#{str}_asc"] },
     ORDER_NON_SUFFIXED_ALIASES.keys,
   ).freeze
+
+  # Metatags and `order` roots only staff may use. For everyone else they are silently ignored while parsing
+  # and left out of the autocomplete.
+  STAFF_ONLY_METATAGS = %w[viewcount].freeze
+  STAFF_ONLY_ORDER_ROOTS = %w[viewcount].freeze
+  # Every spelling of the roots above that `normalize_order_value` can produce or accept.
+  STAFF_ONLY_ORDERS = STAFF_ONLY_ORDER_ROOTS.flat_map { |root| [root, -"#{root}_asc", -"#{root}_desc"] }.freeze
 
   # All `order` metatag values to be included in the autocomplete.
   #
@@ -475,6 +482,15 @@ class TagQuery
     # If inverted, resolve inversion
     value = ORDER_VALUE_INVERSIONS[value] || value if invert
     value
+  end
+
+  # Autocomplete suggestions for `user`, without anything they may not use.
+  def self.autocomplete_metatags(user = CurrentUser.user)
+    user&.is_staff? ? METATAGS : METATAGS - STAFF_ONLY_METATAGS
+  end
+
+  def self.autocomplete_order_metatags(user = CurrentUser.user)
+    user&.is_staff? ? ORDER_METATAGS_AUTOCOMPLETE : ORDER_METATAGS_AUTOCOMPLETE - STAFF_ONLY_ORDERS
   end
 
   # Convert query into a consistent representation.
@@ -1512,6 +1528,10 @@ class TagQuery
 
       when "favcount", "-favcount", "~favcount" then add_to_query(type, :fav_count, ParseValue.range(g2))
 
+      when "viewcount", "-viewcount", "~viewcount"
+        next unless CurrentUser.is_staff?
+        add_to_query(type, :view_count, ParseValue.range(g2))
+
       when "filesize", "-filesize", "~filesize" then add_to_query(type, :filesize, ParseValue.range_fudged(g2, :filesize))
 
       when "change", "-change", "~change" then add_to_query(type, :change_seq, ParseValue.range(g2))
@@ -1536,7 +1556,10 @@ class TagQuery
       when "randseed" then q[:random_seed] = ParseValue.safe_id(g2)
 
       when "order", "-order"
-        q[:order] = TagQuery.normalize_order_value(g2.downcase, invert: type == :must_not)
+        order = TagQuery.normalize_order_value(g2.downcase, invert: type == :must_not)
+        next if order.in?(STAFF_ONLY_ORDERS) && !CurrentUser.is_staff?
+
+        q[:order] = order
         q[:show_deleted] ||= q[:order].in?(OVERRIDE_DELETED_FILTER_ORDERS)
 
       when "limit"

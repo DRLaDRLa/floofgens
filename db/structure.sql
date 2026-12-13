@@ -1631,6 +1631,37 @@ ALTER SEQUENCE public.post_approvals_id_seq OWNED BY public.post_approvals.id;
 
 
 --
+-- Name: post_daily_views; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.post_daily_views (
+    id bigint NOT NULL,
+    post_id integer NOT NULL,
+    viewed_on date NOT NULL,
+    view_count integer DEFAULT 0 NOT NULL
+);
+
+
+--
+-- Name: post_daily_views_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.post_daily_views_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: post_daily_views_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.post_daily_views_id_seq OWNED BY public.post_daily_views.id;
+
+
+--
 -- Name: post_deletions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2018,6 +2049,39 @@ CREATE SEQUENCE public.post_versions_id_seq
 --
 
 ALTER SEQUENCE public.post_versions_id_seq OWNED BY public.post_versions.id;
+
+
+--
+-- Name: post_view_counts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.post_view_counts (
+    id bigint NOT NULL,
+    post_id integer NOT NULL,
+    total_views bigint DEFAULT 0 NOT NULL,
+    daily_views integer DEFAULT 0 NOT NULL,
+    daily_on date,
+    index_dirty boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: post_view_counts_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.post_view_counts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: post_view_counts_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.post_view_counts_id_seq OWNED BY public.post_view_counts.id;
 
 
 --
@@ -3807,6 +3871,13 @@ ALTER TABLE ONLY public.post_approvals ALTER COLUMN id SET DEFAULT nextval('publ
 
 
 --
+-- Name: post_daily_views id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_daily_views ALTER COLUMN id SET DEFAULT nextval('public.post_daily_views_id_seq'::regclass);
+
+
+--
 -- Name: post_deletions id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -3874,6 +3945,13 @@ ALTER TABLE ONLY public.post_sets ALTER COLUMN id SET DEFAULT nextval('public.po
 --
 
 ALTER TABLE ONLY public.post_versions ALTER COLUMN id SET DEFAULT nextval('public.post_versions_id_seq'::regclass);
+
+
+--
+-- Name: post_view_counts id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_view_counts ALTER COLUMN id SET DEFAULT nextval('public.post_view_counts_id_seq'::regclass);
 
 
 --
@@ -4487,6 +4565,14 @@ ALTER TABLE ONLY public.post_approvals
 
 
 --
+-- Name: post_daily_views post_daily_views_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_daily_views
+    ADD CONSTRAINT post_daily_views_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: post_deletions post_deletions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4566,6 +4652,14 @@ ALTER TABLE ONLY public.post_versions
     ADD CONSTRAINT post_versions_pkey PRIMARY KEY (id);
 
 ALTER TABLE public.post_versions CLUSTER ON post_versions_pkey;
+
+
+--
+-- Name: post_view_counts post_view_counts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_view_counts
+    ADD CONSTRAINT post_view_counts_pkey PRIMARY KEY (id);
 
 
 --
@@ -5748,6 +5842,20 @@ CREATE INDEX index_post_approvals_on_user_id ON public.post_approvals USING btre
 
 
 --
+-- Name: index_post_daily_views_on_post_id_and_viewed_on; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_daily_views_on_post_id_and_viewed_on ON public.post_daily_views USING btree (post_id, viewed_on);
+
+
+--
+-- Name: index_post_daily_views_on_viewed_on_and_view_count_and_post_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_post_daily_views_on_viewed_on_and_view_count_and_post_id ON public.post_daily_views USING btree (viewed_on, view_count, post_id);
+
+
+--
 -- Name: index_post_deletions_active_unique; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5927,6 +6035,27 @@ CREATE INDEX index_post_versions_on_updater_id ON public.post_versions USING btr
 --
 
 CREATE INDEX index_post_versions_on_updater_ip_addr ON public.post_versions USING btree (updater_ip_addr);
+
+
+--
+-- Name: index_post_view_counts_on_dirty; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_post_view_counts_on_dirty ON public.post_view_counts USING btree (post_id) WHERE index_dirty;
+
+
+--
+-- Name: index_post_view_counts_on_post_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_view_counts_on_post_id ON public.post_view_counts USING btree (post_id);
+
+
+--
+-- Name: index_post_view_counts_on_total_views_and_post_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_post_view_counts_on_total_views_and_post_id ON public.post_view_counts USING btree (total_views, post_id);
 
 
 --
@@ -7154,6 +7283,7 @@ ALTER TABLE ONLY public.post_deletions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261212125631'),
 ('20261210204710'),
 ('20261209215018'),
 ('20261209185515'),

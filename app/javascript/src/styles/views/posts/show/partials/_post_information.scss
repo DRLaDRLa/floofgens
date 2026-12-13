@@ -1,4 +1,5 @@
 @use "colors/palette";
+@use "colors/theme";
 
 .post-sidebar-info {
   margin-bottom: 1em;
@@ -28,6 +29,11 @@
   .post-sidebar-break {
     grid-column: 1 / -1;
     margin: 0.5rem 0;
+  }
+
+  .post-sidebar-daily-view-count {
+    color: theme.color("text-muted");
+    font-size: 85%;
   }
 
   .no-overflow {

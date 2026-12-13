@@ -59,6 +59,24 @@ Sidekiq.configure_server do |config| # rubocop:disable Metrics/BlockLength
 
   # Schedule recurring jobs
   schedule = {
+    "PostViewFlushJob" => {
+      "cron" => "* * * * *", # Every minute
+      "class" => "PostViewFlushJob",
+      "queue" => "default",
+      "description" => "Flush post view counters from Redis to PostgreSQL",
+    },
+    "PostViewIndexJob" => {
+      "cron" => "*/5 * * * *", # Every 5 minutes
+      "class" => "PostViewIndexJob",
+      "queue" => "low_prio",
+      "description" => "Reindex posts whose view count changed",
+    },
+    "PostViewPruneJob" => {
+      "cron" => "15 3 * * *", # Every day at 3:15 AM
+      "class" => "PostViewPruneJob",
+      "queue" => "low_prio",
+      "description" => "Delete post view ledger rows past the retention window",
+    },
     "SearchTrendAggregateJob" => {
       "cron" => "30 * * * *", # Every hour at minute 30
       "class" => "SearchTrendAggregateJob",
