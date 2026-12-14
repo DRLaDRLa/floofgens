@@ -73,7 +73,8 @@ export default class Post {
       params: { mode: "thumbnails" },
       json: { post: params },
       queue: { name: "Post.update" },
-      errorText: (error) => `There was an error updating <a href="/posts/${post_id}">post #${post_id}</a>: ${error.message}`,
+      // Plain text: error.message comes from the server
+      errorText: (error) => `There was an error updating post #${post_id}: ${error.message}`,
     });
   }
 

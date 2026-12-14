@@ -137,7 +137,7 @@ export default class PostActions {
       event.preventDefault();
       if (!confirm("Set post as avatar?")) return;
       CurrentUser.setAvatar(Number($(event.currentTarget).data("post-id")))
-        .then(() => ToastManager.notice("Post set as avatar. You can crop it further <a href='/maintenance/user/avatar/edit'>here</a>."))
+        .then(() => ToastManager.create("Post set as avatar. You can crop it further <a href='/maintenance/user/avatar/edit'>here</a>.", { html: true }))
         .catch(reported);
     });
 
@@ -146,7 +146,7 @@ export default class PostActions {
       const other_post_id = parseInt(prompt("Enter the ID of the post to copy all notes to:"), 10);
       if (isNaN(other_post_id)) return;
       Post.copyNotes(CurrentPost.id, other_post_id)
-        .then(() => ToastManager.notice("Successfully copied notes to <a href='" + other_post_id + "'>post #" + other_post_id + "</a>"))
+        .then(() => ToastManager.create("Successfully copied notes to <a href='" + other_post_id + "'>post #" + other_post_id + "</a>", { html: true }))
         .catch(reported);
     });
   }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { htmlResponse, jsonResponse, setMeta } from "../helpers";
 
 const { alertSpy, toast, createSpy } = vi.hoisted(() => {
-  const toast = { message: "", timeout: 0, dismiss: vi.fn() };
+  const toast = { message: "", timeout: 0, html: false, dismiss: vi.fn() };
   return { alertSpy: vi.fn(), toast, createSpy: vi.fn((..._args: unknown[]) => toast) };
 });
 
@@ -25,6 +25,7 @@ describe("PostSet", () => {
     alertSpy.mockReset();
     createSpy.mockClear();
     toast.message = "";
+    toast.html = false;
     toast.timeout = 0;
     toast.dismiss.mockReset();
     setMeta("csrf-token", "tok");
@@ -90,6 +91,7 @@ describe("PostSet", () => {
 
       await PostSet.add_many_posts(5, [1, 2]);
       expect(toast.message).toBe('Added 2 posts to <a href="/post_sets/5">set #5</a>');
+      expect(toast.html).toBe(true);
       expect(toast.timeout).toBe(3);
 
       await PostSet.remove_many_posts(5, [1]);

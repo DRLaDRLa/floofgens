@@ -99,7 +99,7 @@ export default class AddToPoolDialog {
       const body = new URLSearchParams({ pool_name: name, post_id: String(CurrentPost.id) });
       const response = await HTTP.post("/pool_element.json", body);
       if (response.ok) {
-        ToastManager.defer(AddToPoolDialog.successMessage(await response.json().catch(() => null)));
+        ToastManager.defer(AddToPoolDialog.successMessage(await response.json().catch(() => null)), { html: true });
         AddToPoolDialog.reloadPage();
         return;
       }
