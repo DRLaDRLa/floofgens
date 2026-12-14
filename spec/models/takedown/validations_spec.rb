@@ -89,6 +89,39 @@ RSpec.describe Takedown do
   end
 
   # -------------------------------------------------------------------------
+  # source
+  # -------------------------------------------------------------------------
+  describe "source" do
+    it "is invalid without a source" do
+      record = make(source: nil)
+      expect(record).not_to be_valid
+      expect(record.errors[:source]).to be_present
+    end
+
+    it "is invalid with a whitespace-only source" do
+      record = make(source: "   ")
+      expect(record).not_to be_valid
+      expect(record.errors[:source]).to be_present
+    end
+
+    it "is invalid when exceeding 5000 characters" do
+      record = make(source: "a" * 5001)
+      expect(record).not_to be_valid
+      expect(record.errors[:source]).to be_present
+    end
+
+    it "is valid at exactly 5000 characters" do
+      expect(make(source: "a" * 5000)).to be_valid
+    end
+
+    it "does not block updates to legacy records without a source" do
+      td = create(:takedown)
+      td.update_columns(source: nil)
+      expect(td.reload.update(notes: "legacy")).to be(true)
+    end
+  end
+
+  # -------------------------------------------------------------------------
   # instructions
   # -------------------------------------------------------------------------
   describe "instructions" do

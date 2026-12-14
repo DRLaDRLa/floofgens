@@ -7,7 +7,6 @@ RSpec.describe TakedownsController do
 
   let(:member)   { create(:user) }
   let(:bd_staff) { create(:bd_staff_user) }
-  # Source must be non-nil: the show view calls source.match(...) without a nil guard.
   let(:takedown) { create(:takedown, source: "http://example.com") }
 
   # ---------------------------------------------------------------------------
@@ -45,6 +44,13 @@ RSpec.describe TakedownsController do
       end
     end
 
+    it "renders HTML when a legacy takedown has no source" do
+      takedown.update_columns(source: nil)
+      get takedowns_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("(none)")
+    end
+
     it "accepts moderator-level search params as bd_staff" do
       sign_in_as bd_staff
       get takedowns_path(search: { source: "http://example.com" }, format: :json)
@@ -60,6 +66,13 @@ RSpec.describe TakedownsController do
     it "returns 200 for anonymous" do
       get takedown_path(takedown)
       expect(response).to have_http_status(:ok)
+    end
+
+    it "renders HTML when a legacy takedown has no source" do
+      takedown.update_columns(source: nil)
+      get takedown_path(takedown)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("(none)")
     end
 
     it "returns 200 when the vericode matches" do
@@ -165,7 +178,7 @@ RSpec.describe TakedownsController do
 
   describe "POST /takedowns" do
     let(:valid_params) do
-      { takedown: { email: "dmca@example.com", reason: "This infringes my copyright.", instructions: "Remove all copies." } }
+      { takedown: { email: "dmca@example.com", source: "https://example.com/artist", reason: "This infringes my copyright.", instructions: "Remove all copies." } }
     end
 
     it "creates a takedown and redirects to show with the vericode" do
@@ -177,6 +190,12 @@ RSpec.describe TakedownsController do
       expect do
         post takedowns_path, params: { takedown: { email: "", reason: "", instructions: "" } }
       end.not_to change(Takedown, :count)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "rejects a takedown without a source" do
+      params = { takedown: valid_params[:takedown].except(:source) }
+      expect { post takedowns_path, params: params }.not_to change(Takedown, :count)
       expect(response).to have_http_status(:ok)
     end
 
