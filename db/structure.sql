@@ -5102,7 +5102,7 @@ CREATE INDEX index_comment_votes_on_user_id_and_id ON public.comment_votes USING
 -- Name: index_comments_on_body_tsv; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_comments_on_body_tsv ON public.comments USING gin (body_tsv);
+CREATE INDEX index_comments_on_body_tsv ON public.comments USING gin (body_tsv) WITH (fastupdate=off);
 
 
 --
@@ -5158,7 +5158,7 @@ CREATE INDEX index_comments_on_is_sticky ON public.comments USING btree (id) WHE
 -- Name: index_comments_on_lower_body_trgm; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_comments_on_lower_body_trgm ON public.comments USING gin (lower(body) public.gin_trgm_ops);
+CREATE INDEX index_comments_on_lower_body_trgm ON public.comments USING gin (lower(body) public.gin_trgm_ops) WITH (fastupdate=off);
 
 
 --
@@ -7057,6 +7057,7 @@ ALTER TABLE ONLY public.post_deletions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261214172625'),
 ('20261211180551'),
 ('20261211180547'),
 ('20261210204710'),
