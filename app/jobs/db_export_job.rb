@@ -17,6 +17,9 @@ class DbExportJob < ApplicationJob
     "bulk_update_requests" => {
       query: read_export_sql("bulk_update_requests"),
     },
+    "notes" => {
+      query: read_export_sql("notes"),
+    },
     "pools" => {
       query: read_export_sql("pools"),
     },

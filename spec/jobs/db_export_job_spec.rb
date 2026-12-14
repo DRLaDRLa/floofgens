@@ -118,6 +118,11 @@ RSpec.describe DbExportJob do
         expect(export_csv("artists")).to include("test_export_artist")
       end
 
+      it "exports notes" do
+        create(:note, body: "test_export_note")
+        expect(export_csv("notes")).to include("test_export_note")
+      end
+
       it "exports post versions for visible changes" do
         post = create(:post)
         post.update!(tag_string: "new_export_tag")
