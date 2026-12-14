@@ -121,6 +121,17 @@ RSpec.describe TakedownsController do
       expect(page.at_css("#takedown_posts_#{post_id}")[:checked]).to be_present
       expect(page.at_css("#takedown-post-template .takedown-post")).to be_present
     end
+
+    it "percent-encodes the email in the admin mailto link" do
+      takedown.update_columns(email: "a%3Fcc%3Dx@example.com")
+      sign_in_as create(:admin_user)
+
+      get takedown_path(takedown)
+
+      link = Nokogiri::HTML(response.body).at_css("a[href^='mailto:']")
+      expect(link[:href]).to eq("mailto:a%253Fcc%253Dx@example.com")
+      expect(link.text).to eq("a%3Fcc%3Dx@example.com")
+    end
   end
 
   # ---------------------------------------------------------------------------
