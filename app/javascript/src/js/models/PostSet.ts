@@ -88,6 +88,7 @@ export default class PostSet {
 
       if (!this.postUpdateToast) this.postUpdateToast = ToastManager.create("Updating posts...", { timeout: 0 });
       const count = posts.length > 1 ? `${posts.length} posts` : "post";
+      this.postUpdateToast.html = true; // set_id is validated as a number above
       this.postUpdateToast.message = action === "add"
         ? `Added ${count} to <a href="/post_sets/${set_id}">set #${set_id}</a>`
         : `Removed ${count} from <a href="/post_sets/${set_id}">set #${set_id}</a>`;

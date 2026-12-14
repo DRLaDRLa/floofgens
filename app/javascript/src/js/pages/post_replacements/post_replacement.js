@@ -175,8 +175,8 @@ PostReplacement.transfer = function (id) {
     dataType: "html",
   })
     .done((html) => {
-      // ToastManager renders HTML, so link straight to the destination post.
-      ToastManager.notice(`Replacement transferred to <a href="/posts/${newPostId}">post #${newPostId}</a>.`);
+      const postId = Number(newPostId);
+      ToastManager.create(`Replacement transferred to <a href="/posts/${postId}">post #${postId}</a>.`, { html: true });
       if ($row.hasClass("has-timeline")) {
         $row.remove(); // it left this post's timeline — drop it, like destroy
       } else {
