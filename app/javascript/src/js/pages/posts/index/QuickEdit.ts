@@ -108,7 +108,7 @@ export default class QuickEdit {
         ToastManager.notice(`Post #${data.id} updated`);
         if (this._postID === post_id) this.close();
       })
-      .catch(() => { /* Reported through danbooru:error */ })
+      .catch(() => { /* Reported through ToastManager.error */ })
       .finally(() => { Rails.enableElement(this.form); });
   }
 }

@@ -18,8 +18,8 @@ export interface BulkDeleteOptions {
 const STATUS_FLAGS = ["pending", "flagged", "deleted"];
 const RATING_CLASSES: Record<string, string> = { s: "rating-safe", q: "rating-questionable", e: "rating-explicit" };
 
-// Request failures are already reported through `danbooru:error` by the models.
-const reported = () => { /* Reported through danbooru:error */ };
+// Request failures are already reported through `ToastManager.error` by the models.
+const reported = () => { /* Reported through ToastManager.error */ };
 
 /**
  * Post actions applied from the index mode menu and the mod queue. Each one

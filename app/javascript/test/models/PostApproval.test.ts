@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { bypassQueue, lastFetch, recordErrors, stubFetch } from "../apiHelpers";
 import { jsonResponse } from "../helpers";
 
@@ -7,8 +7,6 @@ async function freshPostApproval () {
 }
 
 describe("PostApproval", () => {
-  afterEach(() => { $(window).off("danbooru:error"); });
-
   describe("create", () => {
     it("POSTs the post id through the queue and resolves void on 201", async () => {
       const fetchSpy = stubFetch(jsonResponse({}, { status: 201 }));
@@ -36,7 +34,7 @@ describe("PostApproval", () => {
       stubFetch(jsonResponse({ success: false, message: "Access denied" }, { status: 403 }));
       await bypassQueue();
       const PostApproval = await freshPostApproval();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(PostApproval.create(42)).rejects.toMatchObject({ status: 403 });
       expect(errors).toEqual(["Error: Access denied"]);
@@ -79,7 +77,7 @@ describe("PostApproval", () => {
       stubFetch(jsonResponse({ success: false, reason: "not found" }, { status: 404 }));
       await bypassQueue();
       const PostApproval = await freshPostApproval();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(PostApproval.disapprove(42, "x")).rejects.toMatchObject({ status: 404 });
       expect(errors).toEqual(["Error: not found"]);

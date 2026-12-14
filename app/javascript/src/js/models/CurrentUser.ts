@@ -153,7 +153,7 @@ class CurrentUser {
   /* ======= Account updates ====== */
   /* ============================== */
 
-  /** Sets the given post as the user's avatar. Failures are reported through `danbooru:error`. */
+  /** Sets the given post as the user's avatar. Failures are reported through `ToastManager.error`. */
   public setAvatar (post_id: number): Promise<void> {
     return ApiRequest.send(`/users/${this.id}.json`, {
       method: "PATCH",

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { bypassQueue, lastFetch, recordErrors, stubFetch } from "../apiHelpers";
 import { jsonResponse } from "../helpers";
 
@@ -7,8 +7,6 @@ async function freshPostFlag () {
 }
 
 describe("PostFlag", () => {
-  afterEach(() => { $(window).off("danbooru:error"); });
-
   describe("create", () => {
     it("POSTs the nested flag params through the queue", async () => {
       const flag = { id: 1, post_id: 42, reason_name: "inferior" };
@@ -29,7 +27,7 @@ describe("PostFlag", () => {
       stubFetch(jsonResponse({ errors: { post: ["is already flagged"] } }, { status: 422 }));
       await bypassQueue();
       const PostFlag = await freshPostFlag();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(PostFlag.create(42, { reason_name: "inferior" })).rejects.toMatchObject({ status: 422 });
       expect(errors).toEqual(["Error: is already flagged"]);
@@ -65,7 +63,7 @@ describe("PostFlag", () => {
       stubFetch(jsonResponse({ success: false, message: "Access denied" }, { status: 403 }));
       await bypassQueue();
       const PostFlag = await freshPostFlag();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(PostFlag.destroy(42)).rejects.toMatchObject({ status: 403 });
       expect(errors).toEqual(["Error: Access denied"]);

@@ -45,7 +45,7 @@ export default class ToolbarFavorites {
   private initButtons (): void {
     this.buttons.on("click", () => {
       if (this.processing) return;
-      this.toggle().catch(() => { /* Reported through danbooru:error */ });
+      this.toggle().catch(() => { /* Reported through ToastManager.error */ });
     });
   }
 
