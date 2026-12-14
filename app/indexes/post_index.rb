@@ -345,7 +345,7 @@ module PostIndex
       md5:                      md5,
       rating:                   rating,
       file_ext:                 file_ext,
-      source:                   source_array,
+      source:                   source_array.map(&:downcase),
       description:              description.presence,
 
       rating_locked:            is_rating_locked,

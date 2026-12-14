@@ -223,6 +223,14 @@ RSpec.describe ElasticQueryBuilder do
       expect(builder.should).to include({ bool: { must_not: [{ exists: { field: :tags } }] } })
     end
 
+    it "wraps each value with options in the long clause form" do
+      builder = make_builder(tag: ["a*"], tag_must_not: ["b*"], tag_should: ["c*"])
+      builder.add_array_relation(:tag, :tags, action: :wildcard, options: { case_insensitive: true })
+      expect(builder.must).to include({ wildcard: { tags: { value: "a*", case_insensitive: true } } })
+      expect(builder.must_not).to include({ wildcard: { tags: { value: "b*", case_insensitive: true } } })
+      expect(builder.should).to include({ wildcard: { tags: { value: "c*", case_insensitive: true } } })
+    end
+
     it "does not push exists clauses when any_none_key is nil" do
       builder = make_builder({})
       builder.add_array_relation(:tag, :tags)

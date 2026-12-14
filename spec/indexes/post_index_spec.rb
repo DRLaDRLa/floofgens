@@ -160,6 +160,13 @@ RSpec.describe PostIndex do
           expect(post.as_indexed_json[:source]).to eq(["https://a.example.com"])
         end
 
+        it "downcases each source" do
+          post = create(:post)
+          post.update_columns(source: "https://Example.com/Eipril_Foss\nhttps://b.example.com/ABC")
+          post.reload
+          expect(post.as_indexed_json[:source]).to eq(["https://example.com/eipril_foss", "https://b.example.com/abc"])
+        end
+
         it "returns an empty array when source is blank" do
           post = create(:post)
           post.update_columns(source: "")

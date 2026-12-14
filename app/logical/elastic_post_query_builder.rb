@@ -241,7 +241,8 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     add_array_relation(:flagnote, :flag_note, action: :wildcard)
     add_array_relation(:description, :description, action: :match_phrase_prefix)
     add_array_relation(:note, :notes, action: :match_phrase_prefix)
-    add_array_relation(:sources, :source, any_none_key: :source, action: :wildcard)
+    # Needed until a full reindex has lowercased every indexed source; after that, downcase the query instead.
+    add_array_relation(:sources, :source, any_none_key: :source, action: :wildcard, options: { case_insensitive: true })
     add_array_relation(:deleter, :deleter)
     add_array_relation(:flagger, :flagger)
     add_array_relation(:upvote, :upvotes)
