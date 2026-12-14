@@ -67,7 +67,7 @@ export default class PostsShowToolbar {
       if (this.overflowOffclick === null) {
         this.overflowOffclick = Offclick.register(".ptbr-etc-toggle", ".ptbr-etc-menu", () => this.closeOverflowMenu());
 
-        $(".ptbr-etc-download, .ptbr-etc-pool, .ptbr-etc-set, .ptbr-share-button").on("click", () => {
+        $(".ptbr-etc-pool, .ptbr-etc-set, .ptbr-share-button").on("click", () => {
           this.overflowOffclick.disabled = true;
           this.closeOverflowMenu();
         });

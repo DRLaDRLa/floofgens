@@ -171,6 +171,11 @@
 #ptbr-wrapper .ptbr-fullscreen-button {
   font-family: "Roboto", Verdana, Geneva, sans-serif;
 }
+#ptbr-wrapper .ptbr-download-button svg {
+  margin: -0.5rem -0.375rem; // Make it square
+  width: 1.25rem;
+  height: 1.25rem;
+}
 
 
 // Share button
@@ -243,13 +248,6 @@
   &:after { content: "Notes: On"; }
 
   &[enabled="false"] { &:after { content: "Notes: Off"; } }
-}
-
-
-// Download button
-#ptbr-wrapper .ptbr-etc-download {
-  min-width: 6rem;
-  align-items: center;
 }
 
 
