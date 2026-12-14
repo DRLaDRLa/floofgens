@@ -1485,8 +1485,6 @@ Style/HashSyntax:
     - 'app/views/related_tags/show.html.erb'
     - 'app/views/static/_footer.html.erb'
     - 'app/views/static/access_denied.html.erb'
-    - 'app/views/tag_aliases/edit.html.erb'
-    - 'app/views/tag_implications/edit.html.erb'
     - 'app/views/tags/_quick_search.html.erb'
     - 'app/views/tags/edit.html.erb'
     - 'app/views/tags/show.html.erb'
