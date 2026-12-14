@@ -15,7 +15,7 @@ gem "rails-settings-cached", "2.10.0"
 gem "request_store", "1.7.0"
 gem "responders", "3.2.1"
 # Nothing depends on these since rdoc 8; unpinned, Ruby's older bundled psych/stringio would load instead
-gem "psych", "5.5.1"
+gem "psych", "5.5.3"
 gem "stringio", "3.2.0"
 # Bundled (not default) gem since Ruby 3.4, so it must be declared; used by script/audit_*.rb
 gem "csv", "3.3.7"
@@ -23,7 +23,7 @@ gem "csv", "3.3.7"
 ### Data stores
 gem "dalli", "3.2.17" # Held on 3.2.x: 5.x needs memcached 1.6+ and 4.x+ crashes Ruby < 3.3.8 (bug #21195)
 gem "opensearch-ruby", "3.4.0"
-gem "pg", "1.7.0"
+gem "pg", "1.7.1"
 gem "redis", "6.1.1"
 
 ### Background jobs
@@ -68,7 +68,7 @@ gem "mrml", "1.10.0"
 
 ### Outbound HTTP
 gem "addressable", "2.10.0"
-gem "faraday", "2.15.1"
+gem "faraday", "2.16.0"
 gem "faraday-follow_redirects", "0.5.0"
 gem "faraday-retry", "2.4.0"
 
@@ -81,7 +81,7 @@ end
 
 group :development, :test do
   gem "listen", "3.10.1"
-  gem "puma", "8.1.4"
+  gem "puma", "8.2.0"
 
   ### Testing
   gem "factory_bot_rails", "6.5.1", require: false
@@ -89,14 +89,14 @@ group :development, :test do
   gem "rspec-rails", "8.1.0", require: false
   gem "rspec-sidekiq", "5.3.0", require: false
   gem "simplecov", "1.3.2", require: false
-  gem "webmock", "4.2.0", require: false
+  gem "webmock", "5.1.0", require: false
 
   # Used by both tests and db/populate.rb
   gem "faker", "3.8.0", require: false
 end
 
 group :development do
-  gem "debug", "1.11.1", require: false
+  gem "debug", "1.11.2", require: false
   gem "bundler-audit", "0.9.3", require: false
 
   ### Linting
@@ -112,5 +112,5 @@ group :development do
   gem "ruby-lsp-rspec", "0.1.29", require: false
 
   # Must stay below pg, which it patches
-  gem "rack-mini-profiler", "5.0.0"
+  gem "rack-mini-profiler", "5.0.2"
 end
