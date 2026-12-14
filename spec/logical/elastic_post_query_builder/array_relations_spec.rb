@@ -45,12 +45,24 @@ RSpec.describe ElasticPostQueryBuilder do
     end
 
     describe "source (wildcard)" do
-      it "adds a wildcard clause for source:*example.com*" do
-        expect(build_query("source:*example.com*").must).to include({ wildcard: { source: "*example.com*" } })
+      def source_clause(value)
+        { wildcard: { source: { value: value, case_insensitive: true } } }
       end
 
-      it "adds a must_not wildcard clause for -source:*example.com*" do
-        expect(build_query("-source:*example.com*").must_not).to include({ wildcard: { source: "*example.com*" } })
+      it "adds a case-insensitive wildcard clause for source:*example.com*" do
+        expect(build_query("source:*example.com*").must).to include(source_clause("*example.com*"))
+      end
+
+      it "adds a case-insensitive must_not wildcard clause for -source:*example.com*" do
+        expect(build_query("-source:*example.com*").must_not).to include(source_clause("*example.com*"))
+      end
+
+      it "adds a case-insensitive should wildcard clause for ~source:*example.com*" do
+        expect(build_query("~source:*a.com* ~source:*b.com*").should).to include(source_clause("*a.com*"), source_clause("*b.com*"))
+      end
+
+      it "preserves the query's case and leaves matching to OpenSearch" do
+        expect(build_query("source:*Eipril_Foss*").must).to include(source_clause("*Eipril_Foss*"))
       end
     end
 
