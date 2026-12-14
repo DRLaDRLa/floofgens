@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bypassQueue, lastFetch, recordErrors, stubFetch } from "../apiHelpers";
 import { jsonResponse, setMeta, setSiteData } from "../helpers";
 
 // CurrentUser pulls in Toast (which we don't want firing real UI) and, on the
 // save path, fetch. Stub both.
-vi.mock("@/utility/Toast", () => ({ default: { alert: vi.fn() } }));
+vi.mock("@/utility/Toast", () => ({ default: { alert: vi.fn(), error: vi.fn() } }));
 
 async function freshUser () {
   return (await import("@/models/CurrentUser")).default;
@@ -146,8 +146,6 @@ describe("CurrentUser", () => {
   });
 
   describe("setAvatar", () => {
-    afterEach(() => { $(window).off("danbooru:error"); });
-
     it("PATCHes the avatar id through the queue and resolves on 204", async () => {
       const fetchSpy = stubFetch(jsonResponse(null, { status: 204 }));
       const queue = await bypassQueue();
@@ -169,7 +167,7 @@ describe("CurrentUser", () => {
       await bypassQueue();
       setSiteData("site-user", { id: 42 });
       const user = await freshUser();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(user.setAvatar(7)).rejects.toMatchObject({ status: 422 });
       expect(errors).toEqual(["Error: must be a post you can see"]);

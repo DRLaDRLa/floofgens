@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { bypassQueue, lastFetch, recordErrors, stubFetch } from "../apiHelpers";
 import { jsonResponse } from "../helpers";
 
@@ -7,8 +7,6 @@ async function freshTakedown () {
 }
 
 describe("Takedown", () => {
-  afterEach(() => { $(window).off("danbooru:error"); });
-
   it("countMatchingPosts POSTs the tags and resolves with the count", async () => {
     const fetchSpy = stubFetch(jsonResponse({ matched_post_count: 12 }));
     const queue = await bypassQueue();
@@ -77,7 +75,7 @@ describe("Takedown", () => {
     stubFetch(jsonResponse({ message: "Access Denied" }, { status: 403 }));
     await bypassQueue();
     const Takedown = await freshTakedown();
-    const errors = recordErrors();
+    const errors = await recordErrors();
 
     await expect(Takedown.addPostsByIds(5, "1")).rejects.toMatchObject({ status: 403 });
     expect(errors).toEqual(["Error: Access Denied"]);

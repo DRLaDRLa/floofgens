@@ -7,8 +7,8 @@ import ToastManager from "@/utility/Toast";
 
 const pid = (event: JQuery.TriggeredEvent): number => Number($(event.currentTarget).data("pid"));
 
-// Request failures are already reported through `danbooru:error` by the models.
-const reported = () => { /* Reported through danbooru:error */ };
+// Request failures are already reported through `ToastManager.error` by the models.
+const reported = () => { /* Reported through ToastManager.error */ };
 
 /**
  * The moderation and option links in the posts#show sidebar and notices:

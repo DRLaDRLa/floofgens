@@ -16,10 +16,11 @@ export async function bypassQueue () {
   return vi.spyOn(TaskQueue, "add").mockImplementation((task) => Promise.resolve().then(task));
 }
 
-/** Collects every `danbooru:error` message triggered on window. Call `$(window).off` in afterEach. */
-export function recordErrors (): string[] {
+/** Collects every `ToastManager.error` message. Call after importing the module under test. */
+export async function recordErrors (): Promise<string[]> {
+  const { default: ToastManager } = await import("@/utility/Toast");
   const seen: string[] = [];
-  $(window).on("danbooru:error", (_e, message: string) => { seen.push(message); });
+  vi.spyOn(ToastManager, "error").mockImplementation((message) => { seen.push(message); });
   return seen;
 }
 

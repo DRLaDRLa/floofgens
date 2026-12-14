@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bypassQueue, lastFetch, recordErrors, stubFetch } from "../apiHelpers";
 import { htmlResponse, jsonResponse } from "../helpers";
 
@@ -10,8 +10,6 @@ async function freshPost () {
 }
 
 describe("Post", () => {
-  afterEach(() => { $(window).off("danbooru:error"); });
-
   describe("update", () => {
     it("PUTs the nested post params through the queue", async () => {
       const fetchSpy = stubFetch(jsonResponse(THUMB));
@@ -31,7 +29,7 @@ describe("Post", () => {
       stubFetch(jsonResponse({ errors: { tag_string: ["is invalid"] } }, { status: 422 }));
       await bypassQueue();
       const Post = await freshPost();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Post.update(42, { tag_string: "x" })).rejects.toMatchObject({ status: 422 });
       expect(errors).toEqual(["There was an error updating post #42: is invalid"]);
@@ -42,7 +40,7 @@ describe("Post", () => {
       const { default: TaskQueue, TaskCancelled } = await import("@/utility/TaskQueue");
       vi.spyOn(TaskQueue, "add").mockImplementation(() => Promise.reject(new TaskCancelled("Replaced")));
       const Post = await freshPost();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Post.update(42, { rating: "q" })).rejects.toBeInstanceOf(TaskCancelled);
       expect(errors).toEqual([]);
@@ -92,7 +90,7 @@ describe("Post", () => {
       stubFetch(jsonResponse({ reason: "Post #42 is already deleted" }, { status: 409 }));
       await bypassQueue();
       const Post = await freshPost();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Post.delete(42, { reason: "dupe" })).rejects.toMatchObject({ status: 409 });
       expect(errors).toEqual(["Error: Post #42 is already deleted"]);
@@ -102,7 +100,7 @@ describe("Post", () => {
       stubFetch(htmlResponse(200));
       await bypassQueue();
       const Post = await freshPost();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Post.delete(42, { reason: "" })).rejects.toBeInstanceOf(SyntaxError);
       expect(errors).toHaveLength(1);
@@ -147,7 +145,7 @@ describe("Post", () => {
     it("reports backend failures", async () => {
       stubFetch(jsonResponse({ success: false, message: "Access denied" }, { status: 403 }));
       const Post = await freshPost();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(call(Post)).rejects.toMatchObject({ status: 403 });
       expect(errors).toEqual(["Error: Access denied"]);
@@ -172,7 +170,7 @@ describe("Post", () => {
     it("names an invalid destination on 404", async () => {
       stubFetch(jsonResponse({ success: false, reason: "not found" }, { status: 404 }));
       const Post = await freshPost();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Post.copyNotes(42, 7)).rejects.toMatchObject({ status: 404 });
       expect(errors).toEqual(["Error: Invalid destination post"]);
@@ -181,7 +179,7 @@ describe("Post", () => {
     it("reports the backend reason on other failures", async () => {
       stubFetch(jsonResponse({ success: false, reason: "Cannot copy notes to itself" }, { status: 400 }));
       const Post = await freshPost();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Post.copyNotes(42, 42)).rejects.toMatchObject({ status: 400 });
       expect(errors).toEqual(["Error: Cannot copy notes to itself"]);

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { recordErrors } from "../apiHelpers";
 import { htmlResponse, jsonResponse, setMeta } from "../helpers";
 
 const POST_ID = 42;
@@ -18,12 +19,6 @@ async function bypassQueue () {
   return vi.spyOn(TaskQueue, "add").mockImplementation((task) => Promise.resolve().then(task));
 }
 
-function recordErrors (): string[] {
-  const seen: string[] = [];
-  $(window).on("danbooru:error", (_e, message: string) => { seen.push(message); });
-  return seen;
-}
-
 describe("Favorite", () => {
   beforeEach(() => {
     vi.resetModules();
@@ -32,7 +27,6 @@ describe("Favorite", () => {
   });
 
   afterEach(() => {
-    $(window).off("danbooru:error");
     vi.restoreAllMocks();
   });
 
@@ -57,7 +51,7 @@ describe("Favorite", () => {
       await bypassQueue();
       vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ success: false, message: "You have already favorited this post" }, { status: 422 }));
       const { Favorite, FavoriteError } = await freshFavorite();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       const error = await Favorite.create(POST_ID).catch((e) => e);
       expect(error).toBeInstanceOf(FavoriteError);
@@ -70,7 +64,7 @@ describe("Favorite", () => {
       await bypassQueue();
       vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ success: false, message: "You can only keep up to 80000 favorites." }, { status: 422 }));
       const { Favorite, FavoriteError } = await freshFavorite();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       const error = await Favorite.create(POST_ID).catch((e) => e);
       expect(error).toBeInstanceOf(FavoriteError);
@@ -83,7 +77,7 @@ describe("Favorite", () => {
       await bypassQueue();
       vi.spyOn(globalThis, "fetch").mockResolvedValue(htmlResponse(429));
       const { Favorite, FavoriteError } = await freshFavorite();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       const error = await Favorite.create(POST_ID).catch((e) => e);
       expect(error).toBeInstanceOf(FavoriteError);
@@ -95,7 +89,7 @@ describe("Favorite", () => {
       await bypassQueue();
       vi.spyOn(globalThis, "fetch").mockResolvedValue(htmlResponse(200));
       const { Favorite } = await freshFavorite();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Favorite.create(POST_ID)).rejects.toBeInstanceOf(SyntaxError);
       expect(errors).toEqual(["Error: Unexpected token '<'"]);
@@ -105,7 +99,7 @@ describe("Favorite", () => {
       await bypassQueue();
       vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
       const { Favorite } = await freshFavorite();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Favorite.create(POST_ID)).rejects.toThrow("Failed to fetch");
       expect(errors).toEqual(["Error: Failed to fetch"]);
@@ -115,7 +109,7 @@ describe("Favorite", () => {
       const { default: TaskQueue, TaskCancelled } = await freshTaskQueue();
       vi.spyOn(TaskQueue, "add").mockRejectedValue(new TaskCancelled("Replaced by a new unique task"));
       const { Favorite } = await freshFavorite();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(Favorite.create(POST_ID)).rejects.toBeInstanceOf(TaskCancelled);
       expect(errors).toEqual([]);
@@ -143,7 +137,7 @@ describe("Favorite", () => {
       await bypassQueue();
       vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ success: false, message: "Post favorites are being transferred, please try again later" }, { status: 423 }));
       const { Favorite, FavoriteError } = await freshFavorite();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       const error = await Favorite.destroy(POST_ID).catch((e) => e);
       expect(error).toBeInstanceOf(FavoriteError);

@@ -1,5 +1,6 @@
 import HTTP, { HTTPOptions } from "@/utility/HTTP";
 import TaskQueue, { TaskCancelled } from "@/utility/TaskQueue";
+import ToastManager from "@/utility/Toast";
 
 /** A non-2xx response. `message` is the backend's error text (see HTTP.errorMessage). */
 export class ApiError extends Error {
@@ -30,7 +31,7 @@ export interface ApiRequestOptions extends Omit<HTTPOptions, "body"> {
 
 /**
  * Model-layer request policy shared by the API wrappers: optional TaskQueue
- * scheduling, JSON bodies, and failure reporting through `danbooru:error`.
+ * scheduling, JSON bodies, and failure reporting through `ToastManager.error`.
  * Every failure is both reported and rejected, so callers only handle success.
  */
 export default class ApiRequest {
@@ -53,12 +54,12 @@ export default class ApiRequest {
       if (response.ok) return response;
 
       const error = new ApiError(response.status, await HTTP.errorMessage(response));
-      $(window).trigger("danbooru:error", errorText ? errorText(error) : "Error: " + error.message);
+      ToastManager.error(errorText ? errorText(error) : "Error: " + error.message);
       throw error;
     }, (error) => {
       if (error instanceof TaskCancelled) return Promise.reject(error);
       console.error(error);
-      $(window).trigger("danbooru:error", "Error: " + error.message);
+      ToastManager.error("Error: " + error.message);
       throw error;
     });
   }
@@ -67,7 +68,7 @@ export default class ApiRequest {
   static json<T = any> (url: string, opts: ApiRequestOptions = {}): Promise<T> {
     return ApiRequest.send(url, opts).then((response) => response.json().then(undefined, (error) => {
       console.error("Failed to parse response as JSON:", error);
-      $(window).trigger("danbooru:error", "Error: " + error.message);
+      ToastManager.error("Error: " + error.message);
       throw error;
     }));
   }

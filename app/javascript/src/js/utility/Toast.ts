@@ -84,10 +84,15 @@ export default class ToastManager {
     ToastManager.create(message, { type: "alert", timeout: 0 });
   }
 
+  /** Like `alert`, but dismissed automatically. Used for failed requests. */
+  public static error (message: string): void {
+    ToastManager.create(message, { type: "alert" });
+  }
+
   /**
    * Shows an info toast while the promise is pending, then rewrites it with the resolved message.
    * On rejection the toast is dismissed and the error is swallowed: the request helpers already
-   * report failures through `danbooru:error`, so nothing is left for the caller to handle.
+   * report failures through `ToastManager.error`, so nothing is left for the caller to handle.
    * @param promise The operation to track.
    * @param pending Message to show while the operation is pending.
    * @param done Builds the success message from the resolved value.
@@ -162,14 +167,13 @@ export default class ToastManager {
     });
   }
 
+  // Legacy hooks, kept only for external scripts. Site code calls ToastManager directly.
   private static bootstrapEventListeners () {
     $(window).on("danbooru:notice", (_event, message) => {
       ToastManager.create(message);
     });
     $(window).on("danbooru:error", (_event, message) => {
-      ToastManager.get("Updating post...")?.dismiss(true);
-      ToastManager.get("Updating posts...")?.dismiss(true);
-      ToastManager.create(message, { type: "alert" });
+      ToastManager.error(message);
     });
   }
 }
