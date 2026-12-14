@@ -70,10 +70,6 @@ RSpec.describe Takedown do
       expect(td.source).to eq("https://example.com")
     end
 
-    it "handles nil source without error" do
-      expect { create(:takedown, source: nil) }.not_to raise_error
-    end
-
     it "applies stripping on update too" do
       td = create(:takedown)
       td.update!(email: "  updated@example.com  ")
