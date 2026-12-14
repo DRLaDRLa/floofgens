@@ -48,6 +48,7 @@ class SStorage extends StorageObject {
 
   Toast = {
     Pending: "",
+    PendingHTML: false,
   };
 }
 
@@ -57,6 +58,7 @@ const StorageKeys: StorageConfig<SStorage> = {
   },
   Toast: {
     Pending: "e6.toast.pending",
+    PendingHTML: "e6.toast.pending_html",
   },
 };
 

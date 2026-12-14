@@ -41,6 +41,7 @@ export default class ToastManager {
 
       // Update the existing toast with the new settings
       if (options.type) existingToast.type = options.type;
+      if (options.html !== undefined) existingToast.html = options.html;
       if (options.timeout !== undefined) existingToast.timeout = options.timeout;
       else existingToast.resetTimeout(); // Reset auto-dismiss
 
@@ -108,10 +109,12 @@ export default class ToastManager {
   /**
    * Queues a notice toast for the next page load.
    * Use before `location.reload()`, which would otherwise discard a toast shown now.
-   * @param message The message to display; rendered as HTML.
+   * @param message The message to display.
+   * @param options.html Render the message as HTML. Never set this for messages containing user input.
    */
-  public static defer (message: string): void {
+  public static defer (message: string, { html = false }: { html?: boolean } = {}): void {
     SStorage.Toast.Pending = message;
+    SStorage.Toast.PendingHTML = html;
   }
 
 
@@ -145,9 +148,11 @@ export default class ToastManager {
 
   private static bootstrapDeferred () {
     const message = SStorage.Toast.Pending;
+    const html = SStorage.Toast.PendingHTML;
     if (!message) return;
     SStorage.Toast.Pending = ""; // Clear first, so a failure can't repeat it on every load
-    ToastManager.notice(message);
+    SStorage.Toast.PendingHTML = false;
+    ToastManager.create(message, { type: "notice", html });
   }
 
   private static bootstrapHotkeys () {
@@ -183,6 +188,7 @@ export class Toast {
   private _message: string;
   private _messageHash: number;
   private _type: FlashType;
+  private _html: boolean;
   private _counter = 1;
   private _timeout: number;
   private _isVisible = true;
@@ -197,9 +203,10 @@ export class Toast {
     this._message = message;
     this._messageHash = ToastUtilities.getStringHash(message);
 
-    const { type = "notice", timeout = 3 } = options;
+    const { type = "notice", timeout = 3, html = false } = options;
     this._type = type;
     this._timeout = timeout;
+    this._html = html;
 
     this.render();
   }
@@ -222,7 +229,25 @@ export class Toast {
     this._messageHash = ToastUtilities.getStringHash(value);
     ToastManager.register(this);
     if (!this.isVisible) return;
-    this.$content.html(value);
+    this.renderContent();
+  }
+
+  /**
+   * Gets or sets whether the message is rendered as HTML instead of plain text.
+   * Updating it will also re-render the displayed content if the toast is already rendered.
+   * @returns True if the message is rendered as HTML.
+   */
+  public get html (): boolean { return this._html; }
+  public set html (value: boolean) {
+    if (value === this._html) return;
+    this._html = value;
+    if (!this.isVisible) return;
+    this.renderContent();
+  }
+
+  private renderContent () {
+    if (this._html) this.$content.html(this._message);
+    else this.$content.text(this._message);
   }
 
   /**
@@ -299,6 +324,8 @@ export class Toast {
    * @param options Optional settings to update the toast's type and timeout.
    */
   public rewrite (message: string, options: ToastOptions = {}) {
+    // Set before the message, so it is rendered in the right mode
+    if (options.html !== undefined) this.html = options.html;
     this.message = message;
     if (options.type) this.type = options.type;
     if (options.timeout !== undefined) this.timeout = options.timeout;
@@ -321,8 +348,8 @@ export class Toast {
 
     this.$content = $("<span>")
       .addClass("toast-message")
-      .html(this.message)
       .appendTo(this.$element);
+    this.renderContent();
 
     this.$counter = $("<span>")
       .addClass("toast-counter")
@@ -411,6 +438,9 @@ interface ToastOptions {
 
   /** The timeout duration in seconds. Set to 0 for a permanent toast. */
   timeout?: number;
+
+  /** Render the message as HTML instead of plain text. Never set this for messages containing user input. */
+  html?: boolean;
 }
 
 type FlashType = "notice" | "alert" | "info";

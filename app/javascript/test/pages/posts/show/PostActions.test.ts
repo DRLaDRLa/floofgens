@@ -5,7 +5,7 @@ const post = { undelete: vi.fn(), expunge: vi.fn(), regenerateImageSamples: vi.f
 const approval = { create: vi.fn(), destroy: vi.fn(), disapprove: vi.fn() };
 const flag = { create: vi.fn(), destroy: vi.fn() };
 const user = { setAvatar: vi.fn() };
-const toast = { notice: vi.fn(), alert: vi.fn() };
+const toast = { notice: vi.fn(), alert: vi.fn(), create: vi.fn() };
 
 vi.mock("@/models/Post", async (importOriginal) => ({ ...await importOriginal<object>(), default: post }));
 vi.mock("@/models/PostApproval", () => ({ default: approval }));
@@ -185,7 +185,7 @@ describe("PostActions", () => {
 
     expect(window.confirm).toHaveBeenCalledWith("Set post as avatar?");
     expect(user.setAvatar).toHaveBeenCalledWith(POST_ID);
-    expect(toast.notice).toHaveBeenCalledWith("Post set as avatar. You can crop it further <a href='/maintenance/user/avatar/edit'>here</a>.");
+    expect(toast.create).toHaveBeenCalledWith("Post set as avatar. You can crop it further <a href='/maintenance/user/avatar/edit'>here</a>.", { html: true });
   });
 
   it("copies notes to the prompted post", async () => {
@@ -196,7 +196,7 @@ describe("PostActions", () => {
     await click("#copy-notes");
 
     expect(post.copyNotes).toHaveBeenCalledWith(POST_ID, 456);
-    expect(toast.notice).toHaveBeenCalledWith("Successfully copied notes to <a href='456'>post #456</a>");
+    expect(toast.create).toHaveBeenCalledWith("Successfully copied notes to <a href='456'>post #456</a>", { html: true });
   });
 
   it("ignores a cancelled or non-numeric copy-notes prompt", async () => {

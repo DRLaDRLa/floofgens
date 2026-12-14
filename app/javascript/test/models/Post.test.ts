@@ -27,14 +27,14 @@ describe("Post", () => {
       expect(queue.mock.calls[0][1]).toEqual({ name: "Post.update" });
     });
 
-    it("reports failures with a link to the post", async () => {
+    it("reports failures as plain text naming the post", async () => {
       stubFetch(jsonResponse({ errors: { tag_string: ["is invalid"] } }, { status: 422 }));
       await bypassQueue();
       const Post = await freshPost();
       const errors = recordErrors();
 
       await expect(Post.update(42, { tag_string: "x" })).rejects.toMatchObject({ status: 422 });
-      expect(errors).toEqual(['There was an error updating <a href="/posts/42">post #42</a>: is invalid']);
+      expect(errors).toEqual(["There was an error updating post #42: is invalid"]);
     });
 
     it("passes a cancelled task through", async () => {

@@ -16,7 +16,7 @@ class FakeDialog {
 }
 
 vi.mock("@/components/dialog", () => ({ default: FakeDialog }));
-vi.mock("@/utility/Toast", () => ({ default: { alert: (msg: string) => alertSpy(msg), create: vi.fn(), notice: vi.fn(), defer: (msg: string) => deferSpy(msg) } }));
+vi.mock("@/utility/Toast", () => ({ default: { alert: (msg: string) => alertSpy(msg), create: vi.fn(), notice: vi.fn(), defer: (msg: string, options?: object) => deferSpy(msg, options) } }));
 
 const POST_ID = 42;
 const FOR_SELECT = { Owned: [["my set", 7], ["other set", 8]], Maintained: [["shared set", 9]] };
@@ -136,7 +136,7 @@ describe("AddToSetDialog", () => {
     $("#add-to-set-id").val("8");
     await submit();
 
-    expect(deferSpy).toHaveBeenCalledWith("Added post to <a href=\"/post_sets/8\">set #8</a>");
+    expect(deferSpy).toHaveBeenCalledWith("Added post to <a href=\"/post_sets/8\">set #8</a>", { html: true });
     expect(deferSpy.mock.invocationCallOrder[0]).toBeLessThan(reload.mock.invocationCallOrder[0]);
   });
 

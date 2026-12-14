@@ -16,7 +16,7 @@ class FakeDialog {
 }
 
 vi.mock("@/components/dialog", () => ({ default: FakeDialog }));
-vi.mock("@/utility/Toast", () => ({ default: { alert: (msg: string) => alertSpy(msg), create: vi.fn(), notice: vi.fn(), defer: (msg: string) => deferSpy(msg) } }));
+vi.mock("@/utility/Toast", () => ({ default: { alert: (msg: string) => alertSpy(msg), create: vi.fn(), notice: vi.fn(), defer: (msg: string, options?: object) => deferSpy(msg, options) } }));
 
 const POST_ID = 42;
 
@@ -148,7 +148,7 @@ describe("AddToPoolDialog", () => {
     const { reload } = await load();
     await submit("cool_pool");
 
-    expect(deferSpy).toHaveBeenCalledWith("Post added to <a href=\"/pools/12\">pool #12</a>");
+    expect(deferSpy).toHaveBeenCalledWith("Post added to <a href=\"/pools/12\">pool #12</a>", { html: true });
     expect(deferSpy.mock.invocationCallOrder[0]).toBeLessThan(reload.mock.invocationCallOrder[0]);
   });
 
@@ -157,7 +157,7 @@ describe("AddToPoolDialog", () => {
     const { reload } = await load();
     await submit("cool_pool");
 
-    expect(deferSpy).toHaveBeenCalledWith("Post added to pool");
+    expect(deferSpy).toHaveBeenCalledWith("Post added to pool", { html: true });
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
