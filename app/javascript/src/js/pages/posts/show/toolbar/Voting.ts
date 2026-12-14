@@ -66,7 +66,7 @@ export default class ToolbarVoting {
     this.buttons.on("click", (event) => {
       if (this.processing) return;
       CurrentPost.vote(Number($(event.currentTarget).data("action")))
-        .catch(() => { /* Reported through danbooru:error */ });
+        .catch(() => { /* Reported through ToastManager.error */ });
     });
   }
 

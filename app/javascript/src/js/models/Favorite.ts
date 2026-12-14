@@ -1,5 +1,6 @@
 import HTTP from "@/utility/HTTP";
 import TaskQueue, { TaskCancelled } from "@/utility/TaskQueue";
+import ToastManager from "@/utility/Toast";
 
 export default class Favorite {
 
@@ -35,21 +36,21 @@ export default class Favorite {
       if (!response.ok) {
         const error = new FavoriteError(response.status, await HTTP.errorMessage(response));
         if (!error.alreadyFavorited)
-          $(window).trigger("danbooru:error", "Error: " + error.message);
+          ToastManager.error("Error: " + error.message);
         throw error;
       }
 
       try {
         return await response.json();
       } catch (error) {
-        $(window).trigger("danbooru:error", "Error: " + error.message);
+        ToastManager.error("Error: " + error.message);
         console.error("Failed to parse response as JSON:", error);
         throw error;
       }
     }, (error) => {
       if (error instanceof TaskCancelled) return Promise.reject(error);
       console.error(error);
-      $(window).trigger("danbooru:error", "Error: " + error.message);
+      ToastManager.error("Error: " + error.message);
       throw error;
     });
   }

@@ -1,5 +1,6 @@
 import CurrentUser from "@/models/CurrentUser";
 import TaskQueue, { TaskCancelled } from "@/utility/TaskQueue";
+import ToastManager from "@/utility/Toast";
 
 export default class PostVote {
 
@@ -30,7 +31,7 @@ export default class PostVote {
       if (!response.ok)
         return response.json().then((data) => {
           const message = data.reason || data.message || "An error occurred while voting.";
-          $(window).trigger("danbooru:error", message);
+          ToastManager.error(message);
           throw new Error(message);
         });
 
@@ -40,11 +41,11 @@ export default class PostVote {
 
       console.error(error);
       if (error.status === 403)
-        $(window).trigger("danbooru:error", "Permission denied.");
+        ToastManager.error("Permission denied.");
       else if (error.status === 404)
-        $(window).trigger("danbooru:error", "Post not found.");
+        ToastManager.error("Post not found.");
       else
-        $(window).trigger("danbooru:error", "Error: " + error.message);
+        ToastManager.error("Error: " + error.message);
       return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     });
   }

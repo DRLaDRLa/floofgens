@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bypassQueue, lastFetch, recordErrors, stubFetch } from "../apiHelpers";
 import { htmlResponse, jsonResponse } from "../helpers";
 
@@ -8,8 +8,6 @@ async function freshApi () {
 }
 
 describe("ApiRequest", () => {
-  afterEach(() => { $(window).off("danbooru:error"); });
-
   describe("send", () => {
     it("serializes a JSON body with the content type and CSRF headers", async () => {
       const fetchSpy = stubFetch(jsonResponse({}));
@@ -76,7 +74,7 @@ describe("ApiRequest", () => {
     ])("rejects with an ApiError and reports the %s", async (_label, body, status, message) => {
       stubFetch(jsonResponse(body, { status }));
       const { ApiRequest, ApiError } = await freshApi();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       const error = await ApiRequest.send("/things.json").catch((e) => e);
 
@@ -89,7 +87,7 @@ describe("ApiRequest", () => {
     it("falls back to the status line for non-JSON failures", async () => {
       stubFetch(htmlResponse(429));
       const { ApiRequest } = await freshApi();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(ApiRequest.send("/things.json")).rejects.toMatchObject({ status: 429, message: "429" });
       expect(errors).toEqual(["Error: 429"]);
@@ -98,7 +96,7 @@ describe("ApiRequest", () => {
     it("uses errorText for backend failures only", async () => {
       stubFetch(jsonResponse({ reason: "not found" }, { status: 404 }));
       const { ApiRequest } = await freshApi();
-      const errors = recordErrors();
+      const errors = await recordErrors();
       const errorText = vi.fn(() => "Custom text");
 
       await expect(ApiRequest.send("/things.json", { errorText })).rejects.toMatchObject({ status: 404 });
@@ -110,7 +108,7 @@ describe("ApiRequest", () => {
     it("reports and rethrows network failures", async () => {
       stubFetch(jsonResponse({})).mockRejectedValue(new TypeError("Failed to fetch"));
       const { ApiRequest } = await freshApi();
-      const errors = recordErrors();
+      const errors = await recordErrors();
       const errorText = vi.fn(() => "Custom text");
 
       await expect(ApiRequest.send("/things.json", { errorText })).rejects.toThrow("Failed to fetch");
@@ -125,7 +123,7 @@ describe("ApiRequest", () => {
       const { default: TaskQueue, TaskCancelled } = await import("@/utility/TaskQueue");
       vi.spyOn(TaskQueue, "add").mockImplementation(() => Promise.reject(new TaskCancelled("Replaced")));
       const { ApiRequest } = await freshApi();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       const error = await ApiRequest.send("/things.json", { queue: { name: "x" } }).catch((e) => e);
 
@@ -146,7 +144,7 @@ describe("ApiRequest", () => {
     it("reports and rethrows a parse failure on an ok response", async () => {
       stubFetch(htmlResponse(200));
       const { ApiRequest } = await freshApi();
-      const errors = recordErrors();
+      const errors = await recordErrors();
 
       await expect(ApiRequest.json("/things/7.json")).rejects.toBeInstanceOf(SyntaxError);
       expect(errors).toEqual(["Error: Unexpected token '<'"]);
@@ -155,7 +153,7 @@ describe("ApiRequest", () => {
     it("rejects with the ApiError of a failed response", async () => {
       stubFetch(jsonResponse({ message: "Nope" }, { status: 403 }));
       const { ApiRequest, ApiError } = await freshApi();
-      recordErrors();
+      await recordErrors();
 
       await expect(ApiRequest.json("/things/7.json")).rejects.toBeInstanceOf(ApiError);
     });
