@@ -32,6 +32,83 @@ RSpec.describe PostSetsController do
       expect(response.parsed_body).to be_an(Array)
     end
 
+    describe "sortable list" do
+      include_context "with index sort links", "sl"
+
+      before { public_set }
+
+      it_behaves_like "a sortable index list",
+                      path: :post_sets_path,
+                      sorts: PostSetsHelper::POST_SET_INDEX_SORTS,
+                      filter: { name: "set" },
+                      sort: { column: :name, order: "name", reversed: "name_desc" },
+                      plain_option: { label: "Name", column: :name }
+
+      it "renders the set's id, names, post count and status" do
+        get post_sets_path
+        item = response.parsed_body.at_css("li#set-#{public_set.id}.set-list-item")
+        expect(item.at_css(".sl-id").text.strip).to eq("##{public_set.id}")
+        expect(item.at_css(".sl-name a")["href"]).to eq(post_set_path(public_set))
+        expect(item.at_css(".sl-shortname a")["href"]).to eq(posts_path(tags: "set:#{public_set.shortname}"))
+        expect(item.at_css(".sl-posts").text.strip).to eq("#{public_set.post_count} #{'post'.pluralize(public_set.post_count)}")
+        expect(item.at_css(".sl-status .set-status-public")).not_to be_nil
+      end
+
+      it "labels the sets the user owns" do
+        sign_in_as owner
+        get post_sets_path
+        expect(response.parsed_body.at_css("li#set-#{public_set.id} .sl-status .set-status-owner").text.strip).to eq("Owner")
+        sign_in_as other_member
+        get post_sets_path
+        expect(response.parsed_body.at_css("li#set-#{public_set.id} .set-status-owner")).to be_nil
+      end
+
+      it "links the maintainer, invited and blocked labels to the invites" do
+        { approved_post_set_maintainer: %w[maintainer Maint.], post_set_maintainer: %w[invited Invited], blocked_post_set_maintainer: %w[blocked Blocked] }.each do |factory, (status, label)|
+          create(factory, post_set: public_set, user: other_member)
+          sign_in_as other_member
+          get post_sets_path
+          link = response.parsed_body.at_css("li#set-#{public_set.id} .sl-status .set-status-#{status} a")
+          expect(link.text).to eq(label)
+          expect(link["href"]).to eq(post_set_maintainers_path)
+          PostSetMaintainer.where(post_set: public_set).delete_all
+        end
+      end
+
+      it "marks the id column as sorted by default, and its link reverses the order" do
+        get post_sets_path
+        expect(sorted(:id)).to eq("descending")
+        expect(sort_link_order(:id)).to eq("id_asc")
+        expect(sorted(:name)).to be_nil
+        expect(sort_link_order(:name)).to eq("name")
+      end
+
+      it "reverses the order of the sorted column" do
+        get post_sets_path, params: { search: { order: "post_count" } }
+        expect(sorted(:posts)).to eq("descending")
+        expect(sort_link_order(:posts)).to eq("post_count_asc")
+        expect(sorted(:id)).to be_nil
+      end
+
+      it "treats the older order names as their columns, and marks none for the short name" do
+        get post_sets_path, params: { search: { order: "created_at" } }
+        expect(sorted(:id)).to eq("ascending")
+        get post_sets_path, params: { search: { order: "update" } }
+        expect(sorted(:updated)).to eq("descending")
+        get post_sets_path, params: { search: { order: "shortname" } }
+        expect(%i[id name posts updated].map { |column| sorted(column) }).to all(be_nil)
+      end
+
+      it "has no sort links on the sets of a post, which ignore the order" do
+        post = create(:post)
+        public_set.update_columns(post_ids: [post.id])
+        get post_sets_path(post_id: post.id)
+        page = response.parsed_body
+        expect(page.css(".set-list .index-sort-link")).to be_empty
+        expect(page.at_css(".set-list .index-list-header .sl-name").text.strip).to eq("Name")
+      end
+    end
+
     context "with a post_id param" do
       let!(:post) { create(:post) }
       let!(:containing_set)      { create(:public_post_set, creator: owner, post_ids: [post.id]) }
