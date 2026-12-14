@@ -181,6 +181,13 @@ RSpec.describe AvoidPostingsController do
         expect(response).to redirect_to(avoid_posting_path(AvoidPosting.last))
       end
 
+      it "creates an avoid posting for a non-artist tag without an artist page" do
+        create(:copyright_tag, name: "dnp_copyright", post_count: Danbooru.config.tag_type_change_cutoff)
+        params = { avoid_posting: { details: "No.", artist_attributes: { name: "dnp_copyright" } } }
+        expect { post avoid_postings_path, params: params }.to change(AvoidPosting, :count).by(1)
+        expect(AvoidPosting.last.artist.name).to eq("dnp_copyright")
+      end
+
       it "associates with an existing artist instead of creating a duplicate" do
         existing_artist = create(:artist, name: "existing_dnp_artist")
         params = { avoid_posting: { details: "No.", artist_attributes: { name: existing_artist.name } } }
