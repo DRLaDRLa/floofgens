@@ -140,17 +140,20 @@ class ElasticQueryBuilder
     end
   end
 
-  def add_array_relation(key, index_field, any_none_key: nil, action: :term)
+  # `options` switches clauses to the long form, e.g. `{ wildcard: { field => { value: x, case_insensitive: true } } }`.
+  def add_array_relation(key, index_field, any_none_key: nil, action: :term, options: nil)
+    clause = ->(x) { { action => { index_field => options ? { value: x, **options } : x } } }
+
     if q[key]
-      must.concat(q[key].map { |x| { action => { index_field => x } } })
+      must.concat(q[key].map(&clause))
     end
 
     if q[:"#{key}_must_not"]
-      must_not.concat(q[:"#{key}_must_not"].map { |x| { action => { index_field => x } } })
+      must_not.concat(q[:"#{key}_must_not"].map(&clause))
     end
 
     if q[:"#{key}_should"]
-      should.concat(q[:"#{key}_should"].map { |x| { action => { index_field => x } } })
+      should.concat(q[:"#{key}_should"].map(&clause))
     end
 
     if q[any_none_key] == "any"
