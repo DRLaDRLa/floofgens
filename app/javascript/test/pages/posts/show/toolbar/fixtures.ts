@@ -70,7 +70,6 @@ export function renderToolbarPage ({
       <div class="ptbr-etc">
         <button class="ptbr-etc-toggle" aria-expanded="false" aria-controls="ptbr-etc-menu">More</button>
         <div class="ptbr-etc-menu hidden" id="ptbr-etc-menu" role="menu">
-          <a href="/download" class="ptbr-etc-download">Download</a>
           <button class="ptbr-share-button">Share</button>
           <button class="ptbr-prompt-button">Prompt</button>
           <button class="ptbr-etc-pool">Add to Pool</button>
