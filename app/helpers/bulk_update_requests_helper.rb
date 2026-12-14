@@ -1,6 +1,21 @@
 # frozen_string_literal: true
 
 module BulkUpdateRequestsHelper
+  # Sortable columns of the bulk update request index, see IndexSortHelper.
+  # Status sorts the pending requests first, newest first within each status, and has no reverse.
+  BUR_INDEX_SORTS = {
+    id: { "id_desc" => "descending", "id_asc" => "ascending" },
+    status: { "status_desc" => "ascending" },
+    updated_at: { "updated_at_desc" => "descending", "updated_at_asc" => "ascending" },
+  }.freeze
+
+  # The index defaults to the pending requests first, as does any order the model does not know.
+  # No column sorts by the vote score.
+  def bur_sort_link(column, label, classes)
+    current = current_index_order(BUR_INDEX_SORTS, default: "status_desc", aliases: { "score_desc" => nil, "score_asc" => nil })
+    index_sort_link(BUR_INDEX_SORTS, column, label, classes, current: current)
+  end
+
   def approved?(command, antecedent, consequent)
     return false unless CurrentUser.is_admin?
 
