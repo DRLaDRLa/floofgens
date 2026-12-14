@@ -28,19 +28,17 @@ describe("ToolbarPrompt", () => {
     expect(PostsShowToolbar.Prompt).toBe(ToolbarPrompt.instance);
   });
 
-  it("loads the metadata on first click and marks the buttons pending", async () => {
+  it("loads the metadata on first click and marks the button pending", async () => {
     await loadToolbar();
     const buttons = $(".ptbr-prompt-button");
-    expect(buttons.length).toBe(2);
+    expect(buttons.length).toBe(1);
 
     buttons.first().trigger("click");
     expect(genInfo.loadAndShow).toHaveBeenCalledTimes(1);
     expect(buttons.first().attr("pending")).toBe("true");
-    expect(buttons.last().attr("pending")).toBe("true");
 
     await flush();
     expect(buttons.first().attr("pending")).toBe("false");
-    expect(buttons.last().attr("pending")).toBe("false");
   });
 
   it("toggles the container on later clicks instead of reloading", async () => {
