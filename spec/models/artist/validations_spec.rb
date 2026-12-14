@@ -63,6 +63,52 @@ RSpec.describe Artist do
     end
 
     # -------------------------------------------------------------------------
+    # name — must not collide with a non-artist tag (members only)
+    # -------------------------------------------------------------------------
+    describe "tag category" do
+      let(:message) { "is already used by a tag in the general category. Use a disambiguated name such as some_tag_(artist), or change the tag's type first" }
+
+      context "as a member" do
+        before { CurrentUser.user = create(:user) }
+
+        it "prevents creating an artist for a general tag" do
+          tag = create(:tag, name: "some_tag")
+          artist = build(:artist, name: "Some Tag")
+
+          expect { expect(artist.save).to be(false) }.not_to change(Artist, :count)
+          expect(artist.errors[:name]).to include(message)
+          expect(tag.reload.category).to eq(Tag.categories.general)
+        end
+
+        it "allows creating an artist for an artist tag" do
+          create(:artist_tag, name: "some_tag")
+          expect(build(:artist, name: "some_tag")).to be_valid
+        end
+
+        it "prevents renaming an artist to a character tag" do
+          create(:character_tag, name: "some_character")
+          artist = create(:artist, name: "some_artist")
+
+          expect(artist.update(name: "some_character")).to be(false)
+          expect(artist.errors[:name].first).to start_with("is already used by a tag in the character category")
+        end
+
+        it "does not block edits to an existing artist whose tag is not an artist tag" do
+          create(:tag, name: "some_tag")
+          artist = create(:artist, name: "some_tag_page")
+          artist.update_columns(name: "some_tag")
+
+          expect(artist.reload.update(group_name: "some_group")).to be(true)
+        end
+      end
+
+      it "allows staff to create an artist for a non-artist tag" do
+        create(:copyright_tag, name: "some_copyright", post_count: Danbooru.config.tag_type_change_cutoff)
+        expect(create(:artist, name: "some_copyright")).to be_persisted
+      end
+    end
+
+    # -------------------------------------------------------------------------
     # group_name — length
     # -------------------------------------------------------------------------
     describe "group_name length" do

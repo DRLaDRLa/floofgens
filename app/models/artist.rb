@@ -13,6 +13,7 @@ class Artist < ApplicationRecord
   validate :validate_user_can_edit
   validate :wiki_page_not_locked
   validate :user_not_limited
+  validate :validate_tag_category, if: :will_save_change_to_name?, unless: :tag_category_check_exempt?
   validates :name, tag_name: true, uniqueness: true, if: :name_changed?
   validates :name, :group_name, length: { maximum: 100 }
   before_destroy :log_destroy
@@ -376,6 +377,18 @@ class Artist < ApplicationRecord
   end
 
   module TagMethods
+    def validate_tag_category
+      category = Tag.category_for!(name)
+      return if category.nil? || category == Tag.categories.artist
+      errors.add(:name, "is already used by a tag in the #{Tag.category_for_value(category).downcase} category. Use a disambiguated name such as #{name}_(artist), or change the tag's type first")
+    end
+
+    # Staff may create pages for non-artist tags (DNP entries for copyrights/characters),
+    # and their saves retype small tags implicitly via categorize_tag.
+    def tag_category_check_exempt?
+      CurrentUser.is_staff? || CurrentUser.can_edit_avoid_posting_entries?
+    end
+
     def category_id
       Tag.category_for(name)
     end
