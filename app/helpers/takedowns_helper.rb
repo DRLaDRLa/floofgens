@@ -11,4 +11,11 @@ module TakedownsHelper
     }
     tag.td(status, class: classes[takedown.status])
   end
+
+  def takedown_source_link(source)
+    return tag.span("(none)", class: "text-muted") if source.blank?
+
+    url = source.match?(%r{\Ahttps?://}i) ? source : "https://#{source}"
+    link_to(source, url, rel: "noopener noreferrer nofollow")
+  end
 end

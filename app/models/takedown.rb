@@ -11,10 +11,12 @@ class Takedown < ApplicationRecord
   before_validation :strip_fields
   validates :email, presence: true
   validates :reason, presence: true
+  validates :source, presence: true, on: :create
   validates :status, inclusion: { in: STATUSES }
   validates :email, format: { with: /\A([\s*A-Z0-9._%+-]+@[\s*A-Z0-9.-]+\.\s*[A-Z\s*]{2,15}\s*)\z/i, on: :create }
   validates :email, length: { maximum: 250 }
   validates :reason, length: { maximum: 5_000 }
+  validates :source, length: { maximum: 5_000 }
   validates :instructions, length: { maximum: 5_000 }
   validates :notes, length: { maximum: 5_000 }
   validate :can_create_takedown, on: :create

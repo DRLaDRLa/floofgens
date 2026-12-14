@@ -3,6 +3,7 @@
 FactoryBot.define do
   factory :takedown do
     email           { "takedown@example.com" }
+    source          { "https://example.com/artist" }
     reason          { "This content infringes my copyright." }
     instructions    { "Please remove all matching artwork." }
     # belongs_to_creator sets creator_ip_addr from CurrentUser.ip_addr when creator_id is nil.
