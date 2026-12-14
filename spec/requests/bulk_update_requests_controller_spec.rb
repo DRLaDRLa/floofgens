@@ -39,6 +39,71 @@ RSpec.describe BulkUpdateRequestsController do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(%(href="#{forum_topic_path(topic)}"))
     end
+
+    describe "sortable list" do
+      include_context "with index sort links", "bl"
+
+      before { bur }
+
+      it_behaves_like "a sortable index list",
+                      path: :bulk_update_requests_path,
+                      sorts: BulkUpdateRequestsHelper::BUR_INDEX_SORTS,
+                      filter: { status: "pending" },
+                      sort: { column: :id, order: "id_desc", reversed: "id_asc" }
+
+      it "renders the request with its ids and links" do
+        get bulk_update_requests_path
+        item = response.parsed_body.at_css("li#request-#{bur.id}.bur-item")
+        expect(item.at_css(".bl-id").text.strip).to eq("##{bur.id}")
+        expect(item.at_css(".bl-script").text).to include(bur.script.split.last)
+        expect(item.at_css("#request-status-for-#{bur.id}").text.strip).to eq("pending")
+        expect(Time.zone.parse(item.at_css(".bl-updated time")["datetime"])).to eq(bur.updated_at.change(sec: 0))
+        expect(item.at_css(".bl-actions").text.strip).not_to end_with("|")
+      end
+
+      it "links only to the request for users who cannot act on it" do
+        get bulk_update_requests_path
+        expect(response.parsed_body.at_css("li#request-#{bur.id} .bl-actions").text.squish).to eq("Show")
+      end
+
+      it "separates the links admins can use with bars" do
+        sign_in_as admin
+        get bulk_update_requests_path
+        expect(response.parsed_body.at_css("li#request-#{bur.id} .bl-actions").text.squish).to eq("Show | Approve | Reject | Edit")
+      end
+
+      it "strikes the commands already carried out through for admins, as the request's page does" do
+        create(:active_tag_alias, antecedent_name: "bur_list_from", consequent_name: "bur_list_to")
+        bur.update_columns(script: "alias bur_list_from -> bur_list_to")
+        sign_in_as admin
+        get bulk_update_requests_path
+        expect(response.parsed_body.at_css("li#request-#{bur.id} .bl-script s").text).to include("create alias bur_list_from")
+      end
+
+      it "marks the status column as sorted by default, without a direction as it has no reverse" do
+        get bulk_update_requests_path
+        expect(sort_link(:status)["aria-current"]).to eq("true")
+        expect(sort_link(:status)["aria-label"]).to eq("Status, sorted")
+        expect(sort_link(:status).at_css(".sort-mark").text).to be_empty
+        expect(sort_link_order(:status)).to eq("status_desc")
+        expect(sorted(:id)).to be_nil
+        expect(sort_link_order(:id)).to eq("id_desc")
+      end
+
+      it "reverses the order of the sorted column" do
+        get bulk_update_requests_path, params: { search: { order: "updated_at_desc" } }
+        expect(sorted(:updated)).to eq("descending")
+        expect(sort_link_order(:updated)).to eq("updated_at_asc")
+        expect(sorted(:status)).to be_nil
+      end
+
+      it "marks no column for the vote score orders" do
+        %w[score_desc score_asc].each do |order|
+          get bulk_update_requests_path, params: { search: { order: order } }
+          expect(%i[id status updated].map { |column| sorted(column) }).to all(be_nil)
+        end
+      end
+    end
   end
 
   # ---------------------------------------------------------------------------
@@ -60,6 +125,14 @@ RSpec.describe BulkUpdateRequestsController do
       bur.update_columns(forum_topic_id: create(:forum_topic).id, forum_post_id: 0)
       get bulk_update_request_path(bur)
       expect(response).to have_http_status(:ok)
+    end
+
+    it "shows the admin links without a link to the request itself" do
+      sign_in_as admin
+      get bulk_update_request_path(bur)
+      links = response.parsed_body.css("#a-show a").map { |link| link.text.strip }
+      expect(links).to include("Approve", "Reject", "Edit")
+      expect(links).not_to include("Show")
     end
   end
 

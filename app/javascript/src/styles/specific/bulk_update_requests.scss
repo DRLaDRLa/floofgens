@@ -1,0 +1,59 @@
+@use "base/breakpoints";
+
+// The bulk update request columns of the index list (common/index_list.scss).
+// Scoped to the list, not a page, as the list also shows on the admin dashboard.
+.bur-list {
+  .bur-item {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "script  script  script   status"
+      "id      creator approver forum"
+      "updated updated updated  updated"
+      "footer  footer  footer   footer";
+
+    .bl-script { overflow-wrap: anywhere; }
+    .bl-status, .bl-forum { justify-self: end; }
+
+    // The votes and the links share the last line; when both do not fit, the links wrap below as a whole.
+    .bl-footer {
+      grid-area: footer;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .bl-actions { margin-left: auto; white-space: nowrap; }
+  }
+
+  .bl-id { grid-area: id; }
+  .bl-votes { grid-area: votes; }
+
+  .bl-script { grid-area: script; min-width: 0; }
+  .bl-forum { grid-area: forum; }
+  .bl-creator { grid-area: creator; }
+  .bl-approver { grid-area: approver; min-width: 0; }
+  .bl-status { grid-area: status; }
+  .bl-updated { grid-area: updated; }
+  .bl-actions { grid-area: actions; }
+
+  // The columns size to their content (.index-list-fit), as the actions differ per user.
+  @include breakpoints.above(70rem) {
+    & {
+      grid-template-columns: max-content max-content fit-content(10rem) fit-content(10rem) max-content minmax(0, 1fr) max-content max-content max-content;
+    }
+
+    .index-list-header, .bur-item {
+      grid-template-areas: "id votes creator approver forum script status updated actions";
+    }
+
+    .bl-id { justify-self: end; }
+
+    // The votes and the links are columns of their own.
+    .bur-item .bl-footer { display: contents; }
+    .bl-actions { margin-left: 0; }
+
+    .bur-item .bl-status, .bur-item .bl-forum { justify-self: start; }
+    .bl-creator, .bl-approver { overflow-wrap: anywhere; }
+  }
+}
