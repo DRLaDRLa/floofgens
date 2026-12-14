@@ -8,6 +8,11 @@ RSpec.describe ArtistsShortController do
   describe "GET /a/:name" do
     let!(:artist) { create(:artist, name: "some_artist") }
 
+    def create_antecedent_artist
+      Tag.find_by!(name: "old_name").update_columns(category: Tag.categories.artist)
+      create(:artist, name: "old_name")
+    end
+
     it "renders the artist page without redirecting" do
       get short_artist_path(artist.name)
       expect(response).to have_http_status(:ok)
@@ -125,7 +130,7 @@ RSpec.describe ArtistsShortController do
       end
 
       it "redirects even when an antecedent artist still exists" do
-        create(:artist, name: "old_name")
+        create_antecedent_artist
         get short_artist_path("old_name")
         expect(response).to redirect_to(short_artist_path(artist.name, from: "old_name"))
       end
@@ -151,7 +156,7 @@ RSpec.describe ArtistsShortController do
       end
 
       context "with a leftover antecedent artist" do
-        before { create(:artist, name: "old_name") }
+        before { create_antecedent_artist }
 
         it "renders the leftover with redirect=no" do
           get short_artist_path("old_name", redirect: "no")
@@ -189,7 +194,7 @@ RSpec.describe ArtistsShortController do
         end
 
         it "renders the antecedent artist if it exists" do
-          create(:artist, name: "old_name")
+          create_antecedent_artist
           get short_artist_path("old_name")
           expect(response).to have_http_status(:ok)
         end
