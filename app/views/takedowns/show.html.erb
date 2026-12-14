@@ -47,7 +47,7 @@
 
           <tr>
             <td><label>Email</label></td>
-            <td><%= link_to @takedown.email, "mailto:#{@takedown.email}", rel: "noopener noreferrer nofollow" %></td>
+            <td><%= mail_to @takedown.email, rel: "noopener noreferrer nofollow" %></td>
           </tr>
 
           <tr>
