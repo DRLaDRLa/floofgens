@@ -8,6 +8,7 @@
   flex-wrap: wrap;
   justify-content: center;
 
+  max-width: 50rem; // Buttons that do not fit go into the overflow menu
   margin: 0.5rem 0;
   gap: 0.75rem 0.5rem;
 
@@ -251,11 +252,34 @@
 }
 
 
+// Buttons that move between the row and the overflow menu
+#ptbr-wrapper .ptbr-overflowable {
+  font-family: "Roboto", Verdana, Geneva, sans-serif;
+  white-space: nowrap;
+}
+
+// Icon-only in the row, text-only in the menu
+#ptbr-wrapper .ptbr-share-button {
+  svg {
+    margin: -0.5rem -0.375rem; // Make it square
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  span { display: none; }
+}
+#ptbr-wrapper .ptbr-etc-menu .ptbr-share-button {
+  svg { display: none; }
+  span { display: inline; }
+}
+
+
 // Overflow menu
 #ptbr-wrapper .ptbr-etc {
   display: flex;
   position: relative;
   gap: 0.5rem;
+
+  &.hidden { display: none; }
 
   .ptbr-etc-toggle svg {
     margin: -0.5rem -0.25rem; // Make it square-ish

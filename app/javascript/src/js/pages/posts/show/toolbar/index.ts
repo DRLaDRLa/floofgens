@@ -1,12 +1,13 @@
 import NoteManager from "@/pages/posts/show/notes";
 import ToolbarFavorites from "@/pages/posts/show/toolbar/Favorites";
+import ToolbarOverflow from "@/pages/posts/show/toolbar/Overflow";
 import ToolbarVoting from "@/pages/posts/show/toolbar/Voting";
 import Offclick, { OffclickEntry } from "@/utility/Offclick";
 import ToastManager from "@/utility/Toast";
 
 /**
  * Entry point for the toolbar underneath the post image.
- * Owns the voting and favorites modules, and wires the notes toggle, share, and overflow menus.
+ * Owns the voting, favorites, and overflow modules, and wires the notes toggle, share, and overflow menus.
  */
 export default class PostsShowToolbar {
 
@@ -23,6 +24,7 @@ export default class PostsShowToolbar {
 
   public static get Voting (): ToolbarVoting { return ToolbarVoting.instance; }
   public static get Favorites (): ToolbarFavorites { return ToolbarFavorites.instance; }
+  public static get Overflow (): ToolbarOverflow { return ToolbarOverflow.instance; }
 
 
   /* ============================== */
@@ -44,6 +46,7 @@ export default class PostsShowToolbar {
     void ToolbarFavorites.instance;
     this.initNotesToggle();
     this.initOverflowMenu();
+    ToolbarOverflow.instance.onEmpty = () => this.closeOverflowMenu();
     this.initShareMenu();
   }
 
@@ -64,22 +67,20 @@ export default class PostsShowToolbar {
   private initOverflowMenu (): void {
     this.overflowToggle.on("click", () => {
       // Register the offclick handler on first use
-      if (this.overflowOffclick === null) {
+      if (this.overflowOffclick === null)
         this.overflowOffclick = Offclick.register(".ptbr-etc-toggle", ".ptbr-etc-menu", () => this.closeOverflowMenu());
-
-        $(".ptbr-etc-pool, .ptbr-etc-set, .ptbr-share-button").on("click", () => {
-          this.overflowOffclick.disabled = true;
-          this.closeOverflowMenu();
-        });
-      }
 
       this.overflowOffclick.disabled = !this.overflowOffclick.disabled;
       this.overflowMenu.toggleClass("hidden", this.overflowOffclick.disabled);
       this.overflowToggle.attr("aria-expanded", String(!this.overflowOffclick.disabled));
     });
+
+    // Buttons move in and out of the menu as the toolbar resizes
+    this.overflowMenu.on("click", ".st-button", () => this.closeOverflowMenu());
   }
 
   private closeOverflowMenu (): void {
+    if (this.overflowOffclick) this.overflowOffclick.disabled = true;
     this.overflowMenu.addClass("hidden");
     this.overflowToggle.attr("aria-expanded", "false");
   }

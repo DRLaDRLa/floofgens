@@ -64,13 +64,12 @@ export function renderToolbarPage ({
       <div class="ptbr-notes">
         <button class="ptbr-notes-button" enabled="true" aria-pressed="false">Notes</button>
       </div>
-      <div class="ptbr-etc">
+      <button class="st-button kinetic ptbr-overflowable ptbr-share-button" data-overflow-priority="3">Share</button>
+      <button class="st-button kinetic ptbr-overflowable ptbr-etc-set" data-overflow-priority="2">Add to Set</button>
+      <button class="st-button kinetic ptbr-overflowable ptbr-etc-pool" data-overflow-priority="1">Add to Pool</button>
+      <div class="ptbr-etc hidden">
         <button class="ptbr-etc-toggle" aria-expanded="false" aria-controls="ptbr-etc-menu">More</button>
-        <div class="ptbr-etc-menu hidden" id="ptbr-etc-menu" role="menu">
-          <button class="ptbr-share-button">Share</button>
-          <button class="ptbr-etc-pool">Add to Pool</button>
-          <button class="ptbr-etc-set">Add to Set</button>
-        </div>
+        <div class="ptbr-etc-menu hidden" id="ptbr-etc-menu" role="menu"></div>
       </div>
     </section>
 

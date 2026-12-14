@@ -30,10 +30,12 @@ describe("PostsShowToolbar", () => {
       const PostsShowToolbar = await loadToolbar();
       const ToolbarVoting = (await import("@/pages/posts/show/toolbar/Voting")).default;
       const ToolbarFavorites = (await import("@/pages/posts/show/toolbar/Favorites")).default;
+      const ToolbarOverflow = (await import("@/pages/posts/show/toolbar/Overflow")).default;
 
       expect(PostsShowToolbar.instance).toBe(PostsShowToolbar.instance);
       expect(PostsShowToolbar.Voting).toBe(ToolbarVoting.instance);
       expect(PostsShowToolbar.Favorites).toBe(ToolbarFavorites.instance);
+      expect(PostsShowToolbar.Overflow).toBe(ToolbarOverflow.instance);
     });
   });
 
@@ -81,13 +83,23 @@ describe("PostsShowToolbar", () => {
       expect(toggle.attr("aria-expanded")).toBe("false");
     });
 
+    it("ignores clicks on buttons outside the menu", async () => {
+      await loadToolbar();
+      const menu = $(".ptbr-etc-menu");
+
+      $(".ptbr-etc-toggle").trigger("click");
+      $(".ptbr-share-button").trigger("click");
+      expect(menu.hasClass("hidden")).toBe(false);
+    });
+
     it("closes and resets aria-expanded when a menu item is clicked", async () => {
       await loadToolbar();
       const toggle = $(".ptbr-etc-toggle");
       const menu = $(".ptbr-etc-menu");
 
+      menu.append($(".ptbr-etc-pool"));
       toggle.trigger("click");
-      $(".ptbr-share-button").trigger("click");
+      $(".ptbr-etc-pool").trigger("click");
       expect(menu.hasClass("hidden")).toBe(true);
       expect(toggle.attr("aria-expanded")).toBe("false");
 
