@@ -500,7 +500,7 @@ RSpec.describe PostsController do
         get post_path(starred_post)
         expect(stars.map { |a| a.ancestors("li").first["data-name"] }).to eq([subscribed])
         expect(stars.first["href"]).to eq(show_or_new_wiki_pages_path(title: subscribed))
-        expect(stars.first["aria-label"]).to eq("You are subscribed to this tag. Opens the wiki page")
+        expect(stars.first["aria-label"]).to eq("Open wiki page for #{subscribed}.\nYou are subscribed to this tag.")
         expect(stars.first.text).to be_empty
       end
 
