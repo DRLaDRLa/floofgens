@@ -142,9 +142,11 @@ module PostsHelper
   end
 
   # Title for the sidebar's wiki link when the tag is subscribed to; SubscribeTag.ts mirrors it.
-  def subscribed_tag_wiki_title(tag)
-    page = tag.category == Tag.categories.artist ? "artist page" : "wiki page"
-    "You are subscribed to this tag. Opens the #{page}"
+  def subscribed_tag_wiki_title(tag, is_subscribed: true)
+    is_artist = tag.category == Tag.categories.artist
+    page = "Open #{is_artist ? "artist page" : "wiki page"} for #{tag.name}."
+    page += "\nYou are subscribed to this tag." if is_subscribed
+    page
   end
 
   private

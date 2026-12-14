@@ -107,7 +107,7 @@ export default class SubscribeTag {
       wiki.classList.toggle("subscribed", subscribed);
       if (subscribed) {
         const page = item.dataset.category === "artist" ? "artist page" : "wiki page";
-        const label = `You are subscribed to this tag. Opens the ${page}`;
+        const label = `Open the ${page} for ${tag}.\nYou are subscribed to this tag.`;
         wiki.textContent = "";
         wiki.title = label;
         wiki.setAttribute("aria-label", label);

@@ -218,7 +218,7 @@ describe("SubscribeTag", () => {
 
       expect(artist.classList.contains("subscribed")).toBe(true);
       expect(artist.textContent).toBe("");
-      expect(artist.title).toBe("You are subscribed to this tag. Opens the artist page");
+      expect(artist.title).toBe("Open the artist page for foo_(artist).\nYou are subscribed to this tag.");
       expect(artist.getAttribute("aria-label")).toBe(artist.title);
       expect(other.classList.contains("subscribed")).toBe(false);
       expect(other.textContent).toBe("?");
