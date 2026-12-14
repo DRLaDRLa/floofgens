@@ -728,6 +728,26 @@ RSpec.shared_examples "tag_relationship search" do |factory_name, model_class|
         expect(ids.index(older_record.id)).to be < ids.index(newer_record.id)
       end
 
+      it "orders reverse alphabetically by antecedent_name when order: 'name_desc'" do
+        older_record.update_columns(antecedent_name: "aaa_antecedent")
+        newer_record.update_columns(antecedent_name: "zzz_antecedent")
+        ids = model_class.search(order: "name_desc").ids
+        expect(ids.index(newer_record.id)).to be < ids.index(older_record.id)
+      end
+
+      %w[name name_desc].each do |order|
+        it "puts the newest of requests with the same names first when order: '#{order}'" do
+          older_record.update_columns(antecedent_name: "same_antecedent", consequent_name: "same_consequent")
+          newer_record.update_columns(antecedent_name: "same_antecedent", consequent_name: "same_consequent")
+          ids = model_class.search(order: order).ids
+          expect(ids.index(newer_record.id)).to be < ids.index(older_record.id)
+        end
+
+        it "does not make the id ambiguous when joined with the tags for order: '#{order}'" do
+          expect { model_class.search(order: order, antecedent_tag_category: "0", consequent_tag_category: "0").to_a }.not_to raise_error
+        end
+      end
+
       it "uses pending_first ordering by default" do
         pending_rec = create(factory_name)
         active_rec  = create(factory_name).tap { |r| r.update_columns(status: "active") }
