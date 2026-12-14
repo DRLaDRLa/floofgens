@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "resolv"
+
 module Downloads
   class File
     include ActiveModel::Validations
