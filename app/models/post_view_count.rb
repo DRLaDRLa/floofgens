@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class PostViewCount < ApplicationRecord
-  validates :post_id, presence: true, uniqueness: true
+  belongs_to :post
+
   validates :total_views, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :daily_views, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :daily_on, presence: true, if: -> { daily_views.to_i > 0 }

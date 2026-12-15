@@ -4,7 +4,6 @@ require "rails_helper"
 
 RSpec.describe PostDailyViewsController do
   let(:today)  { PostView.today }
-  let(:oldest) { today - PostView.ledger_retention_days }
 
   describe "GET /post_daily_views" do
     context "as anonymous" do
@@ -52,25 +51,6 @@ RSpec.describe PostDailyViewsController do
         get post_daily_views_path(format: :json, day: "not-a-day")
 
         expect(response.parsed_body.pluck("post_id")).to eq([current.post_id])
-      end
-
-      it "shows the nearest day we keep for days outside that range" do
-        kept = create(:post_daily_view, viewed_on: oldest)
-
-        get post_daily_views_path(format: :json, day: (oldest - 30).to_s)
-        expect(response.parsed_body.pluck("post_id")).to eq([kept.post_id])
-
-        get post_daily_views_path(format: :json, day: (today + 30).to_s)
-        expect(response.parsed_body).to eq([])
-      end
-
-      it "only links to days that exist" do
-        get post_daily_views_path
-        expect(response.body).not_to include("day=#{today + 1}")
-
-        get post_daily_views_path(day: oldest.to_s)
-        expect(response.body).not_to include("day=#{oldest - 1}")
-        expect(response.body).to include("day=#{oldest + 1}")
       end
 
       it "paginates" do

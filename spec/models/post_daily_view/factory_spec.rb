@@ -7,6 +7,8 @@ require "rails_helper"
 # --------------------------------------------------------------------------- #
 
 RSpec.describe PostDailyView do
+  include_context "as member"
+
   describe "factory" do
     it "produces a valid record with build" do
       record = build(:post_daily_view)

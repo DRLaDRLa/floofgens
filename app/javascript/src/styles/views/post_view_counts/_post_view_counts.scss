@@ -1,3 +1,6 @@
+@use "colors/theme";
+
+body.c-post-view-counts.a-index,
 body.c-post-daily-views.a-index {
   .post-daily-views-nav {
     display: flex;
@@ -9,5 +12,11 @@ body.c-post-daily-views.a-index {
       display: flex;
       align-items: center;
     }
+  }
+
+  .redis-memory-usage {
+    display: inline-block;
+    color: theme.color("text-muted");
+    padding-bottom: 0.5rem;
   }
 }

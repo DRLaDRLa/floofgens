@@ -3,6 +3,10 @@
 <div id="c-post-view-counts"><div id="a-index">
   <h1>Post Views</h1>
 
+  <% if CurrentUser.is_staff? %>
+    <span class="redis-memory-usage">Redis memory usage: <%= PostView.redis_memory_usage_str %></span>
+  <% end %>
+
   <% if @views.any? %>
     <table class="striped">
       <thead>
