@@ -42,8 +42,8 @@ module PostView
     Danbooru.config.post_view_challenge_max_age
   end
 
-  def ledger_retention_days
-    Danbooru.config.post_view_ledger_retention_days
+  def daily_view_minimum_count
+    Danbooru.config.post_daily_view_minimum_count
   end
 
   # One client per process like Cache.redis

@@ -9,7 +9,7 @@ class PostViewIndexJob < ApplicationJob
     return unless PostView.index_enabled?
 
     ApplicationRecord.without_timeout do
-      PostView::Flusher.enqueue_index_updates!
+      PostView::Flusher.index_view_counts!
     end
   end
 end
