@@ -179,8 +179,36 @@ describe("ThumbnailEngine", () => {
         expect(ribbon.getAttribute("aria-hidden")).toBe("true");
       });
 
-      it("combines flagged and pending in the tooltip", async () => {
+      it.each([
+        ["staff", { is: { staff: true } }],
+        ["approvers", { can: { approve_posts: true } }],
+        ["the uploader", { id: BASE.uploader_id }],
+      ])("marks a flagged post for %s", async (_label, user) => {
+        const { ThumbnailEngine, post } = await load(user);
+        const el = ThumbnailEngine.render(post({ flags: "flagged" }))![0];
+        expect(el.classList.contains("flagged")).toBe(true);
+        expect(el.querySelector<HTMLDivElement>(".ribbon.right")!.title).toBe("Flagged for deletion.");
+      });
+
+      it.each([
+        ["members", {}],
+        ["anonymous visitors", { id: 0 }],
+      ])("does not mark a flagged post for %s, but keeps the data attribute", async (_label, user) => {
+        const { ThumbnailEngine, post } = await load(user);
+        const el = ThumbnailEngine.render(post({ flags: "flagged" }))![0];
+        expect(el.classList.contains("flagged")).toBe(false);
+        expect(el.querySelector(".ribbon")).toBeNull();
+        expect(el.dataset.flags).toBe("flagged");
+      });
+
+      it("only mentions the pending state to members on a pending and flagged post", async () => {
         const { ThumbnailEngine, post } = await load();
+        const el = ThumbnailEngine.render(post({ flags: "flagged pending" }))![0];
+        expect(el.querySelector<HTMLDivElement>(".ribbon.right")!.title).toBe("Pending for approval.");
+      });
+
+      it("combines flagged and pending in the tooltip", async () => {
+        const { ThumbnailEngine, post } = await load({ is: { staff: true } });
         const el = ThumbnailEngine.render(post({ flags: "flagged pending" }))![0];
         expect(el.classList.contains("flagged")).toBe(true);
         expect(el.classList.contains("pending")).toBe(true);

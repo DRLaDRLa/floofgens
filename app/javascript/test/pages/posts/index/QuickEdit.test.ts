@@ -9,7 +9,7 @@ vi.mock("@/models/Post", async (importOriginal) => ({ ...await importOriginal<ob
 vi.mock("@/utility/Toast", async (importOriginal) => ({ ...await importOriginal<object>(), default: toast }));
 vi.mock("@/core/hotkeys", () => ({ default: hotkeys }));
 vi.mock("@rails/ujs", () => ({ default: rails }));
-vi.mock("@/models/CurrentUser", () => ({ default: { is: {}, settings: {} } }));
+vi.mock("@/models/CurrentUser", () => ({ default: { canViewFlagStatus: () => false, is: {}, settings: {} } }));
 
 const POST_ID = 7;
 

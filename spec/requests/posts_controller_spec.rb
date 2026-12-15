@@ -332,55 +332,73 @@ RSpec.describe PostsController do
       let(:flagger) { create(:user, created_at: 4.days.ago) }
       let(:uploader) { create(:user) }
       let(:post) { create(:post, uploader: uploader) }
-      let(:details) { Nokogiri::HTML(response.body).at_css(".notice-flagged details.flag-notice-details") }
+      let(:html) { Nokogiri::HTML(response.body) }
+      let(:notice) { html.at_css(".notice-flagged") }
+      let(:statuses) { html.css(".post-sidebar-value .selectable").map { |node| node.text.strip } }
 
       before { CurrentUser.scoped(flagger) { create(:post_flag, post: post) } }
 
-      it "renders the notice collapsed for anonymous visitors" do
-        get post_path(post)
-        expect(details).to be_present
-        expect(details["open"]).to be_nil
-        expect(details.at_css("summary").text).to include("This post was flagged for review")
-      end
-
-      it "still renders the flag reason inside the collapsed notice" do
-        get post_path(post)
-        expect(details.at_css("li[data-post-flag-id]").text).to include(post.flags.last.reason)
-      end
-
-      it "renders the notice collapsed for an unrelated member" do
-        sign_in_as create(:user)
-        get post_path(post)
-        expect(details["open"]).to be_nil
+      {
+        "anonymous visitors" => -> {},
+        "an unrelated member" => -> { create(:user) },
+      }.each do |label, viewer|
+        it "hides the flag from #{label}" do
+          user = instance_exec(&viewer)
+          sign_in_as user if user
+          get post_path(post)
+          expect(response).to have_http_status(:ok)
+          expect(notice).to be_nil
+          expect(response.body).not_to include("flagged for review")
+          expect(statuses).to include("Active")
+          expect(statuses).not_to include("Flagged")
+        end
       end
 
       {
         "staff" => -> { create(:janitor_user) },
+        "a non-staff approver" => -> { create(:user, can_approve_posts: true) },
         "the flagger" => -> { flagger },
         "the uploader" => -> { uploader },
+        "a linked artist" => -> {
+          create(:user).tap do |linked|
+            artist = create(:artist, linked_user_id: linked.id)
+            post.update!(tag_string: "#{post.tag_string} #{artist.name}")
+          end
+        },
       }.each do |label, viewer|
-        it "renders the notice expanded for #{label}" do
+        it "shows the flag to #{label}" do
           sign_in_as instance_exec(&viewer)
           get post_path(post)
-          expect(details["open"]).not_to be_nil
+          expect(notice.at_css("li[data-post-flag-id]").text).to include(post.flags.last.reason)
+          expect(statuses).to include("Flagged")
+          expect(html.at_css("a#flag")).to be_nil
         end
       end
 
-      it "renders the notice expanded for a linked artist" do
-        linked = create(:user)
-        artist = create(:artist, linked_user_id: linked.id)
-        post.update!(tag_string: "#{post.tag_string} #{artist.name}")
-        sign_in_as linked
+      it "keeps the flag link for members who cannot see the flag" do
+        sign_in_as create(:user)
         get post_path(post)
-        expect(details["open"]).not_to be_nil
+        expect(html.at_css("a#flag")).to be_present
       end
 
-      it "keeps the deleted notice uncollapsed" do
-        post.delete!("test deletion")
-        get post_path(post)
-        html = Nokogiri::HTML(response.body)
-        expect(html.at_css(".notice-deleted")).to be_present
-        expect(html.at_css(".notice-deleted details")).to be_nil
+      context "when an artist on the post is on the avoid posting list" do
+        before do
+          artist = create(:artist)
+          create(:avoid_posting, artist: artist)
+          post.update!(tag_string: "#{post.tag_string} #{artist.name}")
+        end
+
+        it "hides the avoid posting notice along with the flag" do
+          sign_in_as create(:user)
+          get post_path(post)
+          expect(html.at_css("#avoid-posting-notice")).to be_nil
+        end
+
+        it "shows the avoid posting notice to the uploader" do
+          sign_in_as uploader
+          get post_path(post)
+          expect(html.at_css("#avoid-posting-notice")).to be_present
+        end
       end
     end
 
