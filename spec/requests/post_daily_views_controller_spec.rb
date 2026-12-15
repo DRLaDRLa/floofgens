@@ -3,7 +3,9 @@
 require "rails_helper"
 
 RSpec.describe PostDailyViewsController do
-  let(:today)  { PostView.today }
+  include_context "as member"
+
+  let(:today) { PostView.today }
 
   describe "GET /post_daily_views" do
     context "as anonymous" do
