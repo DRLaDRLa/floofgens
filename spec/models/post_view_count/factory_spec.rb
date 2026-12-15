@@ -7,6 +7,8 @@ require "rails_helper"
 # --------------------------------------------------------------------------- #
 
 RSpec.describe PostViewCount do
+  include_context "as member"
+
   describe "factory" do
     it "produces a valid record with build" do
       record = build(:post_view_count)

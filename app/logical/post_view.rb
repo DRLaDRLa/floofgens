@@ -68,6 +68,10 @@ module PostView
     Rails.logger.warn("[PostView] redis unavailable, dropping views: #{error.class}")
   end
 
+  def redis_memory_usage_str
+    redis.info("memory")["used_memory_human"]
+  end
+
   def create_key(label)
     OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "post_view:#{label}")
   end
