@@ -69,7 +69,8 @@ module PostView
   end
 
   def redis_memory_usage_str
-    redis.info("memory")["used_memory_human"]
+    memory = redis.info("memory")
+    "#{memory['used_memory_human']} / #{memory['maxmemory_human']}"
   end
 
   def create_key(label)

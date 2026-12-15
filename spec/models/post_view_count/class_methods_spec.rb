@@ -7,10 +7,15 @@ require "rails_helper"
 # --------------------------------------------------------------------------- #
 
 RSpec.describe PostViewCount do
+  include_context "as member"
+
   let(:today) { Date.new(2026, 12, 2) }
 
   describe ".value_for" do
-    before { described_class.create!(post_id: 1, total_views: 10, daily_views: 4, daily_on: today) }
+    before do
+      create(:post, id: 1)
+      described_class.create!(post_id: 1, total_views: 10, daily_views: 4, daily_on: today)
+    end
 
     context "when the stored day is today" do
       it do
@@ -30,7 +35,10 @@ RSpec.describe PostViewCount do
   end
 
   describe ".total_for / .totals_for" do
-    before { described_class.create!(post_id: 1, total_views: 10, daily_views: 4, daily_on: today) }
+    before do
+      create(:post, id: 1)
+      described_class.create!(post_id: 1, total_views: 10, daily_views: 4, daily_on: today)
+    end
 
     it "return totals only" do
       expect(described_class.total_for(1)).to eq(10)
