@@ -6066,6 +6066,13 @@ CREATE INDEX index_search_trends_on_day_and_count ON public.search_trends USING 
 
 
 --
+-- Name: index_search_trends_on_day_and_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_search_trends_on_day_and_id ON public.search_trends USING btree (day, id);
+
+
+--
 -- Name: index_search_trends_on_tag_and_day; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7057,6 +7064,7 @@ ALTER TABLE ONLY public.post_deletions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215204917'),
 ('20261214172625'),
 ('20261211180551'),
 ('20261211180547'),
