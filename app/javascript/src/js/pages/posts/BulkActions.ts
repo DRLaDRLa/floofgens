@@ -1,3 +1,4 @@
+import CurrentUser from "@/models/CurrentUser";
 import Favorite from "@/models/Favorite";
 import Post, { PostThumbnailJSON, PostUpdateParams } from "@/models/Post";
 import PostApproval from "@/models/PostApproval";
@@ -124,6 +125,7 @@ export default class BulkActions {
   private static setFlags ($thumbnails: JQuery<HTMLElement>, flags: string): void {
     BulkActions.setData($thumbnails, "flags", flags);
     const active = new Set(flags.split(" ").filter((flag) => flag));
+    if (!CurrentUser.canViewFlagStatus(Number($thumbnails.first().attr("data-uploader-id")))) active.delete("flagged");
     for (const flag of STATUS_FLAGS) $thumbnails.toggleClass(flag, active.has(flag));
     // The blacklist picks the attribute changes up through PostCache's observer
   }

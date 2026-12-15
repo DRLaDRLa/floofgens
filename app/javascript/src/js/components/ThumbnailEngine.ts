@@ -36,11 +36,13 @@ export default class ThumbnailEngine {
       if (webpUrl) previewWebp = previewWebp ? previewWebp.replace(/\/data\/.*$/, webpUrl) : webpUrl;
     }
 
+    const showFlagged = post.isFlagged && CurrentUser.canViewFlagStatus(post.uploader_id);
+
     const article = document.createElement("article");
     const classList = ["thumbnail", "rating-" + post.ratingLong];
     if (post.isDeleted || post.isUnavailable) classList.push("deleted");
     if (post.isPending) classList.push("pending");
-    if (post.isFlagged) classList.push("flagged");
+    if (showFlagged) classList.push("flagged");
     if (Blacklist.hiddenPosts.has(post.id)) classList.push("blacklisted");
     if (Blacklist.matchedPosts.has(post.id)) classList.push("filter-matches");
     if (!showStatistics) classList.push("no-stats");
@@ -72,8 +74,8 @@ export default class ThumbnailEngine {
       link.appendChild(this.renderDuration(post.duration));
 
     // CachedPost carries no parent/child data, so only the right ribbon can be rendered
-    if (post.isFlagged || post.isPending)
-      link.appendChild(this.renderRibbon(post));
+    if (showFlagged || post.isPending)
+      link.appendChild(this.renderRibbon(post, showFlagged));
 
     // Footer
     if (showStatistics) {
@@ -140,9 +142,9 @@ export default class ThumbnailEngine {
   }
 
   // Mirrors PostThumbnailComponent#ribbon_tooltip(:right)
-  private static renderRibbon (post: CachedPost): HTMLDivElement {
+  private static renderRibbon (post: CachedPost, showFlagged: boolean): HTMLDivElement {
     const content = [];
-    if (post.isFlagged) content.push("flagged for deletion");
+    if (showFlagged) content.push("flagged for deletion");
     if (post.isPending) content.push("pending for approval");
     const title = content.join(" and ");
 

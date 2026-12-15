@@ -772,6 +772,12 @@ class User < ApplicationRecord
       is_staff? || flag.creator_id == id
     end
 
+    # Gates the flagged marker on thumbnails, so it must not issue any queries.
+    # Keep in sync with CurrentUser.canViewFlagStatus in the frontend.
+    def can_view_flag_status?(post)
+      is_staff? || can_approve_posts? || post.uploader_id == id
+    end
+
     def can_replace?
       is_staff? || replacements_beta?
     end

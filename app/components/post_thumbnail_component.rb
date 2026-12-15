@@ -64,7 +64,7 @@ class PostThumbnailComponent < ViewComponent::Base
   def preview_classes
     klass = ["thumbnail"]
     klass << "pending" if post.is_pending?
-    klass << "flagged" if post.is_flagged?
+    klass << "flagged" if flag_visible?
     klass << "deleted" if post.is_deleted?
     klass << "has-parent" if post.parent_id
     klass << "has-children" if post.has_visible_children?
@@ -77,6 +77,15 @@ class PostThumbnailComponent < ViewComponent::Base
     klass
   end
 
+  def flag_visible?
+    post.is_flagged? && user.present? && user.can_view_flag_status?(post)
+  end
+
+  def status_text
+    return "active" if post.status == "flagged" && !flag_visible?
+    post.status
+  end
+
   def ribbon_tooltip(side)
     content = []
 
@@ -85,7 +94,7 @@ class PostThumbnailComponent < ViewComponent::Base
       content << "has child posts" if post.has_visible_children?
       content << "has a parent post" if post.parent_id.present?
     when :right
-      content << "flagged for deletion" if post.is_flagged?
+      content << "flagged for deletion" if flag_visible?
       content << "pending for approval" if post.is_pending?
     end
 
@@ -97,7 +106,7 @@ class PostThumbnailComponent < ViewComponent::Base
     when :left
       post.has_visible_children? || post.parent_id.present?
     when :right
-      post.is_flagged? || post.is_pending?
+      flag_visible? || post.is_pending?
     end
   end
 
@@ -119,7 +128,7 @@ class PostThumbnailComponent < ViewComponent::Base
 
   def tooltip_text
     @tooltip_text ||= begin
-      tooltip = "Rating: #{@post.rating}\nID: #{@post.id}\nDate: #{@post.created_at}\nStatus: #{@post.status}\nScore: #{@post.score}"
+      tooltip = "Rating: #{@post.rating}\nID: #{@post.id}\nDate: #{@post.created_at}\nStatus: #{status_text}\nScore: #{@post.score}"
 
       if @user.present? && @user.is_staff?
         tooltip += "\nUploader: #{@post.uploader_name}"

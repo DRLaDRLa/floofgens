@@ -124,11 +124,11 @@ module PostsHelper
     tag.div score + favs + comments + rating, class: "desc"
   end
 
-  # Staff, flaggers, the uploader, and linked artists see the flag notice expanded by default.
-  def flag_notice_open?(post, user = CurrentUser.user)
-    return false if user.is_logged_out?
-    return true if user.is_staff? || post.uploader_id == user.id
-    return true if post.flags.any? { |flag| flag.creator_id == user.id }
+  # On top of the users who see flags on thumbnails, the flagger and linked artists see them on the post page.
+  def flag_notice_visible?(post, user = CurrentUser.user)
+    return false if !post.is_flagged? || user.is_logged_out?
+    return true if user.can_view_flag_status?(post)
+    return true if post.flags.any? { |flag| !flag.is_resolved? && flag.creator_id == user.id }
     post.linked_users.include?(user.id)
   end
 

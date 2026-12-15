@@ -68,37 +68,6 @@ div#c-posts {
       font-weight: bold;
     }
 
-    .flag-notice-details {
-      > summary {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-        cursor: pointer;
-        list-style: none;
-
-        &::-webkit-details-marker { display: none; }
-
-        svg {
-          width: 1.25rem;
-          height: 1.25rem;
-          margin: -0.125rem;
-        }
-      }
-
-      .flag-notice-hint {
-        color: theme.color("text-muted");
-      }
-
-      &[open] {
-        > summary {
-          margin-bottom: 0.5em;
-          svg { transform: rotate(90deg); }
-        }
-
-        .flag-notice-hint { display: none; }
-      }
-    }
-
     &.notice-parent, &.notice-child, &.notice-pending, &.notice-resized {
       background-color: theme.color("section");
       border: 1px solid theme.color("foreground");
