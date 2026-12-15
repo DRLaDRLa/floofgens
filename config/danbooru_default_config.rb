@@ -1141,9 +1141,9 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
       1.hour
     end
 
-    # How long to keep daily view counts.
-    def post_view_ledger_retention_days
-      30
+    # Post daily views older than the current day with fewer than this many hits will be pruned during maintenance.
+    def post_daily_view_minimum_count
+      10
     end
 
     # Disable the job that periodically updates the OpenSearch index with the new view counts.

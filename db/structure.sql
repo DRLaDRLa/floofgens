@@ -6933,6 +6933,14 @@ ALTER TABLE ONLY public.post_deletions
 
 
 --
+-- Name: post_daily_views fk_rails_1c5dce9cbc; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_daily_views
+    ADD CONSTRAINT fk_rails_1c5dce9cbc FOREIGN KEY (post_id) REFERENCES public.posts(id) ON DELETE CASCADE;
+
+
+--
 -- Name: avoid_posting_versions fk_rails_1d1f54e17a; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7221,6 +7229,14 @@ ALTER TABLE ONLY public.staff_wiki_versions
 
 
 --
+-- Name: post_view_counts fk_rails_d057489c94; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_view_counts
+    ADD CONSTRAINT fk_rails_d057489c94 FOREIGN KEY (post_id) REFERENCES public.posts(id) ON DELETE CASCADE;
+
+
+--
 -- Name: staff_wikis fk_rails_d05de95362; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -7283,6 +7299,7 @@ ALTER TABLE ONLY public.post_deletions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261214222957'),
 ('20261212125631'),
 ('20261210204710'),
 ('20261209215018'),
@@ -7636,3 +7653,4 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20100205162521'),
 ('20100204214746'),
 ('20100204211522');
+

@@ -3,30 +3,11 @@
 require "rails_helper"
 
 RSpec.describe PostDailyViewsController do
-  let(:staff)  { create(:staff_user) }
-  let(:user)   { create(:member_user) }
   let(:today)  { PostView.today }
   let(:oldest) { today - PostView.ledger_retention_days }
 
   describe "GET /post_daily_views" do
     context "as anonymous" do
-      it "redirects to the login page" do
-        get post_daily_views_path
-        expect(response).to redirect_to(new_session_path(url: post_daily_views_path))
-      end
-    end
-
-    context "as a member" do
-      it "is forbidden" do
-        sign_in_as user
-        get post_daily_views_path
-        expect(response).to have_http_status(:forbidden)
-      end
-    end
-
-    context "as staff" do
-      before { sign_in_as staff }
-
       it "renders successfully when nothing has been viewed" do
         get post_daily_views_path
         expect(response).to have_http_status(:ok)

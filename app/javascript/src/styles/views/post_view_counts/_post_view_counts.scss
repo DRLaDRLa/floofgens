@@ -1,0 +1,13 @@
+body.c-post-daily-views.a-index {
+  .post-daily-views-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+
+    a, span {
+      display: flex;
+      align-items: center;
+    }
+  }
+}
