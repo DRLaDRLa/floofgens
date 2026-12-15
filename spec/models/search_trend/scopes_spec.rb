@@ -77,6 +77,37 @@ RSpec.describe SearchTrend do
   end
 
   # -------------------------------------------------------------------------
+  # .for_day_and_tag_ranked
+  # -------------------------------------------------------------------------
+  describe ".for_day_and_tag_ranked" do
+    let(:target_day) { Date.new(2026, 3, 1) }
+
+    before do
+      create(:search_trend, tag: "top",     day: target_day, count: 100)
+      create(:search_trend, tag: "tied_b",  day: target_day, count: 50)
+      create(:search_trend, tag: "tied_a",  day: target_day, count: 50)
+      create(:search_trend, tag: "last",    day: target_day, count: 10)
+      create(:search_trend, tag: "tied_b",  day: target_day + 1, count: 999)
+      create(:search_trend, tag: "tomorrow", day: target_day + 1, count: 999)
+    end
+
+    it "gives every tag the same rank as for_day_ranked" do
+      expected = SearchTrend.for_day_ranked(target_day).to_h { |r| [r.tag, r.daily_rank] }
+      actual = expected.keys.index_with { |tag| SearchTrend.for_day_and_tag_ranked(target_day, tag).sole.daily_rank }
+      expect(actual).to eq(expected)
+      expect(actual).to eq("top" => 1, "tied_a" => 2, "tied_b" => 3, "last" => 4)
+    end
+
+    it "normalizes the tag" do
+      expect(SearchTrend.for_day_and_tag_ranked(target_day, " TIED A ").map(&:tag)).to eq(["tied_a"])
+    end
+
+    it "returns nothing when the tag has no record for the day" do
+      expect(SearchTrend.for_day_and_tag_ranked(target_day, "tomorrow")).to be_empty
+    end
+  end
+
+  # -------------------------------------------------------------------------
   # .for_tag
   # -------------------------------------------------------------------------
   describe ".for_tag" do

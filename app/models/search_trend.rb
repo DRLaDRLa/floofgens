@@ -18,6 +18,25 @@ class SearchTrend < ApplicationRecord
       ]),
     ).order(count: :desc, tag: :asc)
   }
+  # Same as for_day_ranked, but for a single tag: only that row gets ranked, not the whole day.
+  scope :for_day_and_tag_ranked, ->(day, tag) {
+    from(
+      sanitize_sql([
+        <<~SQL.squish,
+          (SELECT matched.*, (
+             SELECT COUNT(*) + 1
+             FROM "search_trends" AS higher
+             WHERE higher.day = matched.day
+               AND (higher.count > matched.count OR (higher.count = matched.count AND higher.tag < matched.tag))
+           ) AS daily_rank
+           FROM "search_trends" AS matched
+           WHERE matched.day = ? AND matched.tag = ?) AS "search_trends"
+        SQL
+        day.to_date,
+        Tag.normalize_name(tag),
+      ]),
+    )
+  }
   scope :for_tag, ->(tag) { where(tag: tag.to_s.downcase.strip) }
 
   # Returns daily counts per tag for the specified tags over the last 30 days.

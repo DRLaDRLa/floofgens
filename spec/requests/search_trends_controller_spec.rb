@@ -83,6 +83,30 @@ RSpec.describe SearchTrendsController do
         # Verify cat (rank 3) is NOT in the filtered results
         expect(response_body).not_to match(%r{cat</a>}i)
       end
+
+      it "shows the original rank when searching for an exact tag" do
+        day = Time.now.utc.to_date
+        create(:search_trend, tag: "wolf", day: day, count: 300)
+        create(:search_trend, tag: "fox", day: day, count: 200)
+        create(:search_trend, tag: "foxglove", day: day, count: 100)
+
+        get search_trends_path, params: { day: day.to_s, search: { name_matches: "Fox" } }
+        expect(response).to have_http_status(:success)
+
+        rows = response.parsed_body.css("table.striped tbody tr").map { |row| row.css("td").map { |cell| cell.text.strip } }
+        expect(rows).to eq([%w[2 fox 200]])
+      end
+
+      it "drops the page from the day links but keeps the search" do
+        get search_trends_path, params: { day: "2026-01-15", page: "b123", search: { name_matches: "fox" } }
+        expect(response).to have_http_status(:success)
+
+        queries = response.parsed_body.css(".search-trend-nav a").map { |link| Rack::Utils.parse_nested_query(URI(link["href"]).query) }
+        expect(queries).to eq([
+          { "day" => "2026-01-14", "search" => { "name_matches" => "fox" } },
+          { "day" => "2026-01-16", "search" => { "name_matches" => "fox" } },
+        ])
+      end
     end
   end
 
