@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe PostViewCountsController do
+  include_context "as member"
+
   describe "GET /post_view_counts" do
     context "as anonymous" do
       it "renders successfully when nothing has been viewed" do

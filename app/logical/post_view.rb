@@ -111,7 +111,7 @@ module PostView
 
   # Return data for a challenge if it looks like a request from a legitimite user, otherwise nil.
   def create_challenge(request, user, post)
-    return nil unless enabled? && request.get? && request.format.html? && !bot?(request)
+    return nil unless enabled? && !post.is_deleted? && request.get? && request.format.html? && !bot?(request)
 
     uid = user&.is_logged_in? ? user.id : nil
     ip = normalize_ip(request.remote_ip)
@@ -120,7 +120,12 @@ module PostView
     identifier = identifier(uid: uid, ip: ip)
     return nil unless identifier
 
-    Challenge.create(identifier: identifier, post_id: post.id).tap { |issued| issued.uid = uid }
+    Challenge.create(identifier: identifier, post_id: post.id).tap do |issued|
+      issued.uid = uid
+      # A video must be watched for 25% of its runtime to count as a view, but for longer
+      # videos 1 minute is fine. This is just approximating watch time from post view time.
+      issued.dwell = post.is_video? ? ((post.duration || 0) * 0.25).clamp(dwell_seconds, 1.minute.to_f) : dwell_seconds
+    end
   end
 
   private :bot?, :own_post?

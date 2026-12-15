@@ -31,7 +31,7 @@ class PostViewsController < ActionController::Base # rubocop:disable Rails/Appli
       return head 429 if uid && RateLimiter.throttle!("post_view:user:#{uid}", limit: PostView.hits_per_minute, period: 1.minute)
       PostView::Counter.record(post_id: params[:post_id].to_i, identifier: identifier)
     elsif !Rails.env.production?
-      head 400
+      return head 400
     end
 
     # In production always return 204 to leave them guessing.

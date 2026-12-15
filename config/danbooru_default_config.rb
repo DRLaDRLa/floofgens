@@ -1133,6 +1133,7 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
     end
 
     # Seconds a post must stay visible before its view is reported.
+    # This cannot be more than 60 seconds.
     def post_view_dwell_seconds
       2
     end

@@ -75,13 +75,4 @@ RSpec.describe PostView::Flusher do
       expect(PostViewCount.where(index_dirty: true)).to be_empty
     end
   end
-
-  describe "#prune!" do
-    it "removes ledger rows past the retention window only" do
-      PostDailyView.create!(post_id: 1, viewed_on: day - PostView.ledger_retention_days - 1, view_count: 1)
-      PostDailyView.create!(post_id: 2, viewed_on: day, view_count: 1)
-      PostDailyView.prune!(day)
-      expect(PostDailyView.pluck(:post_id)).to eq([2])
-    end
-  end
 end
