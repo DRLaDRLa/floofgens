@@ -243,6 +243,29 @@ RSpec.describe ModAction do
           expect(result).not_to include(other_row)
         end
       end
+
+      context "avoid_posting_update (staff-gated notes)" do
+        let!(:match_row) { make_action(:avoid_posting_update, { id: 1, artist_name: "wolfpainter", staff_notes: "new secret", old_staff_notes: "old secret" }) }
+        let!(:other_row) { make_action(:avoid_posting_update, { id: 2, artist_name: "foxsketcher", staff_notes: "unrelated", old_staff_notes: "unrelated" }) }
+
+        %i[staff_notes old_staff_notes].each do |key|
+          it "ignores the #{key} filter for a member" do
+            expect(search_as(member, { action: "avoid_posting_update", key => "*secret*" })).to include(match_row, other_row)
+          end
+
+          it "lets staff filter on #{key}" do
+            result = search_as(moderator, { action: "avoid_posting_update", key => "*secret*" })
+            expect(result).to include(match_row)
+            expect(result).not_to include(other_row)
+          end
+        end
+
+        it "still applies the artist_name filter for a member" do
+          result = search_as(member, { action: "avoid_posting_update", artist_name: "wolfpainter" })
+          expect(result).to include(match_row)
+          expect(result).not_to include(other_row)
+        end
+      end
     end
   end
 end

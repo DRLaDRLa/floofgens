@@ -137,6 +137,9 @@ class ModAction < ApplicationRecord
     search_trend_blacklist_create search_trend_blacklist_update search_trend_blacklist_delete search_trend_blacklist_purge
   ].freeze
 
+  # Value keys of avoid_posting_update that only staff may read or search
+  AvoidPostingStaffKeys = %w[staff_notes old_staff_notes].freeze
+
   KnownActionKeys = KnownActions.keys.freeze
 
   def self.available_action_keys(user = CurrentUser)
@@ -214,6 +217,8 @@ class ModAction < ApplicationRecord
         user.is_moderator? ? keys : keys & %w[ticket_id]
       when :appeal_update
         user.is_staff? ? keys : keys & %w[appeal_id]
+      when :avoid_posting_update
+        user.is_staff? ? keys : keys - AvoidPostingStaffKeys
       else
         keys
       end
@@ -293,6 +298,10 @@ class ModAction < ApplicationRecord
 
       if !CurrentUser.is_staff? && %i[appeal_update].include?(action.to_sym)
         sanitized_values = sanitized_values.slice("appeal_id")
+      end
+
+      if !CurrentUser.is_staff? && %i[avoid_posting_update].include?(action.to_sym)
+        sanitized_values = sanitized_values.except(*AvoidPostingStaffKeys)
       end
 
       sanitized_values
