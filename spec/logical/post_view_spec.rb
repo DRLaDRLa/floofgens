@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe PostView do
+  include_context "as member"
+
   describe ".create_key" do
     it "gives every purpose its own key" do
       expect(described_class.create_key("token")).not_to eq(described_class.create_key("program"))
@@ -34,10 +36,9 @@ RSpec.describe PostView do
   end
 
   describe ".create_challenge" do
-    let(:post_record) { instance_double(Post, id: 5, uploader_id: 9, uploader_ip_addr: IPAddr.new("5.6.7.8")) }
-    let(:anonymous) { instance_double(User, is_logged_in?: false) }
-    let(:member) { instance_double(User, is_logged_in?: true, id: 3) }
-    let(:uploader) { instance_double(User, is_logged_in?: true, id: 9) }
+    let(:post) { create(:post, uploader_ip_addr: IPAddr.new("5.6.7.8")) }
+    let(:anonymous) { create(:anonymous_user) }
+    let(:member) { create(:member_user) }
     let(:user_agent) { "Mozilla/5.0" }
     let(:ip) { "1.2.3.4" }
     let(:request) { ActionDispatch::TestRequest.create("REQUEST_METHOD" => "GET", "REMOTE_ADDR" => ip, "HTTP_USER_AGENT" => user_agent) }
@@ -45,45 +46,70 @@ RSpec.describe PostView do
     before { allow(described_class).to receive_messages(enabled?: true, dwell_seconds: 2, challenge_max_age: 3600) }
 
     it "issues a challenge bound to the viewer's address when logged out" do
-      issued = described_class.create_challenge(request, anonymous, post_record)
+      issued = described_class.create_challenge(request, anonymous, post)
       expect(issued.uid).to be_nil
+      expect(issued.dwell).to eq(PostView.dwell_seconds)
 
-      answer = PostView::Challenge.send(:program_answer_for, "ip:1.2.3.4", 5, issued.iat).to_s
-      result = PostView::Challenge.verify(identifier: "ip:1.2.3.4", post_id: 5, iat: issued.iat, token: issued.token, answer: answer, now: Time.at(issued.iat).utc + 5)
+      answer = PostView::Challenge.send(:program_answer_for, "ip:1.2.3.4", post.id, issued.iat).to_s
+      result = PostView::Challenge.verify(identifier: "ip:1.2.3.4", post_id: post.id, iat: issued.iat, token: issued.token, answer: answer, now: Time.at(issued.iat).utc + 5)
       expect(result).to eq(:ok)
     end
 
     it "issues a challenge bound to the account, and reports its id, when logged in" do
-      issued = described_class.create_challenge(request, member, post_record)
-      expect(issued.uid).to eq(3)
+      issued = described_class.create_challenge(request, member, post)
+      expect(issued.uid).to eq(member.id)
+      expect(issued.dwell).to eq(PostView.dwell_seconds)
 
-      answer = PostView::Challenge.send(:program_answer_for, "user:3", 5, issued.iat).to_s
-      result = PostView::Challenge.verify(identifier: "user:3", post_id: 5, iat: issued.iat, token: issued.token, answer: answer, now: Time.at(issued.iat).utc + 5)
+      answer = PostView::Challenge.send(:program_answer_for, "user:#{member.id}", post.id, issued.iat).to_s
+      result = PostView::Challenge.verify(identifier: "user:#{member.id}", post_id: post.id, iat: issued.iat, token: issued.token, answer: answer, now: Time.at(issued.iat).utc + 5)
       expect(result).to eq(:ok)
     end
 
     it "issues nothing while the feature is disabled" do
       allow(described_class).to receive(:enabled?).and_return(false)
-      expect(described_class.create_challenge(request, anonymous, post_record)).to be_nil
+      expect(described_class.create_challenge(request, anonymous, post)).to be_nil
     end
 
     context "with a crawler's user agent" do
       let(:user_agent) { "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }
 
-      it("issues nothing") { expect(described_class.create_challenge(request, anonymous, post_record)).to be_nil }
+      it("issues nothing") { expect(described_class.create_challenge(request, anonymous, post)).to be_nil }
     end
 
     it "issues nothing to the uploader looking at their own post" do
-      expect(described_class.create_challenge(request, uploader, post_record)).to be_nil
+      expect(described_class.create_challenge(request, post.uploader, post)).to be_nil
+    end
+
+    it "issues nothing for a deleted post" do
+      deleted_post = create(:deleted_post)
+      expect(described_class.create_challenge(request, member, deleted_post)).to be_nil
+    end
+
+    it "issues a dwell that is 25% of a video post's duration" do
+      video_post = create(:post, file_ext: "mp4", duration: 20.seconds)
+      issued = described_class.create_challenge(request, anonymous, video_post)
+      expect(issued.dwell).to eq(5.seconds)
+    end
+
+    it "issues a dwell that is 25% of a video post's duration but not less than the non-view dwell" do
+      video_post = create(:post, file_ext: "mp4", duration: 4.seconds)
+      issued = described_class.create_challenge(request, anonymous, video_post)
+      expect(issued.dwell).to eq(PostView.dwell_seconds)
+    end
+
+    it "issues a dwell that is 25% of a video post's duration but not longer than a minute" do
+      video_post = create(:post, file_ext: "mp4", duration: 20.minutes)
+      issued = described_class.create_challenge(request, anonymous, video_post)
+      expect(issued.dwell).to eq(60.seconds)
     end
 
     context "when a logged-out viewer is at the uploader's address" do
       let(:ip) { "5.6.7.8" }
 
-      it("issues nothing") { expect(described_class.create_challenge(request, anonymous, post_record)).to be_nil }
+      it("issues nothing") { expect(described_class.create_challenge(request, anonymous, post)).to be_nil }
 
       it "still counts a different logged-in account on that address" do
-        expect(described_class.create_challenge(request, member, post_record)).not_to be_nil
+        expect(described_class.create_challenge(request, member, post)).not_to be_nil
       end
     end
   end

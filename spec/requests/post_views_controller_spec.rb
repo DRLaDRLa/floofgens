@@ -64,7 +64,7 @@ RSpec.describe PostViewsController do
 
     it "quietly ignores an expired report" do
       beacon(age: 3601)
-      expect(response).to have_http_status(:no_content)
+      expect(response).to have_http_status(:bad_request)
       expect(PostView::Counter).not_to have_received(:record)
     end
 
