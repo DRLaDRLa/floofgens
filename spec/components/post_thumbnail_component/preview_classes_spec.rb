@@ -24,8 +24,8 @@ RSpec.describe PostThumbnailComponent, type: :component do
       expect(component(post).send(:preview_classes)).not_to include("pending")
     end
 
-    it "includes 'flagged' for a flagged post" do
-      expect(component(create(:flagged_post)).send(:preview_classes)).to include("flagged")
+    it "does not include 'flagged' for an unrelated member" do
+      expect(component(create(:flagged_post)).send(:preview_classes)).not_to include("flagged")
     end
 
     it "does not include 'flagged' for a normal post" do
@@ -101,16 +101,57 @@ RSpec.describe PostThumbnailComponent, type: :component do
       expect(component(post).send(:should_show_ribbon?, :right)).to be(true)
     end
 
-    it "shows right ribbon if is_flagged?" do
-      allow(post).to receive(:is_flagged?).and_return(true)
-      expect(component(post).send(:should_show_ribbon?, :right)).to be(true)
-    end
-
     it "shows both ribbons" do
-      allow(post).to receive_messages({ has_visible_children?: true, is_flagged?: true })
+      allow(post).to receive_messages({ has_visible_children?: true, is_pending?: true })
       c = component(post)
       expect(c.send(:should_show_ribbon?, :right)).to be(true)
       expect(c.send(:should_show_ribbon?, :left)).to be(true)
+    end
+  end
+
+  describe "flag visibility" do
+    let(:post) { create(:flagged_post) }
+
+    def view_as(user)
+      CurrentUser.user = user
+      component(post)
+    end
+
+    {
+      "staff" => -> { create(:janitor_user) },
+      "a non-staff approver" => -> { create(:user, can_approve_posts: true) },
+      "the uploader" => -> { post.uploader },
+    }.each do |label, viewer|
+      it "marks the post as flagged for #{label}" do
+        c = view_as(instance_exec(&viewer))
+        expect(c.send(:preview_classes)).to include("flagged")
+        expect(c.send(:should_show_ribbon?, :right)).to be(true)
+        expect(c.send(:ribbon_tooltip, :right)).to eq("Flagged for deletion.")
+        expect(c.send(:tooltip_text)).to include("Status: flagged")
+      end
+    end
+
+    {
+      "an unrelated member" => -> { create(:user) },
+      "anonymous visitors" => -> { User.anonymous },
+    }.each do |label, viewer|
+      it "presents the post as active to #{label}" do
+        c = view_as(instance_exec(&viewer))
+        expect(c.send(:preview_classes)).not_to include("flagged")
+        expect(c.send(:should_show_ribbon?, :right)).to be(false)
+        expect(c.send(:tooltip_text)).to include("Status: active")
+      end
+    end
+
+    it "keeps the flag in the data attributes, which blacklists match against" do
+      expect(view_as(create(:user)).send(:article_attributes)[:data][:flags]).to eq("flagged")
+    end
+
+    it "only mentions the pending state on a pending and flagged post" do
+      post.update_columns(is_pending: true)
+      c = view_as(create(:user))
+      expect(c.send(:should_show_ribbon?, :right)).to be(true)
+      expect(c.send(:ribbon_tooltip, :right)).to eq("Pending for approval.")
     end
   end
 end

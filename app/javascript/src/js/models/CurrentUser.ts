@@ -118,6 +118,11 @@ class CurrentUser {
     CurrentUser.Logger.log(`Loaded: ${this.name} / ${this.id} / ${this.levelString}`);
   }
 
+  /** Mirrors User#can_view_flag_status?: whether a post by this uploader may be marked as flagged */
+  public canViewFlagStatus (uploaderId: number): boolean {
+    return this.is.staff || this.can.approvePosts || (!!this.id && uploaderId === this.id);
+  }
+
   public get authToken (): string | null {
     if (typeof this._authToken === "undefined") {
       const meta = document.querySelector('meta[name="csrf-token"]');

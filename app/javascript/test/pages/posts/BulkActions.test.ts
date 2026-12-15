@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setSiteData } from "../../helpers";
 
 const post = { update: vi.fn(), delete: vi.fn(), undelete: vi.fn() };
 const approval = { create: vi.fn(), disapprove: vi.fn() };
@@ -216,6 +217,7 @@ describe("BulkActions", () => {
     it("writes attributes, the jQuery data cache, and the status and rating classes", async () => {
       const $thumb = thumb(POST_ID, { classes: "rating-safe has-parent blacklistable" });
       $thumb.data("tags"); // prime the cache the way the mode menu does
+      setSiteData("site-user", { id: 5, is: { staff: true } });
       const { BulkActions } = await load();
 
       BulkActions.syncThumbnail({ ...THUMB, flags: "pending flagged" } as any);
@@ -231,6 +233,20 @@ describe("BulkActions", () => {
       expect($thumb.hasClass("rating-questionable")).toBe(true);
       expect($thumb.hasClass("has-parent")).toBe(true);
       expect($thumb.hasClass("blacklistable")).toBe(true);
+    });
+
+    it("does not reveal the flag to members, except on their own uploads", async () => {
+      setSiteData("site-user", { id: 5 });
+      const $other = thumb(POST_ID).attr("data-uploader-id", 9);
+      const $own = thumb(7).attr("data-uploader-id", 5);
+      const { BulkActions } = await load();
+
+      BulkActions.syncThumbnail({ ...THUMB, flags: "flagged" } as any);
+      BulkActions.syncThumbnail({ ...THUMB, id: 7, flags: "flagged" } as any);
+
+      expect($other.attr("data-flags")).toBe("flagged");
+      expect($other.hasClass("flagged")).toBe(false);
+      expect($own.hasClass("flagged")).toBe(true);
     });
 
     it("clears status classes for an active post and updates every matching thumbnail", async () => {

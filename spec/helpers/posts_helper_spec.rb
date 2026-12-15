@@ -123,7 +123,7 @@ RSpec.describe PostsHelper do
     end
   end
 
-  describe "#flag_notice_open?" do
+  describe "#flag_notice_visible?" do
     include_context "as admin"
 
     # Members older than 3 days bypass the :REJ_NEWBIE throttle gate on post_flag creation.
@@ -133,37 +133,55 @@ RSpec.describe PostsHelper do
 
     before { CurrentUser.scoped(flagger) { create(:post_flag, post: post) } }
 
-    def open_for?(user)
-      helper.flag_notice_open?(post.reload, user)
+    def visible_to?(user)
+      helper.flag_notice_visible?(post.reload, user)
     end
 
-    it "is open for staff" do
-      expect(open_for?(create(:janitor_user))).to be true
+    it "is visible to staff" do
+      expect(visible_to?(create(:janitor_user))).to be true
     end
 
-    it "is open for the flagger" do
-      expect(open_for?(flagger)).to be true
+    it "is visible to the flagger" do
+      expect(visible_to?(flagger)).to be true
     end
 
-    it "is open for the uploader" do
-      expect(open_for?(uploader)).to be true
+    it "is visible to an approver who is not staff" do
+      expect(visible_to?(create(:user, can_approve_posts: true))).to be true
     end
 
-    it "is open for a user linked to one of the post's artists" do
+    it "is hidden from someone whose own flag was already resolved" do
+      post.flags.each(&:resolve!)
+      other = create(:user, created_at: 4.days.ago)
+      post.update_columns(is_flagged: false)
+      travel_to(2.days.from_now) { CurrentUser.scoped(other) { create(:post_flag, post: post.reload) } }
+      expect(visible_to?(flagger)).to be false
+      expect(visible_to?(other)).to be true
+    end
+
+    it "is hidden from everyone when the post is not flagged" do
+      post.update_columns(is_flagged: false)
+      expect(visible_to?(create(:janitor_user))).to be false
+    end
+
+    it "is visible to the uploader" do
+      expect(visible_to?(uploader)).to be true
+    end
+
+    it "is visible to a user linked to one of the post's artists" do
       linked = create(:user)
       artist = create(:artist, linked_user_id: linked.id)
       post.update!(tag_string: "#{post.tag_string} #{artist.name}")
-      expect(open_for?(linked)).to be true
+      expect(visible_to?(linked)).to be true
     end
 
-    it "is closed for an unrelated member" do
-      expect(open_for?(create(:user))).to be false
+    it "is hidden from an unrelated member" do
+      expect(visible_to?(create(:user))).to be false
     end
 
-    it "is closed for anonymous users without looking up linked artists" do
+    it "is hidden from anonymous users without looking up linked artists" do
       post.reload
       allow(post).to receive(:linked_users)
-      expect(helper.flag_notice_open?(post, User.anonymous)).to be false
+      expect(helper.flag_notice_visible?(post, User.anonymous)).to be false
       expect(post).not_to have_received(:linked_users)
     end
   end

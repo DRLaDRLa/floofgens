@@ -114,6 +114,17 @@ RSpec.describe PostFlagsController do
       sign_in_as member
       get new_post_flag_path, params: { post_flag: { post_id: post_record.id } }
       expect(response).to have_http_status(:ok)
+      expect(response.body).to include('id="new_post_flag"')
+    end
+
+    it "explains that the post is already flagged instead of showing the form" do
+      post_flag
+      sign_in_as create(:user)
+      get new_post_flag_path, params: { post_flag: { post_id: post_record.id } }
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("already been flagged for review")
+      expect(response.body).not_to include('id="new_post_flag"')
+      expect(response.body).not_to include(post_flag.reason)
     end
   end
 
@@ -151,6 +162,12 @@ RSpec.describe PostFlagsController do
           post post_flags_path, params: { post_flag: { post_id: flaggable_post.id, reason_name: "not_a_real_reason" } }
         end.not_to change(PostFlag, :count)
         expect(response).to have_http_status(:ok)
+      end
+
+      it "explains that the post was flagged while the form was open" do
+        CurrentUser.scoped(create(:user, created_at: 4.days.ago)) { create(:post_flag, post: flaggable_post, reason_name: flag_reason.name) }
+        expect { post post_flags_path, params: valid_params }.not_to change(PostFlag, :count)
+        expect(response.body).to include("already been flagged for review")
       end
 
       it "returns 422 for JSON with an invalid reason" do
