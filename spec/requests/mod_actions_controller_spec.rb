@@ -18,6 +18,11 @@ RSpec.describe ModActionsController do
                         values: { "id" => 1, "user_id" => 1, "body" => "note" })
   end
 
+  let(:dnp_mod_action) do
+    create(:mod_action, action: "avoid_posting_update",
+                        values: { "id" => 1, "artist_name" => "artist", "staff_notes" => "new secret", "old_staff_notes" => "old secret" })
+  end
+
   # ---------------------------------------------------------------------------
   # GET /mod_actions — index
   # ---------------------------------------------------------------------------
@@ -51,6 +56,29 @@ RSpec.describe ModActionsController do
       ids = response.parsed_body.pluck("id")
       expect(ids).to include(mod_action.id, protected_mod_action.id)
     end
+
+    it "omits avoid posting staff notes for anonymous" do
+      dnp_mod_action
+      get mod_actions_path(format: :json)
+      expect(response.parsed_body.pluck("id")).to include(dnp_mod_action.id)
+      expect(response.body).not_to include("secret")
+    end
+
+    it "omits avoid posting staff notes for a member" do
+      dnp_mod_action
+      sign_in_as member
+      get mod_actions_path(format: :json)
+      expect(response.parsed_body.pluck("id")).to include(dnp_mod_action.id)
+      expect(response.body).not_to include("secret")
+    end
+
+    it "includes avoid posting staff notes for staff" do
+      dnp_mod_action
+      sign_in_as moderator
+      get mod_actions_path(format: :json)
+      values = response.parsed_body.find { |row| row["id"] == dnp_mod_action.id }["values"]
+      expect(values).to include("staff_notes" => "new secret", "old_staff_notes" => "old secret")
+    end
   end
 
   # ---------------------------------------------------------------------------
@@ -66,6 +94,11 @@ RSpec.describe ModActionsController do
     it "returns 200 for JSON (non-protected action, anonymous)" do
       get mod_action_path(mod_action, format: :json)
       expect(response).to have_http_status(:ok)
+    end
+
+    it "omits avoid posting staff notes for anonymous" do
+      get mod_action_path(dnp_mod_action, format: :json)
+      expect(response.parsed_body["values"]).to eq("id" => 1, "artist_name" => "artist")
     end
 
     context "when the action is protected and the user is anonymous" do

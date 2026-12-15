@@ -92,6 +92,25 @@ RSpec.describe ModAction do
       expect(result.keys).to include("ticket_id", "status", "response")
     end
 
+    context "with avoid_posting_update" do
+      let(:record) do
+        ModAction.log(:avoid_posting_update, {
+          id: 1, artist_name: "artist", details: "new", old_details: "old",
+          staff_notes: "new secret", old_staff_notes: "old secret",
+        })
+      end
+
+      it "strips only the staff notes for a non-staff user" do
+        result = CurrentUser.scoped(create(:user), "127.0.0.1") { record.values }
+        expect(result).to eq("id" => 1, "artist_name" => "artist", "details" => "new", "old_details" => "old")
+      end
+
+      it "returns the staff notes for a non-admin staff user" do
+        result = CurrentUser.scoped(create(:janitor_user), "127.0.0.1") { record.values }
+        expect(result).to include("staff_notes" => "new secret", "old_staff_notes" => "old secret")
+      end
+    end
+
     it "returns an empty hash when values is not a Hash" do
       record = ModAction.log(:user_feedback_create, {})
       # Store an array in the JSONB column to trigger the non-Hash guard.
