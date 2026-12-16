@@ -12,6 +12,10 @@ module PostViewHelper
     tag.span(safe_join(changes, " "))
   end
 
+  def format_post_view_count(count)
+    number_to_human(count, precision: 2, format: "%n%u", units: { thousand: "k", million: "M", billion: "G" })
+  end
+
   private
 
   def category_tag_post_link(text, tag_name, categories)

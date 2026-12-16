@@ -19,27 +19,27 @@ RSpec.describe PostView::Flusher do
     PostView::Flusher.run(date)
   end
 
-  def count(id)
+  def count_for(id)
     PostViewCount.find_by!(post_id: id)
   end
 
   it "creates the ledger row and stats on the first flush" do
     flush({ 10 => 3 })
     expect(PostDailyView.find_by(post_id: 10, viewed_on: day).view_count).to eq(3)
-    expect(count(10)).to have_attributes(total_views: 3, daily_views: 3, daily_on: day, index_dirty: true)
+    expect(count_for(10)).to have_attributes(total_views: 3, daily_views: 3, daily_on: day, index_dirty: true)
   end
 
   it "only adds the difference when re-flushed" do
     flush({ 10 => 3 })
     flush({ 10 => 3 })
     flush({ 10 => 5 })
-    expect(count(10)).to have_attributes(total_views: 5, daily_views: 5)
+    expect(count_for(10)).to have_attributes(total_views: 5, daily_views: 5)
   end
 
   it "never decreases counts when an HLL was evicted and restarted" do
     flush({ 10 => 5 })
     flush({ 10 => 1 })
-    expect(count(10)).to have_attributes(total_views: 5, daily_views: 5)
+    expect(count_for(10)).to have_attributes(total_views: 5, daily_views: 5)
     expect(PostDailyView.find_by(post_id: 10, viewed_on: day).view_count).to eq(5)
   end
 
@@ -51,14 +51,14 @@ RSpec.describe PostView::Flusher do
   it "accumulates the total across days and replaces the daily value" do
     flush({ 10 => 4 })
     flush({ 10 => 2 }, date: next_day)
-    expect(count(10)).to have_attributes(total_views: 6, daily_views: 2, daily_on: next_day)
+    expect(count_for(10)).to have_attributes(total_views: 6, daily_views: 2, daily_on: next_day)
   end
 
-  it "adds a late flush of yesterday to the total without touching today's daily count" do
+  it "adds a late flush of yesterday to the total without touching today's daily count_for" do
     flush({ 10 => 5 })
     flush({ 10 => 2 }, date: next_day)
     flush({ 10 => 7 }) # late flush of `day`: +2 on top of the 5 already counted
-    expect(count(10)).to have_attributes(total_views: 9, daily_views: 2, daily_on: next_day)
+    expect(count_for(10)).to have_attributes(total_views: 9, daily_views: 2, daily_on: next_day)
   end
 
   describe "#index_view_counts!" do
