@@ -35,13 +35,7 @@ class Mascot < ApplicationRecord
   end
 
   def self.active_for_browser
-    Cache.fetch(active_cache_key, expires_in: 1.day) do
-      query = Mascot.where(active: true).where("? = ANY(available_on)", Danbooru.config.app_name)
-      mascots = query.map do |mascot|
-        mascot.slice(:id, :background_color, :foreground_color, :is_layered, :artist_url, :artist_name).merge(background_url: mascot.url_path)
-      end
-      mascots.index_by { |mascot| mascot["id"] }
-    end
+    active_for_browser_internal[:by_id]
   end
 
   # Per site: the list depends on app_name and the storage URL (doc 38)
@@ -50,7 +44,18 @@ class Mascot < ApplicationRecord
   end
 
   def self.active_for_browser_base64
-    Base64.strict_encode64(active_for_browser.to_json)
+    active_for_browser_internal[:base64]
+  end
+
+  private_class_method def self.active_for_browser_internal
+    Cache.fetch(active_cache_key, expires_in: 1.day) do
+      query = Mascot.where(active: true).where("? = ANY(available_on)", Danbooru.config.app_name)
+      mascots = query.map do |mascot|
+        mascot.slice(:id, :background_color, :foreground_color, :is_layered, :artist_url, :artist_name).merge(background_url: mascot.url_path)
+      end
+      mascots = mascots.index_by { |mascot| mascot["id"] }
+      { by_id: mascots, base64: Base64.strict_encode64(mascots.to_json) }
+    end
   end
 
   def invalidate_cache
