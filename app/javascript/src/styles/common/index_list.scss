@@ -14,6 +14,10 @@
   margin-bottom: 0.5rem;
 }
 
+// A header without sort links (index_list_header renders it as a div, not a nav) only holds column
+// labels, which cards hide, so it stays hidden until the list switches to columns.
+div.index-list-header { display: none; }
+
 .index-list-sort-by {
   font-size: 0.85rem;
   color: theme.color("text-muted");
