@@ -12,7 +12,7 @@ RSpec.describe PostDailyViewsController do
       it "renders successfully when nothing has been viewed" do
         get post_daily_views_path
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("No views counted for this day.")
+        expect(response.body).to include("No views found for this day.")
       end
 
       it "shows today by default, with a link to the all time listing" do

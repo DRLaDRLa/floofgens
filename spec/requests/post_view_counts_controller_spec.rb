@@ -10,7 +10,7 @@ RSpec.describe PostViewCountsController do
       it "renders successfully when nothing has been viewed" do
         get post_view_counts_path
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("No views have been counted yet.")
+        expect(response.body).to include("No views found.")
       end
 
       it "lists posts with their rank and view count" do
