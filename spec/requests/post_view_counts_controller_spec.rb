@@ -3,32 +3,14 @@
 require "rails_helper"
 
 RSpec.describe PostViewCountsController do
-  let(:staff) { create(:staff_user) }
-  let(:user)  { create(:member_user) }
+  include_context "as member"
 
   describe "GET /post_view_counts" do
     context "as anonymous" do
-      it "redirects to the login page" do
-        get post_view_counts_path
-        expect(response).to redirect_to(new_session_path(url: post_view_counts_path))
-      end
-    end
-
-    context "as a member" do
-      it "is forbidden" do
-        sign_in_as user
-        get post_view_counts_path
-        expect(response).to have_http_status(:forbidden)
-      end
-    end
-
-    context "as staff" do
-      before { sign_in_as staff }
-
       it "renders successfully when nothing has been viewed" do
         get post_view_counts_path
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("No views have been counted yet.")
+        expect(response.body).to include("No views found.")
       end
 
       it "lists posts with their rank and view count" do

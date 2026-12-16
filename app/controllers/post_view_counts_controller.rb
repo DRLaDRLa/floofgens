@@ -2,16 +2,24 @@
 
 class PostViewCountsController < ApplicationController
   respond_to :html, :json
-  before_action :staff_only
 
   def index
-    @stats = PostViewCount.order(total_views: :desc, post_id: :desc)
+    @views = PostViewCount.search(search_params)
                           .paginate(params[:page], limit: params[:limit])
-    @count_offset = (@stats.current_page - 1) * @stats.records_per_page
 
     respond_to do |format|
-      format.html
-      format.json { render json: @stats.as_json(only: %i[post_id total_views index_dirty]) }
+      format.html do
+        @count_offset = (@views.current_page - 1) * @views.records_per_page
+        @posts_by_id = Post.where(id: @views.map(&:post_id)).index_by(&:id)
+        Post.preload_stats!(@posts_by_id.values)
+      end
+      format.json { render json: @views.as_json(only: %i[post_id total_views index_dirty]) }
     end
+  end
+
+  private
+
+  def search_params
+    permit_search_params %i[post_id]
   end
 end

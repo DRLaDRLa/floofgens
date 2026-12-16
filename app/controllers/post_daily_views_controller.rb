@@ -2,32 +2,34 @@
 
 class PostDailyViewsController < ApplicationController
   respond_to :html, :json
-  before_action :staff_only
 
   def index
     today = PostView.today
-    oldest = today - PostView.ledger_retention_days
+    @day = parse_day(default: today)
 
-    @day = parse_clamped_day(today, oldest)
-    @has_previous_day = @day > oldest
-    @has_next_day = @day < today
-
-    @views = PostDailyView.where(viewed_on: @day)
-                          .order(view_count: :desc, post_id: :desc)
+    @views = PostDailyView.where(viewed_on: @day).search(search_params)
                           .paginate(params[:page], limit: params[:limit])
-    @count_offset = (@views.current_page - 1) * @views.records_per_page
 
     respond_to do |format|
-      format.html
+      format.html do
+        @has_next_day = @day < today
+        @count_offset = (@views.current_page - 1) * @views.records_per_page
+        @posts_by_id = Post.where(id: @views.map(&:post_id)).index_by(&:id)
+        Post.preload_stats!(@posts_by_id.values)
+      end
       format.json { render json: @views.as_json(only: %i[post_id viewed_on view_count]) }
     end
   end
 
   private
 
-  def parse_clamped_day(today, oldest)
-    Date.parse(params[:day].to_s).clamp(oldest, today)
+  def parse_day(default:)
+    Date.parse(params[:day].to_s)
   rescue Date::Error
-    today
+    default
+  end
+
+  def search_params
+    permit_search_params %i[post_id]
   end
 end

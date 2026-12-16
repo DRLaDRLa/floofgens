@@ -1,33 +1,43 @@
 <% content_for(:page_title, "Post Views") %>
 
-<div id="c-post-view-stats"><div id="a-index">
+<div id="c-post-view-counts"><div id="a-index">
+  <div><%= render "search" %></div>
+
   <h1>Post Views</h1>
 
-  <% if @stats.any? %>
+  <% if CurrentUser.is_staff? %>
+    <span class="post-view-redis-memory-usage">Redis memory usage: <%= PostView.redis_memory_usage_str %></span>
+  <% end %>
+
+  <% if @views.any? %>
     <table class="striped">
       <thead>
         <tr>
-          <th>Rank</th>
-          <th>Post</th>
+          <th class="post-views-rank-column">Rank</th>
+          <th class="post-views-post-column">Post</th>
           <th>Views</th>
-          <th>Indexed</th>
+          <th>Tags</th>
         </tr>
       </thead>
       <tbody>
-        <% @stats.each_with_index do |stat, index| %>
+        <% @views.each_with_index do |view, index| %>
+          <% post = @posts_by_id[view.post_id] %>
           <tr>
-            <td><%= @count_offset + index + 1 %></td>
-            <td><%= link_to "post ##{stat.post_id}", post_path(stat.post_id) %></td>
-            <td><%= number_with_delimiter stat.total_views %></td>
-            <td><%= stat.index_dirty ? "No" : "Yes" %></td>
+            <td class="post-views-rank-row"><%= number_with_delimiter(@count_offset + index + 1) %></td>
+            <td class="post-views-post-row">
+              <div class="flex-wrapper">
+                <%= post.nil? ? view.post_id : render(PostThumbnailComponent.new(post: post)) %></td>
+              </div>
+            <td class="post-views-views-row"><%= number_with_delimiter view.total_views %></td>
+            <td><%= post_view_tags(post) %></td>
           </tr>
         <% end %>
       </tbody>
     </table>
 
-    <%= render PaginatorComponent.new(records: @stats) %>
+    <%= render PaginatorComponent.new(records: @views) %>
   <% else %>
-    <p>No views have been counted yet.</p>
+    <p>No views found.</p>
   <% end %>
 </div></div>
 

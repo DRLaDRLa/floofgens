@@ -2,7 +2,7 @@
 
 module PostView
   class Challenge
-    Data = Struct.new(:iat, :token, :js, :uid, keyword_init: true)
+    Data = Struct.new(:iat, :token, :js, :uid, :dwell, keyword_init: true)
 
     def self.create(identifier:, post_id:, now: Time.now.utc)
       iat = now.to_i

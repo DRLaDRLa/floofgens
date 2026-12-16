@@ -7,10 +7,12 @@ require "rails_helper"
 # --------------------------------------------------------------------------- #
 
 RSpec.describe PostDailyView do
+  include_context "as member"
+
   # -------------------------------------------------------------------------
-  # post_id / viewed_on — presence
+  # post / viewed_on — presence
   # -------------------------------------------------------------------------
-  %i[post_id viewed_on].each do |attribute|
+  %i[post viewed_on].each do |attribute|
     describe attribute.to_s do
       it "is invalid when blank" do
         record = build(:post_daily_view, attribute => nil)

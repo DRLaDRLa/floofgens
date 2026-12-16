@@ -1,14 +1,12 @@
 <% content_for(:page_title, "Daily Post Views") %>
 
 <div id="c-post-daily-views"><div id="a-index">
+  <div><%= render "search" %></div>
+
   <h1>Post Daily Views</h1>
 
-  <div class="search-trend-nav">
-    <% if @has_previous_day %>
-      <a href="<%= url_for(params: request.query_parameters.except("day").merge(day: (@day - 1).to_s)) %>"><%= svg_icon(:chevron_left) %> Previous</a>
-    <% else %>
-      <span class="disabled"><%= svg_icon(:chevron_left) %> Previous</span>
-    <% end %>
+  <div class="post-daily-views-nav">
+    <a href="<%= url_for(params: request.query_parameters.except("day").merge(day: (@day - 1).to_s)) %>"><%= svg_icon(:chevron_left) %> Previous</a>
     <strong><%= @day.to_s %></strong>
     <% if @has_next_day %>
       <a href="<%= url_for(params: request.query_parameters.except("day").merge(day: (@day + 1).to_s)) %>">Next <%= svg_icon(:chevron_right) %></a>
@@ -21,17 +19,24 @@
     <table class="striped">
       <thead>
         <tr>
-          <th>Rank</th>
+          <th class="post-views-rank-column">Rank</th>
+          <th class="post-views-post-column">Post</th>
           <th>Post</th>
-          <th>Views</th>
+          <th>Tags</th>
         </tr>
       </thead>
       <tbody>
         <% @views.each_with_index do |view, index| %>
+          <% post = @posts_by_id[view.post_id] %>
           <tr>
-            <td><%= @count_offset + index + 1 %></td>
-            <td><%= link_to "post ##{view.post_id}", post_path(view.post_id) %></td>
-            <td><%= number_with_delimiter view.view_count %></td>
+            <td class="post-views-rank-row"><%= number_with_delimiter(@count_offset + index + 1) %></td>
+            <td class="post-views-post-row">
+              <div class="flex-wrapper">
+                <%= post.nil? ? view.post_id : render(PostThumbnailComponent.new(post: post)) %>
+              </div>
+            </td>
+            <td class="post-views-views-row"><%= number_with_delimiter view.view_count %></td>
+            <td><%= post_view_tags(post) %></td>
           </tr>
         <% end %>
       </tbody>
@@ -39,7 +44,7 @@
 
     <%= render PaginatorComponent.new(records: @views) %>
   <% else %>
-    <p>No views counted for this day.</p>
+    <p>No views found for this day.</p>
   <% end %>
 </div></div>
 

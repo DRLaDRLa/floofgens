@@ -25,18 +25,17 @@ class PostViewsController < ActionController::Base # rubocop:disable Rails/Appli
       identifier: identifier, post_id: params[:post_id], iat: params[:iat], token: params[:token], answer: params[:answer],
     )
 
-    case result
-    when :ok
+    if result == :ok
       # Only after the token verified, to avoid misuse of another user's ID.
       # Requests are always throttled by IP, this is an additional one on the user ID.
       return head 429 if uid && RateLimiter.throttle!("post_view:user:#{uid}", limit: PostView.hits_per_minute, period: 1.minute)
       PostView::Counter.record(post_id: params[:post_id].to_i, identifier: identifier)
-      head 204
-    when :expired
-      head 204 # someone forgot about a tab
-    else
-      head 400
+    elsif !Rails.env.production?
+      return head 400
     end
+
+    # In production always return 204 to leave them guessing.
+    head 204
   end
 
   private

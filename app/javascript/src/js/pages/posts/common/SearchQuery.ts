@@ -12,6 +12,7 @@ export const ORDER_VALUES: Record<string, { label: string; icon: string; flat?: 
   score: { label: "Score", icon: "trending_up" },
   hot: { label: "Hot", icon: "flame", flat: true },
   favcount: { label: "Favorites", icon: "star" },
+  viewcount: { label: "Views", icon: "eye" },
 
   created: { label: "Date", icon: "clock_fading" },
   updated: { label: "Updated", icon: "clock_fading" },

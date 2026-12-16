@@ -7,19 +7,21 @@ require "rails_helper"
 # --------------------------------------------------------------------------- #
 
 RSpec.describe PostViewCount do
+  include_context "as member"
+
   # -------------------------------------------------------------------------
   # post_id — presence, uniqueness
   # -------------------------------------------------------------------------
-  describe "post_id" do
+  describe "post" do
     it "is invalid when blank" do
-      record = build(:post_view_count, post_id: nil)
+      record = build(:post_view_count, post: nil)
       expect(record).not_to be_valid
-      expect(record.errors[:post_id]).to be_present
+      expect(record.errors[:post]).to be_present
     end
 
     it "is invalid when another row already has it" do
       existing = create(:post_view_count)
-      record = build(:post_view_count, post_id: existing.post_id)
+      record = build(:post_view_count, post: existing.post)
       expect(record).not_to be_valid
       expect(record.errors[:post_id]).to be_present
     end

@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 class PostViewCount < ApplicationRecord
-  validates :post_id, presence: true, uniqueness: true
+  belongs_to :post
+
+  validates :post_id, uniqueness: true
   validates :total_views, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :daily_views, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :daily_on, presence: true, if: -> { daily_views.to_i > 0 }
@@ -30,5 +32,15 @@ class PostViewCount < ApplicationRecord
       WHERE post_id IN (SELECT post_id FROM post_view_counts WHERE index_dirty ORDER BY post_id LIMIT #{Integer(limit)} FOR UPDATE SKIP LOCKED)
       RETURNING post_id
     SQL
+  end
+
+  def self.search(params)
+    q = super
+
+    if params[:post_id].present?
+      q = q.where(post_id: params[:post_id].split(",").map(&:to_i))
+    end
+
+    q.order(total_views: :desc, post_id: :desc)
   end
 end
