@@ -7,6 +7,9 @@ module PostIndex
   # external write always wins without a reindex.
   INDEX_VERSION_OFFSET = 2_000_000_000
 
+  # OpenSearch rejects request bodies over `http.max_content_length` (100mb by default).
+  MAX_BULK_BYTES = 20.megabytes
+
   def self.included(base)
     base.document_store.index = {
       settings: {
@@ -106,7 +109,7 @@ module PostIndex
 
       # PG returns {array,results,like,this}, so we need to parse it
       array_parse = proc do |pid, array|
-        [pid, array[1..-2].split(",")]
+        [pid, array[1..-2].split(",").map(&:to_i)]
       end
 
       failures = []
@@ -246,24 +249,53 @@ module PostIndex
           { index: meta }
         end
 
-        response = client.bulk({
-          index: index_name,
-          body:  batch,
-        })
+        each_bulk_body(batch) do |body|
+          response = client.bulk({
+            index: index_name,
+            body:  body,
+          })
 
-        next unless response["errors"]
+          next unless response["errors"]
 
-        # A 409 means a newer document already won. Collect anything else and keep
-        # going, so one bad document can't cost every later batch, then fail loudly.
-        failures.concat(response["items"].filter_map do |item|
-          result = item["index"]
-          next if result["error"].nil? || result["status"] == 409
+          # A 409 means a newer document already won. Collect anything else and keep
+          # going, so one bad document can't cost every later batch, then fail loudly.
+          failures.concat(response["items"].filter_map do |item|
+            result = item["index"]
+            next if result["error"].nil? || result["status"] == 409
 
-          "#{result['_id']}: #{result['error']['type']} (#{result['error']['reason']})"
-        end)
+            "#{result['_id']}: #{result['error']['type']} (#{result['error']['reason']})"
+          end)
+        end
       end
 
       raise ImportError, "Failed to index #{failures.size} post(s): #{failures.first(5).join('; ')}" if failures.any?
+    end
+
+    # Yields the operations as serialized bulk lines, split so that no request exceeds
+    # MAX_BULK_BYTES. Documents vary wildly in size: each carries its full faves and votes lists.
+    def each_bulk_body(operations)
+      serializer = OpenSearch::API.serializer
+      body = []
+      bytes = 0
+
+      operations.each do |operation|
+        meta = operation[:index].dup
+        data = meta.delete(:data)
+        lines = [serializer.dump({ index: meta }), serializer.dump(data)]
+        size = lines.sum { |line| line.bytesize + 1 }
+
+        # A single oversized document still goes out, alone.
+        if bytes + size > MAX_BULK_BYTES && body.any?
+          yield body
+          body = []
+          bytes = 0
+        end
+
+        body.concat(lines)
+        bytes += size
+      end
+
+      yield body if body.any?
     end
 
     # An unversioned delete leaves a tombstone only one version past the document, so a write

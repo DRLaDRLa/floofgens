@@ -28,11 +28,11 @@ RSpec.describe PostFlag do
     allow(Post.document_store).to receive(:client).and_return(client)
     docs = []
     allow(client).to receive(:bulk) do |args|
-      docs.concat(args[:body].map { |entry| entry[:index][:data] })
+      docs.concat(args[:body].each_slice(2).map { |_action, doc| JSON.parse(doc) })
       { "errors" => false, "items" => [] }
     end
 
     Post.document_store.import(query: { id: post.id })
-    expect(docs.sole[:flagger]).to be_blank
+    expect(docs.sole["flagger"]).to be_blank
   end
 end

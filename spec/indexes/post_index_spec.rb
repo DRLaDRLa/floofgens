@@ -635,6 +635,83 @@ RSpec.describe PostIndex do
         .to raise_error(PostIndex::ImportError)
       expect(client).to have_received(:bulk).twice
     end
+
+    describe "request bodies" do
+      let(:bodies) { [] }
+      let(:ok) { { "errors" => false, "items" => [] } }
+
+      before do
+        allow(client).to receive(:bulk) do |args|
+          bodies << args[:body]
+          ok
+        end
+      end
+
+      def import_both
+        Post.document_store.import(query: { id: [post.id, other_post.id] })
+      end
+
+      def sources
+        bodies.flatten.each_slice(2).map { |_action, source| JSON.parse(source) }
+      end
+
+      it "sends a whole batch in one request while it fits" do
+        import_both
+
+        expect(bodies.size).to eq(1)
+        expect(bodies.first.each_slice(2).map { |action, _source| JSON.parse(action)["index"]["_id"] })
+          .to eq([post.id, other_post.id])
+      end
+
+      it "splits a batch that would exceed the size cap" do
+        stub_const("PostIndex::MAX_BULK_BYTES", 1)
+
+        import_both
+
+        expect(bodies.size).to eq(2)
+        expect(sources.pluck("id")).to eq([post.id, other_post.id])
+      end
+
+      it "keeps every request within the size cap" do
+        Post.document_store.import(query: { id: post.id })
+        one_document = bodies.first.sum { |line| line.bytesize + 1 }
+        bodies.clear
+        # Room for one document but not two.
+        stub_const("PostIndex::MAX_BULK_BYTES", (one_document * 1.5).to_i)
+
+        import_both
+
+        expect(bodies.size).to eq(2)
+        expect(bodies.map { |body| body.sum { |line| line.bytesize + 1 } }).to all(be <= PostIndex::MAX_BULK_BYTES)
+      end
+
+      it "collects failures from every request of a split batch" do
+        stub_const("PostIndex::MAX_BULK_BYTES", 1)
+        allow(client).to receive(:bulk).and_return(bulk_response(400, "mapper_parsing_exception"))
+
+        expect { import_both }.to raise_error(PostIndex::ImportError, /Failed to index 2 post/)
+      end
+
+      it "sends denormalized id lists as integers", :aggregate_failures do
+        allow(client).to receive(:index) # saves below reindex their post
+        user = create(:user)
+        Favorite.create!(post_id: post.id, user_id: user.id)
+        pool = create(:pool, post_ids: [post.id])
+        set = create(:post_set, post_ids: [post.id])
+        child = create(:post, parent_id: post.id)
+        create(:comment, post: post)
+
+        Post.document_store.import(query: { id: post.id })
+
+        source = sources.first
+        expect(source["faves"]).to eq([user.id])
+        expect(source["pools"]).to eq([pool.id])
+        expect(source["sets"]).to eq([set.id])
+        expect(source["children"]).to eq([child.id])
+        expect(source["commenters"]).to all(be_an(Integer))
+        expect(source["commenters"]).not_to be_empty
+      end
+    end
   end
 
   describe ".delete_document" do
