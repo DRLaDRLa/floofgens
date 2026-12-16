@@ -13,18 +13,18 @@ import BlacklistedImage from "@/pages/posts/show/BlacklistedImage";
 import DeleteWithReasonDialog from "@/pages/posts/show/DeleteWithReasonDialog";
 import DetailedRejectionDialog from "@/pages/posts/show/DetailedRejectionDialog";
 import EditTab from "@/pages/posts/show/EditTab";
-import PostMobileLayout from "@/pages/posts/show/PostMobileLayout";
 import Navigation from "@/pages/posts/show/Navigation";
 import Note from "@/pages/posts/show/notes";
 import PostActions from "@/pages/posts/show/PostActions";
-import RelationshipPreview from "@/pages/posts/show/RelationshipPreview";
-import ReownerDialog from "@/pages/posts/show/ReownerDialog";
-import PostsShowToolbar from "@/pages/posts/show/toolbar";
+import PostMobileLayout from "@/pages/posts/show/PostMobileLayout";
 import Recommended from "@/pages/posts/show/Recommended";
+import RelationshipPreview from "@/pages/posts/show/RelationshipPreview";
 import RemoveFromSetLinks from "@/pages/posts/show/RemoveFromSetLinks";
-import TagEditor from "@/pages/posts/show/TagEditor";
+import ReownerDialog from "@/pages/posts/show/ReownerDialog";
 import PostResizer from "@/pages/posts/show/Resizer";
 import SwipeGestureHandler from "@/pages/posts/show/SwipeGestureHandler";
+import TagEditor from "@/pages/posts/show/TagEditor";
+import PostsShowToolbar from "@/pages/posts/show/toolbar";
 import PostVideo from "@/pages/posts/show/Video";
 
 
@@ -54,5 +54,11 @@ State.onReady(() => {
   void ReownerDialog.instance;
   void SubscribeTag.instance;
 
-  ModuleRegistry.register("v_posts_show", { Note, CurrentPost, PostResizer: PostResizer.instance });
+  ModuleRegistry.register("v_posts_show", {
+    Note,
+    CurrentPost,
+    PostResizer: PostResizer.instance,
+    PostsShowToolbar: PostsShowToolbar.instance,
+    ToolbarOverflow: PostsShowToolbar.Overflow,
+  });
 });
