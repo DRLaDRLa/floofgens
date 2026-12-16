@@ -234,6 +234,35 @@ RSpec.describe WikiPage do
       result = WikiPage.search(title: "*_order_page").to_a
       expect(result.first).to eq(page_aaa)
     end
+
+    it "orders by title descending when order is 'title_desc'" do
+      result = WikiPage.search(title: "*_order_page", order: "title_desc").map(&:title)
+      expect(result).to eq(result.sort.reverse)
+    end
+
+    it "orders by tag post_count ascending when order is 'post_count_asc'" do
+      create(:tag, name: "aaa_order_page", post_count: 10)
+      create(:tag, name: "zzz_order_page", post_count: 1)
+      result = WikiPage.search(title: "*_order_page", order: "post_count_asc").to_a
+      expect(result.first).to eq(page_zzz)
+      expect(result.last).to eq(page_aaa)
+    end
+
+    # Many pages share a post count, so pages would shuffle between page loads without a stable tiebreaker
+    it "orders pages with the same post count by title for both post_count orders" do
+      # Created in reverse title order, so the rows don't come back in title order by accident
+      create(:tag, name: "zzz_order_page", post_count: 3)
+      create(:tag, name: "aaa_order_page", post_count: 3)
+      %w[post_count post_count_asc].each do |order|
+        expect(WikiPage.search(title: "*_order_page", order: order).to_a).to eq([page_aaa, page_zzz])
+      end
+    end
+
+    it "orders by updated_at ascending when order is 'updated_at_asc'" do
+      page_aaa.update_columns(updated_at: 1.minute.from_now)
+      result = WikiPage.search(title: "*_order_page", order: "updated_at_asc").to_a
+      expect(result.last).to eq(page_aaa)
+    end
   end
 
   # -------------------------------------------------------------------------

@@ -55,6 +55,92 @@ RSpec.describe WikiPagesController do
       get wiki_pages_path, params: { search: { title: wiki_page.title }, page: 2 }
       expect(response).to have_http_status(:ok)
     end
+
+    describe "sortable list" do
+      include_context "with index sort links", "wl"
+
+      let!(:listed_page) { create(:wiki_page, title: "listed_page") }
+
+      # A second page, as the index redirects to a single result
+      before { create(:wiki_page, title: "other_listed_page") }
+
+      it_behaves_like "a sortable index list",
+                      path: :wiki_pages_path,
+                      sorts: WikiPagesHelper::WIKI_PAGE_INDEX_SORTS,
+                      filter: { title: "*listed*" },
+                      sort: { column: :posts, order: "post_count", reversed: "post_count_asc" },
+                      plain_option: { label: "Name", column: :title }
+
+      it "renders the page's id, title, post count and history link" do
+        create(:tag, name: "listed_page", post_count: 1234)
+        get wiki_pages_path
+        item = response.parsed_body.at_css("li#wiki-page-#{listed_page.id}.wiki-list-item")
+        expect(item.at_css(".wl-id").text.strip).to eq("##{listed_page.id}")
+        expect(item.at_css(".wl-title a")["href"]).to eq(wiki_page_path(listed_page))
+        expect(item.at_css(".wl-posts").text.strip).to eq("1,234 posts")
+        expect(item.at_css(".wl-history a")["href"]).to eq(wiki_page_versions_path(search: { wiki_page_id: listed_page.id }))
+      end
+
+      it "marks the last edited column as sorted by default, and its link reverses the order" do
+        get wiki_pages_path
+        expect(sorted(:edited)).to eq("descending")
+        expect(sort_link_order(:edited)).to eq("updated_at_asc")
+        expect(sorted(:title)).to be_nil
+        expect(sort_link_order(:title)).to eq("title")
+      end
+
+      it "reverses the order of the sorted column" do
+        get wiki_pages_path, params: { search: { order: "title" } }
+        expect(sorted(:title)).to eq("ascending")
+        expect(sort_link_order(:title)).to eq("title_desc")
+        expect(sorted(:edited)).to be_nil
+      end
+
+      it "treats the older time order as the last edited column" do
+        get wiki_pages_path, params: { search: { order: "time" } }
+        expect(sorted(:edited)).to eq("descending")
+      end
+
+      def count_queries(&)
+        count = 0
+        counter = ->(*, payload) { count += 1 unless %w[SCHEMA TRANSACTION CACHE].include?(payload[:name]) || payload[:cached] }
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+        count
+      end
+
+      it "loads the tags and last editors of all listed pages at once" do
+        # Every page gets its own tag and last editor, so a per-row lookup would add queries per listed page
+        WikiPage.find_each do |page|
+          create(:tag, name: page.title, post_count: 1)
+          page.update_columns(updater_id: create(:user).id)
+        end
+        3.times do |i|
+          page = create(:wiki_page, title: "preloaded_page_#{i}")
+          create(:tag, name: page.title, post_count: 1)
+          page.update_columns(updater_id: create(:user).id)
+        end
+
+        get wiki_pages_path, params: { limit: 2 } # warm-up
+        Rails.cache.clear
+        two_pages = count_queries { get wiki_pages_path, params: { limit: 2 } }
+        Rails.cache.clear
+        five_pages = count_queries { get wiki_pages_path, params: { limit: 5 } }
+        expect(response.parsed_body.css(".wiki-list-item").size).to eq(5)
+        # Batched loads, so listing more pages adds no queries (the query cache can even save one)
+        expect(five_pages).to be <= two_pages
+      end
+
+      it "does not count every page when the list is only sorted or hides deleted pages" do
+        get wiki_pages_path, params: { search: { order: "title", hide_deleted: "Yes" } }
+        expect(response).to have_http_status(:ok)
+        expect(controller.instance_variable_get(:@wiki_pages).total_count).to eq(Danbooru::Paginator::BaseExtension::UNCOUNTED_TOTAL)
+      end
+
+      it "counts the pages when a filter narrows the list" do
+        get wiki_pages_path, params: { search: { title: "*listed*", order: "title" } }
+        expect(controller.instance_variable_get(:@wiki_pages).total_count).to eq(2)
+      end
+    end
   end
 
   # ---------------------------------------------------------------------------
