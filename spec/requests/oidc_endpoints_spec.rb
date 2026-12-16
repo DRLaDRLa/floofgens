@@ -291,6 +291,26 @@ RSpec.describe "OIDC endpoints" do
       expect(response.headers["Content-Security-Policy"]).to include("form-action 'self' http://localhost:3036")
     end
 
+    it "allows a hostless native-app scheme as a scheme source" do
+      oauth_app.update!(redirect_uri: "com.example.app:/callback")
+      get authorize_url(redirect_uri: "com.example.app:/callback")
+      expect(response).to have_http_status(:ok)
+      expect(response.headers["Content-Security-Policy"]).to match(/form-action 'self' com\.example\.app:(;|$)/)
+    end
+
+    it "allows a native-app scheme with an authority as a scheme source" do
+      oauth_app.update!(redirect_uri: "myapp://callback")
+      get authorize_url(redirect_uri: "myapp://callback")
+      expect(response.headers["Content-Security-Policy"]).to match(/form-action 'self' myapp:(;|$)/)
+    end
+
+    it "leaves form-action alone for an out-of-band redirect_uri" do
+      oauth_app.update!(redirect_uri: "urn:ietf:wg:oauth:2.0:oob")
+      get authorize_url(redirect_uri: "urn:ietf:wg:oauth:2.0:oob")
+      expect(response).to have_http_status(:ok)
+      expect(response.headers["Content-Security-Policy"]).not_to include("urn:")
+    end
+
     it "does not relax form-action on the non-authorizable error path" do
       get authorize_url(redirect_uri: "https://evil.example/callback")
       expect(response).not_to have_http_status(:ok)
