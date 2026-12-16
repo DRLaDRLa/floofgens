@@ -14,9 +14,36 @@ body.c-post-daily-views.a-index {
     }
   }
 
-  .redis-memory-usage {
+  .post-view-redis-memory-usage {
     display: inline-block;
     color: theme.color("text-muted");
     padding-bottom: 0.5rem;
+  }
+
+  .post-views-rank-column {
+    width: 5%;
+  }
+
+  .post-views-post-column {
+    width: 150px;
+  }
+
+  .post-views-rank-row {
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .post-views-post-row {
+    .flex-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+  }
+
+  .post-views-views-row {
+    text-align: center;
   }
 }

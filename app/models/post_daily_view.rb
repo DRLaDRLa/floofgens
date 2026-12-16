@@ -13,4 +13,14 @@ class PostDailyView < ApplicationRecord
       .in_batches(load: false)
       .delete_all
   end
+
+  def self.search(params)
+    q = super
+
+    if params[:post_id].present?
+      q = q.where(post_id: params[:post_id].split(",").map(&:to_i))
+    end
+
+    q.order(view_count: :desc, post_id: :desc)
+  end
 end

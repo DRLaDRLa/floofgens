@@ -110,6 +110,8 @@ module PostView
     ip.present? && post.uploader_ip_addr.present? && normalize_ip(post.uploader_ip_addr) == ip
   end
 
+  private :bot?, :own_post?
+
   # Return data for a challenge if it looks like a request from a legitimite user, otherwise nil.
   def create_challenge(request, user, post)
     return nil unless enabled? && !post.is_deleted? && request.get? && request.format.html? && !bot?(request)
@@ -128,6 +130,4 @@ module PostView
       issued.dwell = post.is_video? ? ((post.duration || 0) * 0.25).clamp(dwell_seconds, 1.minute.to_f) : dwell_seconds
     end
   end
-
-  private :bot?, :own_post?
 end

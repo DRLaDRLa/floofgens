@@ -33,4 +33,14 @@ class PostViewCount < ApplicationRecord
       RETURNING post_id
     SQL
   end
+
+  def self.search(params)
+    q = super
+
+    if params[:post_id].present?
+      q = q.where(post_id: params[:post_id].split(",").map(&:to_i))
+    end
+
+    q.order(total_views: :desc, post_id: :desc)
+  end
 end

@@ -7,8 +7,7 @@ class PostDailyViewsController < ApplicationController
     today = PostView.today
     @day = parse_day(default: today)
 
-    @views = PostDailyView.where(viewed_on: @day)
-                          .order(view_count: :desc, post_id: :desc)
+    @views = PostDailyView.where(viewed_on: @day).search(search_params)
                           .paginate(params[:page], limit: params[:limit])
 
     respond_to do |format|
@@ -28,5 +27,9 @@ class PostDailyViewsController < ApplicationController
     Date.parse(params[:day].to_s)
   rescue Date::Error
     default
+  end
+
+  def search_params
+    permit_search_params %i[post_id]
   end
 end
