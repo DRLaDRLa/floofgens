@@ -13,7 +13,7 @@ module PostViewHelper
   end
 
   def format_post_view_count(count)
-    number_to_human(count, precision: 2, format: "%n%u", units: { thousand: "k", million: "M", billion: "G" })
+    number_to_human(count, precision: 2, significant: false, format: "%n%u", units: { thousand: "k", million: "M", billion: "G" })
   end
 
   private
