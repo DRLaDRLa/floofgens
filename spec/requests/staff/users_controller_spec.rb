@@ -31,6 +31,18 @@ RSpec.describe Staff::UsersController do
       get edit_staff_user_path(user)
       expect(response).to have_http_status(:ok)
     end
+
+    it "hides the upload karma field from an admin" do
+      sign_in_as admin
+      get edit_staff_user_path(user)
+      expect(response.body).not_to include("user[upload_karma]")
+    end
+
+    it "shows the upload karma field to bd staff" do
+      sign_in_as bd_staff
+      get edit_staff_user_path(user)
+      expect(response.body).to include("user[upload_karma]")
+    end
   end
 
   # ---------------------------------------------------------------------------
@@ -150,40 +162,15 @@ RSpec.describe Staff::UsersController do
         end.not_to(change { ModAction.where(action: "user_custom_title_change").count })
       end
 
-      it "updates upload_karma and logs a user_karma_change ModAction" do
-        user.user_status.update_columns(upload_karma: 5)
-        patch staff_user_path(user), params: { user: { upload_karma: -20 } }
-        expect(user.user_status.reload.upload_karma).to eq(-20)
-        mod = ModAction.last
-        expect(mod.action).to eq("user_karma_change")
-        expect(mod[:values]).to include("user_id" => user.id, "old_karma" => 5, "new_karma" => -20)
-      end
-
-      it "does not log user_karma_change when karma is unchanged" do
+      it "ignores upload_karma and still applies the rest of the update" do
         user.user_status.update_columns(upload_karma: 5)
         expect do
-          patch staff_user_path(user), params: { user: { upload_karma: 5 } }
-        end.not_to(change { ModAction.where(action: "user_karma_change").count })
-      end
-
-      it "records a staff_override ledger row for the karma change" do
-        user.user_status.update_columns(upload_karma: 5)
-        patch staff_user_path(user), params: { user: { upload_karma: -20 } }
-        expect(UploadKarmaEvent.last).to have_attributes(
-          user_id: user.id,
-          post_id: nil,
-          reason: "staff_override",
-          delta: -25,
-          balance: -20,
-          extra_data: { "old_karma" => 5, "new_karma" => -20 },
-        )
-      end
-
-      it "records no ledger row when karma is unchanged" do
-        user.user_status.update_columns(upload_karma: 5)
-        expect do
-          patch staff_user_path(user), params: { user: { upload_karma: 5 } }
+          patch staff_user_path(user), params: { user: { profile_about: "new about", upload_karma: -20 } }
         end.not_to change(UploadKarmaEvent, :count)
+        expect(user.user_status.reload.upload_karma).to eq(5)
+        expect(ModAction.where(action: "user_karma_change")).not_to exist
+        expect(user.reload.profile_about).to eq("new about")
+        expect(response).to redirect_to(user_path(user))
       end
 
       it "grants can_upload_free and logs a user_flags_change ModAction" do
@@ -283,6 +270,42 @@ RSpec.describe Staff::UsersController do
         user.update_columns(email_verification_key: nil)
         patch staff_user_path(user), params: { user: { profile_about: "x", verified: "0" } }
         expect(user.reload.email_verification_key).not_to be_nil
+      end
+
+      it "updates upload_karma and logs a user_karma_change ModAction" do
+        user.user_status.update_columns(upload_karma: 5)
+        patch staff_user_path(user), params: { user: { upload_karma: -20 } }
+        expect(user.user_status.reload.upload_karma).to eq(-20)
+        mod = ModAction.last
+        expect(mod.action).to eq("user_karma_change")
+        expect(mod[:values]).to include("user_id" => user.id, "old_karma" => 5, "new_karma" => -20)
+      end
+
+      it "does not log user_karma_change when karma is unchanged" do
+        user.user_status.update_columns(upload_karma: 5)
+        expect do
+          patch staff_user_path(user), params: { user: { upload_karma: 5 } }
+        end.not_to(change { ModAction.where(action: "user_karma_change").count })
+      end
+
+      it "records a staff_override ledger row for the karma change" do
+        user.user_status.update_columns(upload_karma: 5)
+        patch staff_user_path(user), params: { user: { upload_karma: -20 } }
+        expect(UploadKarmaEvent.last).to have_attributes(
+          user_id: user.id,
+          post_id: nil,
+          reason: "staff_override",
+          delta: -25,
+          balance: -20,
+          extra_data: { "old_karma" => 5, "new_karma" => -20 },
+        )
+      end
+
+      it "records no ledger row when karma is unchanged" do
+        user.user_status.update_columns(upload_karma: 5)
+        expect do
+          patch staff_user_path(user), params: { user: { upload_karma: 5 } }
+        end.not_to change(UploadKarmaEvent, :count)
       end
 
       it "promotes a user to a new level" do
