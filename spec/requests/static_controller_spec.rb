@@ -51,6 +51,29 @@ RSpec.describe StaticController do
     end
   end
 
+  describe "GET /.well-known/security.txt" do
+    before { get "/.well-known/security.txt" }
+
+    it "returns plain text" do
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("text/plain")
+    end
+
+    it "lists the contacts, email first" do
+      contacts = response.body.scan(/^Contact: (.+)$/).flatten
+      expect(contacts).to eq(["mailto:bugs@e621.net", "https://github.com/e621ng/glutamate/security/advisories/new"])
+    end
+
+    it "links the policy" do
+      expect(response.body).to include("Policy: https://github.com/e621ng/glutamate/security/policy")
+    end
+
+    it "expires in the future, less than a year out" do
+      expires = Time.iso8601(response.body[/^Expires: (.+)$/, 1])
+      expect(expires).to be_between(1.month.from_now, 1.year.from_now)
+    end
+  end
+
   # ---------------------------------------------------------------------------
   # not_found — the catch-all route renders static/404 with status 404
   # ---------------------------------------------------------------------------
