@@ -35,7 +35,7 @@ module Staff
         ModAction.log(:user_custom_title_change, { user_id: @user.id, old_custom_title: @user.custom_title_before_last_save, new_custom_title: @user.custom_title })
       end
 
-      if params[:user][:upload_karma].present?
+      if CurrentUser.is_bd_staff? && params[:user][:upload_karma].present?
         new_karma = params[:user][:upload_karma].to_i
         old_karma = @user.upload_karma
         if new_karma != old_karma
