@@ -83,6 +83,11 @@ module Danbooru
       "takedowns@#{Danbooru.config.domain}"
     end
 
+    # Where security.txt sends vulnerability reports. One mailbox for every site.
+    def security_email
+      "bugs@e621.net"
+    end
+
     # Pending takedowns untouched for this long are marked inactive by DailyPruneJob.
     def takedown_inactive_after
       45.days

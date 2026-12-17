@@ -671,6 +671,7 @@ Rails.application.routes.draw do
   get "/static/furid" => "static#furid", as: "furid"
   get "/meta_searches/tags" => "meta_searches#tags", :as => "meta_searches_tags"
   get "/robots.txt" => "static#robots", as: :robots
+  get "/.well-known/security.txt" => "static#security", as: :security_txt
   get "/sitemap.xml.gz" => "sitemaps#index", as: :sitemap, format: false
   get "/sitemaps/static.xml.gz" => "sitemaps#static", as: :static_sitemap, format: false
   get "/sitemaps/forum_topics/:chunk.xml.gz" => "sitemaps#forum_topics", as: :forum_topics_sitemap, format: false, constraints: { chunk: /\d{1,6}/ }

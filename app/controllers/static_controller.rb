@@ -49,6 +49,10 @@ class StaticController < ApplicationController
     render "static/robots", formats: [:text], layout: false
   end
 
+  def security
+    render "static/security", formats: [:text], layout: false
+  end
+
   def home
     @mascot_id = cookies[:mascot].to_i
     mascot_list = Mascot.active_for_browser
