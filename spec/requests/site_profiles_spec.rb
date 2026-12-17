@@ -104,6 +104,12 @@ RSpec.describe "Site profiles" do
       get "/robots.txt", headers: e926
       expect(response.body).to include("Sitemap: https://e926.net/sitemap.xml.gz")
     end
+
+    it "names the site in security.txt's canonical URL" do
+      get "/.well-known/security.txt", headers: e926
+      expect(response.body).to include("Canonical: https://e926.net/.well-known/security.txt")
+      expect(response.body).to include("Contact: mailto:bugs@e621.net")
+    end
   end
 
   describe "mail" do
