@@ -175,6 +175,12 @@ namespace :populate do
     ).call
   end
 
+  desc "Generate post view counts (DAYS, POSTS)"
+  task post_views: :environment do
+    populate_prepare
+    Populate::PostViews.new(days: populate_int("DAYS", 3), posts_count: populate_int("POSTS", 100)).call
+  end
+
   desc "Generate a full set of development data (#{populate_all_defaults.keys.join(', ')})"
   task all: :environment do
     populate_prepare
