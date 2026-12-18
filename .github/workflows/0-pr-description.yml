@@ -1,0 +1,46 @@
+name: 0. Check PR Description
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    # Bots and organization members are exempt
+    if: >-
+      github.event.pull_request.user.type != 'Bot' &&
+      !contains(fromJSON('["OWNER", "MEMBER"]'), github.event.pull_request.author_association)
+    steps:
+      # No checkout: this runs with the base repository's context on untrusted PRs
+      - name: Check for the Testing and AI disclosure sections
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          body=$(printf '%s' "$PR_BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs')
+
+          section() {
+            printf '%s\n' "$body" | awk -v want="$1" '
+              /^##[[:space:]]/ { title = tolower($0); sub(/^##[[:space:]]+/, "", title); sub(/[[:space:]]+$/, "", title); inside = (title == want); next }
+              inside { print }
+            '
+          }
+
+          failed=0
+
+          if ! section "testing" | grep -q '[^[:space:]]'; then
+            echo "::error::The \"## Testing\" section is missing or empty. Describe what you ran locally and the result."
+            failed=1
+          fi
+
+          if ! section "ai disclosure" | grep -Eiq '^[[:space:]]*AI use:[[:space:]]*(none|assisted|agent)'; then
+            echo "::error::The \"## AI disclosure\" section is missing, or its \"AI use:\" line is not one of None, Assisted or Agent-written."
+            failed=1
+          fi
+
+          if [ "$failed" -ne 0 ]; then
+            echo "Edit the pull request description to follow .github/pull_request_template.md. See CONTRIBUTING.md for the policy."
+            exit 1
+          fi
