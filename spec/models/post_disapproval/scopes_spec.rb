@@ -49,33 +49,4 @@ RSpec.describe PostDisapproval do
       expect(PostDisapproval.without_message).not_to include(with)
     end
   end
-
-  # -------------------------------------------------------------------------
-  # .poor_quality / .not_relevant
-  # -------------------------------------------------------------------------
-  describe ".poor_quality" do
-    it "includes records with reason 'borderline_quality'" do
-      quality = make_disapproval(reason: "borderline_quality")
-      expect(PostDisapproval.poor_quality).to include(quality)
-    end
-
-    it "excludes records with other reasons" do
-      relevancy = make_disapproval(reason: "borderline_relevancy")
-      other     = make_disapproval(reason: "other")
-      expect(PostDisapproval.poor_quality).not_to include(relevancy, other)
-    end
-  end
-
-  describe ".not_relevant" do
-    it "includes records with reason 'borderline_relevancy'" do
-      relevancy = make_disapproval(reason: "borderline_relevancy")
-      expect(PostDisapproval.not_relevant).to include(relevancy)
-    end
-
-    it "excludes records with other reasons" do
-      quality = make_disapproval(reason: "borderline_quality")
-      other   = make_disapproval(reason: "other")
-      expect(PostDisapproval.not_relevant).not_to include(quality, other)
-    end
-  end
 end

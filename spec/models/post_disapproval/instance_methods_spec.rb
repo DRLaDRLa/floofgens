@@ -46,4 +46,17 @@ RSpec.describe PostDisapproval do
       expect(record.user_id).to eq(original_user_id)
     end
   end
+
+  # -------------------------------------------------------------------------
+  # #reason_label
+  # -------------------------------------------------------------------------
+  describe "#reason_label" do
+    it "returns the configured label" do
+      expect(PostDisapproval.new(reason: "ai_generated", user_id: 1).reason_label).to eq("AI Generated")
+    end
+
+    it "humanizes a reason that is not configured" do
+      expect(PostDisapproval.new(reason: "legacy", user_id: 1).reason_label).to eq("Legacy")
+    end
+  end
 end
