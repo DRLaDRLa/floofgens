@@ -5,12 +5,35 @@ class PostDisapproval < ApplicationRecord
   belongs_to :user
   after_initialize :initialize_attributes, if: :new_record?
   validates :post_id, uniqueness: { :scope => [:user_id], :message => "have already hidden this post" }
-  validates :reason, inclusion: { :in => %w(borderline_quality borderline_relevancy other) }
+  validates :reason, inclusion: { in: ->(_) { PostDisapproval.reason_keys } }
 
   scope :with_message, -> { where("message is not null and message <> ''") }
   scope :without_message, -> { where("message is null or message = ''") }
-  scope :poor_quality, -> { where(:reason => "borderline_quality") }
-  scope :not_relevant, -> { where(:reason => "borderline_relevancy") }
+
+  def self.reasons
+    Danbooru.config.post_disapproval_reasons
+  end
+
+  def self.reason_keys
+    reasons.pluck(:key)
+  end
+
+  def self.reason_options
+    reasons.map { |r| [r[:label], r[:key]] }
+  end
+
+  def self.default_reason
+    reasons.find { |r| r[:default] }&.dig(:key)
+  end
+
+  # Falls back to the humanized key for reasons that are no longer configured.
+  def self.reason_label(key)
+    reasons.find { |r| r[:key] == key }&.dig(:label) || key.to_s.humanize
+  end
+
+  def reason_label
+    self.class.reason_label(reason)
+  end
 
   def initialize_attributes
     self.user_id ||= CurrentUser.user.id

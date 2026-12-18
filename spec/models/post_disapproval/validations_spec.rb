@@ -31,16 +31,24 @@ RSpec.describe PostDisapproval do
       expect(record.errors[:reason]).to be_present
     end
 
-    it "is valid with reason 'borderline_quality'" do
-      expect(build(:post_disapproval, reason: "borderline_quality")).to be_valid
+    %w[borderline_quality borderline_relevancy potential_piracy ai_generated other].each do |reason|
+      it "is valid with reason '#{reason}'" do
+        expect(build(:post_disapproval, reason: reason)).to be_valid
+      end
     end
 
-    it "is valid with reason 'borderline_relevancy'" do
-      expect(build(:post_disapproval, reason: "borderline_relevancy")).to be_valid
-    end
+    context "when the configured reasons are overridden" do
+      before do
+        allow(Danbooru.config.custom_configuration).to receive(:post_disapproval_reasons).and_return([{ key: "custom", label: "Custom" }])
+      end
 
-    it "is valid with reason 'other'" do
-      expect(build(:post_disapproval, reason: "other")).to be_valid
+      it "accepts a configured reason" do
+        expect(build(:post_disapproval, reason: "custom")).to be_valid
+      end
+
+      it "rejects a reason that is no longer configured" do
+        expect(build(:post_disapproval, reason: "other")).not_to be_valid
+      end
     end
   end
 

@@ -23,8 +23,10 @@ const DIALOG_MARKUP = `
     <form id="detailed-rejection-form">
       <input type="hidden" id="post_disapproval_post_id" value="x">
       <select id="post_disapproval_reason">
-        <option value="borderline_relevancy">Borderline Relevancy</option>
         <option value="borderline_quality">Borderline Quality</option>
+        <option value="borderline_relevancy" selected>Borderline Relevancy</option>
+        <option value="potential_piracy">Potential Piracy</option>
+        <option value="ai_generated">AI Generated</option>
         <option value="other">Other</option>
       </select>
       <input type="text" id="post_disapproval_message">

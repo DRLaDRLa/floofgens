@@ -19,6 +19,8 @@
     display: flex;
     flex-flow: column;
     gap: 0.5rem;
+
+    #post_disapproval_reason { width: 100%; }
   }
 
   .rejection-actions {
