@@ -3,14 +3,10 @@ name: 2. Release
 on:
   workflow_dispatch:
     inputs:
-      bump:
-        description: "release = weekly (minor), patch = mid-week fix"
-        type: choice
-        options:
-          - release
-          - patch
-        default: release
-        required: true
+      minor:
+        description: "Minor version bump (weekly release) instead of a patch"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,7 +39,7 @@ jobs:
 
       - name: Create and push tag
         env:
-          BUMP: ${{ inputs.bump }}
+          MINOR: ${{ inputs.minor }}
           # Bump by hand for a major release. Scoping to one major keeps the
           # pre-2027 calendar tags (26.12.02) out of the version lookup.
           MAJOR: "6"
@@ -55,14 +51,11 @@ jobs:
 
           latest="$(git tag --list "${MAJOR}.*" | grep -E "^${MAJOR}\.[0-9]+\.[0-9]+$" | sort -V | tail -n1 || true)"
           if [[ -z "$latest" ]]; then
-            if [[ "$BUMP" != "release" ]]; then
-              echo "Error: no ${MAJOR}.x.y release to patch" >&2
-              exit 1
-            fi
+            # First release of a new major, whichever bump was asked for.
             VERSION="${MAJOR}.0.0"
           else
             IFS=. read -r _ minor patch <<< "$latest"
-            if [[ "$BUMP" == "release" ]]; then
+            if [[ "$MINOR" == "true" ]]; then
               VERSION="${MAJOR}.$((minor + 1)).0"
             else
               # A patch must build on the release it fixes.
