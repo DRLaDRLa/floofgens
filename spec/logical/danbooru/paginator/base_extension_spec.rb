@@ -112,6 +112,21 @@ RSpec.describe Danbooru::Paginator::BaseExtension do
       end
     end
 
+    context "with sequential: false" do
+      it "still accepts numbered pages" do
+        relation.paginate("3", sequential: false)
+        expect(relation.current_page).to eq(3)
+        expect(relation.sequential_allowed?).to be false
+      end
+
+      it "raises on sequential pages" do
+        %w[a10 b10].each do |page|
+          expect { relation.paginate(page, sequential: false) }
+            .to raise_error(Danbooru::Paginator::PaginationError, /Only numbered pages/)
+        end
+      end
+    end
+
     context "with max_count specified" do
       it "caps at floor(max_count / limit) when not a multiple" do
         relation.paginate("4", limit: 10, max_count: 45)

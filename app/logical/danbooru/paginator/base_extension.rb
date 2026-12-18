@@ -65,6 +65,11 @@ module Danbooru
         real_count
       end
 
+      # Sequential (a<id> / b<id>) pages order by id, so listings with their own order opt out with `sequential: false`.
+      def sequential_allowed?
+        @paginator_options[:sequential] != false
+      end
+
       ### Parsing and Validation ###
 
       def parse_limit(limit)
@@ -111,6 +116,7 @@ module Danbooru
       end
 
       def validate_sequential_page!(value)
+        raise Danbooru::Paginator::PaginationError, "Only numbered pages are supported here." unless sequential_allowed?
         int_value = value.to_i
         # Many tables still use 32-bit integer IDs, so we cap at integer max
         # rather than bigint max to avoid Postgres errors on the underlying query.
