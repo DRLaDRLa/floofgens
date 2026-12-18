@@ -535,6 +535,49 @@ RSpec.describe PostsController do
         expect(stars).to be_empty
       end
     end
+
+    describe "disapprovals on a pending post" do
+      let(:approver) { create(:approver_user) }
+      let(:pending_post) { create(:pending_post) }
+      let(:page) { Nokogiri::HTML(response.body) }
+
+      before { sign_in_as approver }
+
+      it "tallies reasons that have a summary" do
+        create_list(:post_disapproval, 2, post: pending_post, reason: "ai_generated")
+        create(:post_disapproval, post: pending_post, reason: "potential_piracy")
+        get post_path(pending_post)
+        expect(response.body).to include("2 approvers believe it may be AI generated.")
+        expect(response.body).to include("1 approver believes it may be pirated content.")
+      end
+
+      it "lists only disapprovals that have a message" do
+        noted = create(:post_disapproval, post: pending_post, message: "seen on a paysite")
+        blank = create(:post_disapproval, post: pending_post, message: "")
+        get post_path(pending_post)
+        bullets = page.css("#pending-approval-notice li").map(&:text)
+        expect(bullets).to include(a_string_matching(/#{Regexp.escape(noted.user.pretty_name)}:\s+seen on a paysite/))
+        expect(bullets).not_to include(a_string_including(blank.user.pretty_name))
+      end
+
+      it "shows the viewer's own reason by its label" do
+        create(:post_disapproval, post: pending_post, user: approver, reason: "potential_piracy")
+        get post_path(pending_post)
+        expect(response.body).to include("<strong>Potential Piracy</strong>")
+      end
+
+      it "renders quick buttons only for reasons marked quick" do
+        get post_path(pending_post)
+        expect(page.css(".disapprove-post-link").pluck("data-reason")).to eq(%w[borderline_quality borderline_relevancy])
+      end
+
+      it "offers every configured reason in the dialog, preselecting the default" do
+        get post_path(pending_post)
+        options = page.css("#post_disapproval_reason option")
+        expect(options.map { |o| [o.text, o["value"]] }).to eq(PostDisapproval.reason_options)
+        expect(options.select { |o| o["selected"] }.pluck("value")).to eq(["borderline_relevancy"])
+      end
+    end
   end
 
   # ---------------------------------------------------------------------------

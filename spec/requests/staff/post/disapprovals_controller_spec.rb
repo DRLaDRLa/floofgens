@@ -31,6 +31,14 @@ RSpec.describe Staff::Post::DisapprovalsController do
       expect(response).to have_http_status(:ok)
     end
 
+    it "offers every configured reason in the search form" do
+      sign_in_as approver
+      get staff_post_disapprovals_path
+      PostDisapproval.reasons.each do |reason|
+        expect(response.body).to include(%(<option value="#{reason[:key]}">#{reason[:label]}</option>))
+      end
+    end
+
     context "as approver requesting JSON" do
       before { sign_in_as approver }
 
