@@ -181,9 +181,12 @@
 
 // Share button
 #ptbr-share-menu {
-  background: theme.color("section-lighten-5");
+  background: theme.color("section");
   border-radius: 0.25rem;
   padding: 0.75rem 0.5rem;
+
+  max-width: 50rem;
+  box-sizing: border-box;
 
   &.hidden { display: none; }
 
