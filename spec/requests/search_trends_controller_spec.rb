@@ -98,7 +98,7 @@ RSpec.describe SearchTrendsController do
       end
 
       it "drops the page from the day links but keeps the search" do
-        get search_trends_path, params: { day: "2026-01-15", page: "b123", search: { name_matches: "fox" } }
+        get search_trends_path, params: { day: "2026-01-15", page: "2", search: { name_matches: "fox" } }
         expect(response).to have_http_status(:success)
 
         queries = response.parsed_body.css(".search-trend-nav a").map { |link| Rack::Utils.parse_nested_query(URI(link["href"]).query) }
@@ -106,6 +106,29 @@ RSpec.describe SearchTrendsController do
           { "day" => "2026-01-14", "search" => { "name_matches" => "fox" } },
           { "day" => "2026-01-16", "search" => { "name_matches" => "fox" } },
         ])
+      end
+
+      it "ends at the last numbered page instead of switching to sequential pages" do
+        allow(Danbooru.config.custom_configuration).to receive(:max_numbered_pages).and_return(2)
+        day = Time.now.utc.to_date
+        4.times { |i| create(:search_trend, tag: "tag_#{i}", day: day, count: 100 - i) }
+
+        get search_trends_path, params: { day: day.to_s, page: "2", limit: "1" }
+        expect(response).to have_http_status(:success)
+
+        page = response.parsed_body
+        expect(page.css("table.striped tbody tr td").map { |cell| cell.text.strip }).to eq(%w[2 tag_1 99])
+        expect(page.at_css("nav.pagination")["class"]).to include("numbered")
+        expect(Rack::Utils.parse_query(URI(page.at_css("a#paginator-prev")["href"]).query)["page"]).to eq("1")
+        expect(page.at_css("a#paginator-next")).to be_nil
+      end
+
+      it "rejects sequential pages" do
+        get search_trends_path, params: { page: "b123" }
+        expect(response).to have_http_status(:gone)
+
+        get search_trends_path(format: :json), params: { page: "a123" }
+        expect(response).to have_http_status(:gone)
       end
     end
   end

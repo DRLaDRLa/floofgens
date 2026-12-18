@@ -4,18 +4,19 @@ require "rails_helper"
 
 RSpec.describe PaginatorComponent, type: :component do
   def make_records(**opts)
-    opts = { mode: :numbered, current_page: 5, total_pages: 20, max_numbered_pages: 750,
+    opts = { mode: :numbered, current_page: 5, total_pages: 20, max_numbered_pages: 750, sequential_allowed: true,
              is_first_page: false, is_last_page: false, first_id: 100, last_id: 200, }.merge(opts)
     instance_double(
       Danbooru::Paginator::PaginatedArray,
-      pagination_mode:    opts[:mode],
-      current_page:       opts[:current_page],
-      total_pages:        opts[:total_pages],
+      pagination_mode: opts[:mode],
+      current_page: opts[:current_page],
+      total_pages: opts[:total_pages],
       max_numbered_pages: opts[:max_numbered_pages],
-      is_first_page?:     opts[:is_first_page],
-      is_last_page?:      opts[:is_last_page],
-      first:              instance_double(Post, id: opts[:first_id]),
-      last:               instance_double(Post, id: opts[:last_id]),
+      sequential_allowed?: opts.fetch(:sequential_allowed, true),
+      is_first_page?: opts[:is_first_page],
+      is_last_page?: opts[:is_last_page],
+      first: instance_double(Post, id: opts[:first_id]),
+      last: instance_double(Post, id: opts[:last_id]),
     )
   end
 
@@ -32,6 +33,12 @@ RSpec.describe PaginatorComponent, type: :component do
     it "coerces :numbered to :sequential when current_page >= max_numbered_pages" do
       c = component(mode: :numbered, current_page: 750, max_numbered_pages: 750)
       expect(c.send(:mode)).to eq(:sequential)
+    end
+
+    it "keeps :numbered at max_numbered_pages when sequential pages are not allowed" do
+      c = component(mode: :numbered, current_page: 750, total_pages: 1000, max_numbered_pages: 750, sequential_allowed: false)
+      expect(c.send(:mode)).to eq(:numbered)
+      expect(c.send(:has_next?)).to be false
     end
 
     it "leaves sequential modes unchanged" do

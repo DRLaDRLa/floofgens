@@ -14,6 +14,7 @@ module Danbooru
           records_per_page: records_per_page,
           total_count: total_count,
           current_page: current_page,
+          sequential_allowed: sequential_allowed?,
         }
 
         PaginatedArray.new(records(includes: options[:includes]), new_opts)

@@ -21,10 +21,10 @@ class SearchTrendsController < ApplicationController
       # Ranking rows one by one is only cheaper than ranking the whole day when a single tag can match.
       name = search_params[:name_matches].to_s
       ranked = name.match?(/[*\\]/) ? SearchTrend.for_day_ranked(@day) : SearchTrend.for_day_and_tag_ranked(@day, name)
-      @trending = ranked.search(search_params).paginate(params[:page], limit: params[:limit])
+      @trending = ranked.search(search_params).paginate(params[:page], limit: params[:limit], sequential: false)
       @using_calculated_ranks = true
     else
-      @trending = SearchTrend.for_day(@day).search(search_params).paginate(params[:page], limit: params[:limit])
+      @trending = SearchTrend.for_day(@day).search(search_params).paginate(params[:page], limit: params[:limit], sequential: false)
       @using_calculated_ranks = false
     end
 

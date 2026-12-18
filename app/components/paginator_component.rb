@@ -7,7 +7,7 @@ class PaginatorComponent < ViewComponent::Base
     super()
     @records = records
     @mode = records.pagination_mode
-    @mode = :sequential if @mode == :numbered && records.current_page >= records.max_numbered_pages
+    @mode = :sequential if @mode == :numbered && records.sequential_allowed? && records.current_page >= records.max_numbered_pages
   end
 
   private
