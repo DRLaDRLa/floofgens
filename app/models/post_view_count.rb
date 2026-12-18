@@ -8,6 +8,28 @@ class PostViewCount < ApplicationRecord
   validates :daily_views, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :daily_on, presence: true, if: -> { daily_views.to_i > 0 }
 
+  scope :for_post_ranked, ->(post_id) {
+    from(
+      sanitize_sql([
+        <<~SQL.squish,
+          (SELECT matched.*, (
+             SELECT COUNT(*) + 1
+              FROM (
+                SELECT 1
+                FROM "post_view_counts" AS higher
+                WHERE (higher.total_views, higher.post_id) > (matched.total_views, matched.post_id)
+                LIMIT ?
+              ) AS capped
+           ) AS rank
+           FROM "post_view_counts" AS matched
+           WHERE matched.post_id = ?) AS "post_view_counts"
+        SQL
+        PostView.max_rank,
+        post_id.to_i,
+      ]),
+    )
+  }
+
   # [total, daily] views for one post
   def self.value_for(id)
     total, daily, on = PostViewCount.where(post_id: id).pick(:total_views, :daily_views, :daily_on)
@@ -38,7 +60,7 @@ class PostViewCount < ApplicationRecord
     q = super
 
     if params[:post_id].present?
-      q = q.where(post_id: params[:post_id].split(",").map(&:to_i))
+      q = q.where(post_id: params[:post_id].to_i)
     end
 
     q.order(total_views: :desc, post_id: :desc)

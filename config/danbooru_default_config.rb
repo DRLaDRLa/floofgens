@@ -1169,6 +1169,12 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
       10
     end
 
+    # The highest rank displayed. Since ranking requires counting all the rows up to the desired rank,
+    # it shouldn't be set too high. This is based on the pagination limit: 750 * 320 = 240 000
+    def post_view_max_rank
+      240_000
+    end
+
     # Disable the job that periodically updates the OpenSearch index with the new view counts.
     def post_view_indexing_job_enabled?
       true

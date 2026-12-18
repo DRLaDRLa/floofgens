@@ -60,6 +60,187 @@ RSpec.describe PostDailyViewsController do
         get post_daily_views_path(format: :json, limit: 2, page: 2)
         expect(response.parsed_body.size).to eq(1)
       end
+
+      it "numbers the rows across pages when not searching" do
+        3.times { |i| create(:post_daily_view, viewed_on: today, view_count: 100 - i) }
+
+        get post_daily_views_path, params: { limit: 1, page: 2 }
+
+        expect(response).to have_http_status(:ok)
+        expect(rank_cells).to eq(%w[2])
+      end
+
+      it "ends at the last numbered page instead of switching to sequential pages" do
+        allow(PostView).to receive(:max_rank).and_return(2)
+        4.times { |i| create(:post_daily_view, viewed_on: today, view_count: 100 - i) }
+
+        get post_daily_views_path, params: { limit: 1, page: 2 }
+        expect(response).to have_http_status(:ok)
+
+        page = response.parsed_body
+        expect(rank_cells).to eq(%w[2])
+        expect(page.at_css("nav.pagination")["class"]).to include("numbered")
+        expect(Rack::Utils.parse_query(URI(page.at_css("a#paginator-prev")["href"]).query)["page"]).to eq("1")
+        expect(page.at_css("a#paginator-next")).to be_nil
+      end
+
+      it "rejects pages beyond the maximum rank" do
+        allow(PostView).to receive(:max_rank).and_return(2)
+        create_list(:post_daily_view, 3, viewed_on: today)
+
+        get post_daily_views_path(format: :json), params: { limit: 1, page: 3 }
+
+        expect(response).to have_http_status(:gone)
+        expect(response.body).to include("You cannot go beyond page 2")
+      end
+
+      it "rejects sequential pages" do
+        get post_daily_views_path, params: { page: "b123" }
+        expect(response).to have_http_status(:gone)
+
+        get post_daily_views_path(format: :json), params: { page: "a123" }
+        expect(response).to have_http_status(:gone)
+      end
+
+      context "when searching for a post" do
+        let!(:top) { create(:post_daily_view, viewed_on: today, view_count: 100) }
+        let!(:middle) { create(:post_daily_view, viewed_on: today, view_count: 50) }
+        let!(:bottom) { create(:post_daily_view, viewed_on: today, view_count: 10) }
+
+        it "shows the rank of the post within the day" do
+          get post_daily_views_path, params: { search: { post_id: middle.post_id } }
+
+          expect(response).to have_http_status(:ok)
+          expect(rank_cells).to eq(%w[2])
+          expect(response.body).to include("post ##{middle.post_id}")
+          expect(response.body).not_to include("post ##{top.post_id}")
+        end
+
+        it "uses the same rank as the unfiltered listing" do
+          get post_daily_views_path(format: :json)
+          listing = response.parsed_body.pluck("post_id")
+
+          ranks = listing.map do |post_id|
+            get post_daily_views_path, params: { search: { post_id: post_id } }
+            rank_cells.sole
+          end
+
+          expect(ranks).to eq(%w[1 2 3])
+        end
+
+        it "breaks ties with the newest post first" do
+          tied = create(:post_daily_view, viewed_on: today, view_count: 50)
+
+          get post_daily_views_path, params: { search: { post_id: tied.post_id } }
+          expect(rank_cells).to eq(%w[2])
+
+          get post_daily_views_path, params: { search: { post_id: middle.post_id } }
+          expect(rank_cells).to eq(%w[3])
+        end
+
+        it "ranks within the requested day only" do
+          yesterday_top = create(:post_daily_view, viewed_on: today - 1, view_count: 30)
+          yesterday_other = create(:post_daily_view, viewed_on: today - 1, view_count: 20)
+
+          get post_daily_views_path, params: { day: (today - 1).to_s, search: { post_id: yesterday_other.post_id } }
+
+          expect(rank_cells).to eq(%w[2])
+          expect(response.body).not_to include("post ##{yesterday_top.post_id}")
+        end
+
+        it "returns only that post as JSON" do
+          get post_daily_views_path(format: :json), params: { search: { post_id: middle.post_id } }
+
+          expect(response).to have_http_status(:ok)
+          expect(response.parsed_body).to eq([{ "post_id" => middle.post_id, "viewed_on" => today.to_s, "view_count" => 50 }])
+        end
+
+        it "shows nothing for a post that wasn't viewed on that day" do
+          other_day = create(:post_daily_view, viewed_on: today - 1)
+
+          get post_daily_views_path, params: { search: { post_id: other_day.post_id } }
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("No views found for this day.")
+        end
+
+        it "doesn't search for a list of posts" do
+          get post_daily_views_path(format: :json), params: { search: { post_id: "#{top.post_id},#{bottom.post_id}" } }
+          expect(response.parsed_body.pluck("post_id")).to eq([top.post_id])
+        end
+
+        it "shows the exact rank while the post is within the maximum rank" do
+          allow(PostView).to receive(:max_rank).and_return(5)
+
+          get post_daily_views_path, params: { limit: 1, search: { post_id: bottom.post_id } }
+
+          expect(rank_cells).to eq(%w[3])
+        end
+
+        it "shows the exact rank when the post is exactly at the maximum rank" do
+          allow(PostView).to receive(:max_rank).and_return(3)
+
+          get post_daily_views_path, params: { limit: 1, search: { post_id: bottom.post_id } }
+
+          expect(rank_cells).to eq(%w[3])
+        end
+
+        it "shows the maximum rank with a plus once the post ranks beyond it" do
+          allow(PostView).to receive(:max_rank).and_return(3)
+          create(:post_daily_view, viewed_on: today, view_count: 200)
+
+          get post_daily_views_path, params: { limit: 1, search: { post_id: bottom.post_id } }
+
+          expect(response).to have_http_status(:ok)
+          expect(rank_cells).to eq(%w[3+])
+        end
+
+        it "doesn't count past the maximum rank when the post ranks far beyond it" do
+          allow(PostView).to receive(:max_rank).and_return(2)
+          2.times { create(:post_daily_view, viewed_on: today, view_count: 200) }
+
+          get post_daily_views_path, params: { limit: 1, search: { post_id: bottom.post_id } }
+
+          expect(rank_cells).to eq(%w[2+])
+        end
+
+        it "rejects sequential pages" do
+          get post_daily_views_path, params: { page: "b123", search: { post_id: top.post_id } }
+          expect(response).to have_http_status(:gone)
+        end
+      end
+
+      it "drops the page from the day links but keeps the search" do
+        get post_daily_views_path, params: { day: "2026-01-15", page: "2", search: { post_id: "5" } }
+        expect(response).to have_http_status(:ok)
+
+        queries = response.parsed_body.css(".post-daily-views-nav a").map { |link| Rack::Utils.parse_nested_query(URI(link["href"]).query) }
+        expect(queries).to eq([
+          { "day" => "2026-01-14", "search" => { "post_id" => "5" } },
+          { "day" => "2026-01-16", "search" => { "post_id" => "5" } },
+        ])
+      end
+
+      describe "the search form" do
+        it "only offers the post id" do
+          get post_daily_views_path
+
+          page = response.parsed_body
+          expect(page.at_css("input[name='search[post_id]']")).to be_present
+          expect(page.at_css("input[name='search[id]']")).to be_nil
+        end
+
+        it "keeps the viewed day when searching" do
+          get post_daily_views_path, params: { day: (today - 1).to_s }
+
+          expect(response.parsed_body.at_css("form input[type='hidden'][name='day']")["value"]).to eq((today - 1).to_s)
+        end
+      end
     end
+  end
+
+  # The text of every rank cell of the listing, in order.
+  def rank_cells
+    response.parsed_body.css("td.post-views-rank-row").map { |cell| cell.text.strip }
   end
 end

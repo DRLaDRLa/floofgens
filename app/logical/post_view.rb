@@ -46,6 +46,10 @@ module PostView
     Danbooru.config.post_daily_view_minimum_count
   end
 
+  def max_rank
+    Danbooru.config.post_view_max_rank
+  end
+
   # One client per process like Cache.redis
   def redis
     @redis ||= Redis.new(url: Danbooru.config.post_view_redis_url, connect_timeout: 0.1, read_timeout: 0.1, write_timeout: 0.1, reconnect_attempts: 0)
