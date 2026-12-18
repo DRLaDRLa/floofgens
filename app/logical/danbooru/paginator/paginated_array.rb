@@ -11,6 +11,7 @@ module Danbooru
         @total_count = options[:total_count]
         @max_numbered_pages = options[:max_numbered_pages] || Danbooru.config.max_numbered_pages
         @pagination_mode = options[:pagination_mode]
+        @sequential_allowed = options.fetch(:sequential_allowed, true)
         real_array = orig_array || []
         @orig_size = real_array.size
 
@@ -26,6 +27,10 @@ module Danbooru
         when :numbered
           super(real_array)
         end
+      end
+
+      def sequential_allowed?
+        @sequential_allowed
       end
 
       def is_first_page?
