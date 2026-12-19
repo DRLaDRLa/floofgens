@@ -5,6 +5,32 @@ require "rails_helper"
 RSpec.describe PostView do
   include_context "as member"
 
+  describe ".max_rank" do
+    it "comes from the configuration" do
+      allow(Danbooru.config.custom_configuration).to receive(:post_view_max_rank).and_return(1234)
+      expect(described_class.max_rank).to eq(1234)
+    end
+
+    it "is a positive number the paginator can actually reach" do
+      expect(described_class.max_rank).to be_positive
+      expect(described_class.max_rank).to be <= Danbooru.config.max_numbered_pages * Danbooru.config.max_per_page
+    end
+  end
+
+  describe ".daily_view_minimum_count" do
+    it "comes from the configuration" do
+      allow(Danbooru.config.custom_configuration).to receive(:post_daily_view_minimum_count).and_return(42)
+      expect(described_class.daily_view_minimum_count).to eq(42)
+    end
+  end
+
+  describe ".today" do
+    it "is the current day in UTC" do
+      travel_to(Time.utc(2026, 12, 1, 23, 59, 59)) { expect(described_class.today).to eq(Date.new(2026, 12, 1)) }
+      travel_to(Time.utc(2026, 12, 2, 0, 0, 1)) { expect(described_class.today).to eq(Date.new(2026, 12, 2)) }
+    end
+  end
+
   describe ".create_key" do
     it "gives every purpose its own key" do
       expect(described_class.create_key("token")).not_to eq(described_class.create_key("program"))

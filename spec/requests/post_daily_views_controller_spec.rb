@@ -55,6 +55,122 @@ RSpec.describe PostDailyViewsController do
         expect(response.parsed_body.pluck("post_id")).to eq([current.post_id])
       end
 
+      it "numbers the rows from 1 and shows the day's views" do
+        create(:post_daily_view, viewed_on: today, view_count: 7)
+        get post_daily_views_path
+        expect(rank_cells).to eq(%w[1])
+        expect(response.parsed_body.css("td.post-views-views-row").map { |cell| cell.text.strip }).to eq(%w[7])
+      end
+
+      it "has no next day to go to while viewing today" do
+        get post_daily_views_path
+
+        nav = response.parsed_body.at_css(".post-daily-views-nav")
+        expect(nav.css("a").size).to eq(1)
+        expect(nav.at_css("a").text).to include("Previous")
+        expect(nav.at_css("span.disabled").text).to include("Next")
+      end
+
+      it "links to the next day while viewing an earlier day" do
+        get post_daily_views_path, params: { day: (today - 3).to_s }
+
+        links = response.parsed_body.css(".post-daily-views-nav a").to_h do |link|
+          [link.text.include?("Previous") ? :previous : :next, Rack::Utils.parse_query(URI(link["href"]).query)["day"]]
+        end
+        expect(links).to eq(previous: (today - 4).to_s, next: (today - 2).to_s)
+      end
+
+      it "shows no views for a day in the future" do
+        create(:post_daily_view, viewed_on: today)
+        get post_daily_views_path, params: { day: (today + 5).to_s }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("No views found for this day.")
+      end
+
+      it "falls back to today for a date that doesn't exist" do
+        current = create(:post_daily_view, viewed_on: today)
+        create(:post_daily_view, viewed_on: today - 1)
+
+        get post_daily_views_path(format: :json), params: { day: "2026-02-30" }
+
+        expect(response.parsed_body.pluck("post_id")).to eq([current.post_id])
+      end
+
+      it "rejects an invalid limit" do
+        get post_daily_views_path(format: :json), params: { limit: "abc" }
+        expect(response).to have_http_status(:gone)
+
+        get post_daily_views_path(format: :json), params: { limit: Danbooru.config.max_per_page + 1 }
+        expect(response).to have_http_status(:gone)
+      end
+
+      it "rejects an invalid page" do
+        get post_daily_views_path(format: :json), params: { page: "0" }
+        expect(response).to have_http_status(:gone)
+
+        get post_daily_views_path(format: :json), params: { page: "abc" }
+        expect(response).to have_http_status(:gone)
+      end
+
+      context "after a post was expunged" do
+        include_context "as admin"
+
+        let!(:top) { create(:post_daily_view, viewed_on: today, view_count: 100) }
+        let!(:middle) { create(:post_daily_view, viewed_on: today, view_count: 50) }
+        let!(:bottom) { create(:post_daily_view, viewed_on: today, view_count: 10) }
+
+        it "no longer lists the post" do
+          top.post.expunge!
+
+          get post_daily_views_path(format: :json)
+
+          expect(response.parsed_body.pluck("post_id")).to eq([middle.post_id, bottom.post_id])
+        end
+
+        it "moves the posts below it up a rank" do
+          top.post.expunge!
+
+          get post_daily_views_path
+
+          expect(rank_cells).to eq(%w[1 2])
+        end
+
+        it "removes the post's views of other days too" do
+          create(:post_daily_view, post: top.post, viewed_on: today - 1, view_count: 3)
+          top.post.expunge!
+
+          get post_daily_views_path(format: :json), params: { day: (today - 1).to_s }
+
+          expect(response.parsed_body).to eq([])
+        end
+
+        it "shows nothing when searching for the post" do
+          top.post.expunge!
+
+          get post_daily_views_path, params: { search: { post_id: top.post_id } }
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("No views found for this day.")
+        end
+
+        it "keeps ranking the others by their own views when searching" do
+          top.post.expunge!
+
+          get post_daily_views_path, params: { search: { post_id: bottom.post_id } }
+
+          expect(rank_cells).to eq(%w[2])
+        end
+
+        it "keeps listing a post that was only soft-deleted" do
+          top.post.delete!("Test deletion reason")
+
+          get post_daily_views_path(format: :json)
+
+          expect(response.parsed_body.pluck("post_id")).to eq([top.post_id, middle.post_id, bottom.post_id])
+        end
+      end
+
       it "paginates" do
         create_list(:post_daily_view, 3, viewed_on: today)
         get post_daily_views_path(format: :json, limit: 2, page: 2)
