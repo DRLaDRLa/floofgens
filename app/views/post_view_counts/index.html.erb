@@ -23,7 +23,13 @@
         <% @views.each_with_index do |view, index| %>
           <% post = @posts_by_id[view.post_id] %>
           <tr>
-            <td class="post-views-rank-row"><%= number_with_delimiter(@count_offset + index + 1) %></td>
+            <td class="post-views-rank-row">
+              <% if @rank_overflow %>
+                <%= number_with_delimiter(PostView.max_rank) %>+
+              <% else %>
+                <%= number_with_delimiter(@using_calculated_ranks ? view.rank : @count_offset + index + 1) %>
+              <% end %>
+            </td>
             <td class="post-views-post-row">
               <div class="flex-wrapper">
                 <%= post.nil? ? view.post_id : render(PostThumbnailComponent.new(post: post)) %></td>

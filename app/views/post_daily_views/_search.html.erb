@@ -1,3 +1,4 @@
-<%= form_search(path: post_daily_views_path, exclude_default_fields: %i[created_at updated_at]) do |f| %>
+<%= form_search(path: post_daily_views_path, exclude_default_fields: %i[id created_at updated_at]) do |f| %>
   <%= f.input :post_id, label: "Post ID" %>
+  <%= hidden_field_tag :day, params[:day] %>
 <% end %>
