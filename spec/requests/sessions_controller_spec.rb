@@ -44,7 +44,9 @@ RSpec.describe SessionsController do
       it "allows a registered native-app scheme as a form-action" do
         oauth_app.update!(redirect_uri: "com.example.app:/callback")
         get new_session_path(url: authorize_path("com.example.app:/callback"))
-        expect(form_action.split).to include("com.example.app:", "'self'", "discord.com")
+        expect(form_action.split).to include("com.example.app:", "'self'")
+        # Remove if we revert policy.form_action to upstream
+        expect(form_action).not_to include("discord.com")
       end
 
       it "does not allow an unregistered redirect origin" do

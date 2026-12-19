@@ -108,7 +108,7 @@ RSpec.describe "Site profiles" do
     it "names the site in security.txt's canonical URL" do
       get "/.well-known/security.txt", headers: e926
       expect(response.body).to include("Canonical: https://e926.net/.well-known/security.txt")
-      expect(response.body).to include("Contact: mailto:bugs@e621.net")
+      expect(response.body).to include("Contact: mailto:ops@floofgens.net")
     end
   end
 

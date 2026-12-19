@@ -61,11 +61,11 @@ RSpec.describe StaticController do
 
     it "lists the contacts, email first" do
       contacts = response.body.scan(/^Contact: (.+)$/).flatten
-      expect(contacts).to eq(["mailto:bugs@e621.net", "https://github.com/e621ng/glutamate/security/advisories/new"])
+      expect(contacts).to eq(["mailto:ops@floofgens.net", "https://github.com/DRLaDRLa/floofgens/security/advisories/new"])
     end
 
     it "links the policy" do
-      expect(response.body).to include("Policy: https://github.com/e621ng/glutamate/security/policy")
+      expect(response.body).to include("Policy: https://github.com/DRLaDRLa/floofgens/security/policy")
     end
 
     it "expires in the future, less than a year out" do
