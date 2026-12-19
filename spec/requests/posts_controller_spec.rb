@@ -541,7 +541,18 @@ RSpec.describe PostsController do
       let(:pending_post) { create(:pending_post) }
       let(:page) { Nokogiri::HTML(response.body) }
 
-      before { sign_in_as approver }
+      before do
+        sign_in_as approver
+        allow(Danbooru.config.custom_configuration).to receive(:post_disapproval_reasons).and_return(
+          [
+            { key: "borderline_quality", label: "Borderline Quality", summary: "it does not meet the quality standards", quick: true },
+            { key: "borderline_relevancy", label: "Borderline Relevancy", summary: "it is not relevant to the site", quick: true, default: true },
+            { key: "potential_piracy", label: "Potential Piracy", summary: "it may be pirated content" },
+            { key: "ai_generated", label: "AI Generated", summary: "it may be AI generated" },
+            { key: "other", label: "Other" },
+          ],
+        )
+      end
 
       it "tallies reasons that have a summary" do
         create_list(:post_disapproval, 2, post: pending_post, reason: "ai_generated")

@@ -745,10 +745,10 @@ module Danbooru
     # * `default`: Preselects the reason in the disapproval dialog.
     def post_disapproval_reasons
       [
-        { key: "borderline_quality", label: "Borderline Quality", summary: "it does not meet the quality standards", quick: true },
-        { key: "borderline_relevancy", label: "Borderline Relevancy", summary: "it is not relevant to the site", quick: true, default: true },
-        { key: "potential_piracy", label: "Potential Piracy", summary: "it may be pirated content" },
-        { key: "ai_generated", label: "AI Generated", summary: "it may be AI generated" },
+        { key: "borderline_quality", label: "Quality", summary: "it does not meet the quality standards", quick: true },
+        { key: "borderline_relevancy", label: "Relevancy", summary: "it is not relevant to the site", quick: true, default: true },
+        { key: "young", label: "Young", summary: "it may feature a young character in a suggestive or explicit situation", quick: true },
+        { key: "realistic", label: "Realistic", summary: "it may be mistaken for a photograph and is suggestive or explicit", quick: true },
         { key: "other", label: "Other" },
       ]
     end
@@ -772,6 +772,8 @@ module Danbooru
         "Does not meet minimum quality standards (Compression)",
         "Does not meet minimum quality standards (Trivial or low quality edit)",
         "Does not meet minimum quality standards (Poor use of AI upscaling)",
+        "Does not meet minimum quality standards (Motion Anomalies)",
+        "Does not meet minimum quality standards (Temporal Consistency)",
         "Does not meet minimum quality standards (%OTHER_ID%)",
         "Broken/corrupted file",
         "JPG resaved as PNG",
