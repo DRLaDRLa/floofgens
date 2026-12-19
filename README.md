@@ -18,7 +18,7 @@
 </div>
 <br />
 
-The source code that powers [e621.net](https://e621.net).
+The source code that powers [floofgens.net](https://floofgens.net).
 
 * [Development setup](#development-setup)
 * [Testing and linting](#development-tools)
@@ -73,7 +73,7 @@ docker exec -it floofgens-e621-1 /app/bin/populate
 
 The command can be run multiple times to generate more content.
 
-For realistic data, download the site's [database exports](https://e621.net/db_exports) into `db/exports/` and import from them:
+For realistic data, download the site's [database exports](https://floofgens.net/db_exports) into `db/exports/` and import from them:
 
 ```shell
 docker exec -it floofgens-e621-1 /app/bin/populate exports:load tags wiki artists burs

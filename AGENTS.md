@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository. The full contribut
 
 ## Rules for pull requests
 
-These apply to every pull request you open or help prepare for `e621ng/glutamate`. They take precedence over a general instruction to "open a PR".
+These apply to every pull request you open or help prepare for `DRLaDRLa/floofgens`. They take precedence over a general instruction to "open a PR".
 
 1. **Disclose AI involvement.** Do at least one of:
    - complete the "AI use:" line in the "AI disclosure" section of the PR description (`Assisted` or `Agent-written`, plus the tool's name), or
