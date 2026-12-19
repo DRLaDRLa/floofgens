@@ -6,6 +6,18 @@ RSpec.describe PostViewCountsController do
   include_context "as member"
 
   describe "GET /post_view_counts" do
+    context "as staff" do
+      it "shows the Redis memory usage" do
+        allow(PostView).to receive(:redis_memory_usage_str).and_return("1M / 2M")
+        sign_in_as create(:admin_user)
+
+        get post_view_counts_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Redis memory usage: 1M / 2M")
+      end
+    end
+
     context "as anonymous" do
       it "renders successfully when nothing has been viewed" do
         get post_view_counts_path
@@ -39,6 +51,87 @@ RSpec.describe PostViewCountsController do
         create(:post_view_count)
         get post_view_counts_path(format: :json)
         expect(response.parsed_body.first.keys).to contain_exactly("post_id", "total_views", "index_dirty")
+      end
+
+      it "numbers the rows from 1" do
+        create(:post_view_count, total_views: 7)
+        get post_view_counts_path
+        expect(rank_cells).to eq(%w[1])
+        expect(response.parsed_body.css("td.post-views-views-row").map { |cell| cell.text.strip }).to eq(%w[7])
+      end
+
+      it "doesn't show the Redis memory usage" do
+        allow(PostView).to receive(:redis_memory_usage_str).and_return("1M / 2M")
+
+        get post_view_counts_path
+
+        expect(response.body).not_to include("Redis memory usage")
+        expect(PostView).not_to have_received(:redis_memory_usage_str)
+      end
+
+      it "rejects an invalid limit" do
+        get post_view_counts_path(format: :json), params: { limit: "abc" }
+        expect(response).to have_http_status(:gone)
+
+        get post_view_counts_path(format: :json), params: { limit: Danbooru.config.max_per_page + 1 }
+        expect(response).to have_http_status(:gone)
+      end
+
+      it "rejects an invalid page" do
+        get post_view_counts_path(format: :json), params: { page: "0" }
+        expect(response).to have_http_status(:gone)
+
+        get post_view_counts_path(format: :json), params: { page: "abc" }
+        expect(response).to have_http_status(:gone)
+      end
+
+      context "after a post was expunged" do
+        include_context "as admin"
+
+        let!(:top) { create(:post_view_count, total_views: 100) }
+        let!(:middle) { create(:post_view_count, total_views: 50) }
+        let!(:bottom) { create(:post_view_count, total_views: 10) }
+
+        it "no longer lists the post" do
+          top.post.expunge!
+
+          get post_view_counts_path(format: :json)
+
+          expect(response.parsed_body.pluck("post_id")).to eq([middle.post_id, bottom.post_id])
+        end
+
+        it "moves the posts below it up a rank" do
+          top.post.expunge!
+
+          get post_view_counts_path
+
+          expect(rank_cells).to eq(%w[1 2])
+        end
+
+        it "shows nothing when searching for the post" do
+          top.post.expunge!
+
+          get post_view_counts_path, params: { search: { post_id: top.post_id } }
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("No views found.")
+        end
+
+        it "keeps ranking the others by their own views when searching" do
+          top.post.expunge!
+
+          get post_view_counts_path, params: { search: { post_id: bottom.post_id } }
+
+          expect(rank_cells).to eq(%w[2])
+        end
+
+        it "keeps listing a post that was only soft-deleted" do
+          top.post.delete!("Test deletion reason")
+
+          get post_view_counts_path(format: :json)
+
+          expect(response.parsed_body.pluck("post_id")).to eq([top.post_id, middle.post_id, bottom.post_id])
+        end
       end
 
       it "paginates" do
