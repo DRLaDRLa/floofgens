@@ -9,6 +9,18 @@ require "rails_helper"
 RSpec.describe PostDisapproval do
   include_context "as member"
 
+  before do
+    allow(Danbooru.config.custom_configuration).to receive(:post_disapproval_reasons).and_return(
+      [
+        { key: "borderline_quality", label: "Borderline Quality", summary: "it does not meet the quality standards", quick: true },
+        { key: "borderline_relevancy", label: "Borderline Relevancy", summary: "it is not relevant to the site", quick: true, default: true },
+        { key: "potential_piracy", label: "Potential Piracy", summary: "it may be pirated content" },
+        { key: "ai_generated", label: "AI Generated", summary: "it may be AI generated" },
+        { key: "other", label: "Other" },
+      ],
+    )
+  end
+
   # -------------------------------------------------------------------------
   # reason — inclusion
   # -------------------------------------------------------------------------
