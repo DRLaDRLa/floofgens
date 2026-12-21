@@ -1019,4 +1019,85 @@ RSpec.describe "OIDC endpoints" do
       end
     end
   end
+
+  describe "id_token email claim scope gating" do
+    let(:password) { "hexerade" }
+    let(:redirect) { "http://localhost/cb" }
+    let(:owner)    { create(:user, oauth_applications_beta: true) }
+    let(:user) do
+      create(:user, email: "token-scoped@example.com").tap do |u|
+        u.update_columns(email_verification_key: nil)
+      end
+    end
+    let(:oauth_app) do
+      Doorkeeper::Application.create!(
+        name: "id-token-email-test",
+        redirect_uri: redirect,
+        scopes: "openid profile email",
+        confidential: true,
+        owner: owner,
+      )
+    end
+    let(:verifier)  { SecureRandom.urlsafe_base64(64).delete("=")[0, 64] }
+    let(:challenge) { Base64.urlsafe_encode64(Digest::SHA256.digest(verifier), padding: false) }
+    let(:pubkey)    { OidcSigningKey.private_key.public_key }
+
+    before { make_session(user, password) }
+
+    def exchange_for_id_token(scopes:)
+      Doorkeeper::AccessToken.create!(
+        application: oauth_app,
+        resource_owner_id: user.id,
+        scopes: scopes,
+      )
+
+      get "/oauth/authorize?" + {
+        response_type: "code",
+        client_id: oauth_app.uid,
+        redirect_uri: redirect,
+        scope: scopes,
+        state: "s",
+        code_challenge: challenge,
+        code_challenge_method: "S256",
+        nonce: "n",
+      }.to_query
+
+      code = response.location[/code=([^&]+)/, 1]
+      expect(code).to be_present
+
+      post "/oauth/token", params: {
+        grant_type: "authorization_code",
+        code: code,
+        redirect_uri: redirect,
+        client_id: oauth_app.uid,
+        client_secret: oauth_app.plaintext_secret,
+        code_verifier: verifier,
+      }
+      expect(response).to have_http_status(:ok)
+
+      id_token = response.parsed_body["id_token"]
+      expect(id_token).to be_present
+      payload, = JWT.decode(id_token, pubkey, true, algorithm: "RS256")
+      payload
+    end
+
+    it "includes email in the id_token when the email scope is granted" do
+      payload = exchange_for_id_token(scopes: "openid email")
+      expect(payload["email"]).to eq(user.email)
+      expect(payload).not_to have_key("email_verified")
+    end
+
+    it "omits email from the id_token when the email scope is not granted" do
+      payload = exchange_for_id_token(scopes: "openid profile")
+      expect(payload).not_to have_key("email")
+      expect(payload).not_to have_key("email_verified")
+      expect(payload["sub"]).to eq(user.id.to_s)
+    end
+
+    it "omits email from the id_token when the user has no email" do
+      user.update_columns(email: "", email_verification_key: nil)
+      payload = exchange_for_id_token(scopes: "openid email")
+      expect(payload).not_to have_key("email")
+    end
+  end
 end

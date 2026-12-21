@@ -86,7 +86,7 @@ Doorkeeper::OpenidConnect.configure do
       flags.select { |flag| resource_owner.send("#{flag}?") }
     end
 
-    normal_claim :email do |resource_owner|
+    normal_claim :email, response: %i[id_token user_info] do |resource_owner|
       resource_owner.email
     end
 
