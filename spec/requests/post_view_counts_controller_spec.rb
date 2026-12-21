@@ -53,6 +53,12 @@ RSpec.describe PostViewCountsController do
         expect(response.parsed_body.first.keys).to contain_exactly("post_id", "total_views", "index_dirty")
       end
 
+      it "returns only the expected JSON fields for a search" do
+        view = create(:post_view_count)
+        get post_view_counts_path(format: :json, params: { search: { post_id: view.post.id } })
+        expect(response.parsed_body.first.keys).to contain_exactly("rank", "post_id", "total_views", "index_dirty")
+      end
+
       it "numbers the rows from 1" do
         create(:post_view_count, total_views: 7)
         get post_view_counts_path
@@ -221,7 +227,7 @@ RSpec.describe PostViewCountsController do
           get post_view_counts_path(format: :json), params: { search: { post_id: middle.post_id } }
 
           expect(response).to have_http_status(:ok)
-          expect(response.parsed_body).to eq([{ "post_id" => middle.post_id, "total_views" => 50, "index_dirty" => false }])
+          expect(response.parsed_body).to eq([{ "rank" => 2, "post_id" => middle.post_id, "total_views" => 50, "index_dirty" => false }])
         end
 
         it "shows nothing for a post that was never viewed" do
