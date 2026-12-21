@@ -32,4 +32,24 @@ RSpec.describe Wrapped::UserBlacklist do
     expect(match?("# a\n\nscore:<0\nfav:someone", "a")).to be false
     expect(match?("a* ", "abc")).to be false
   end
+
+  it "matches protected: lines with optional whitespace and case-insensitively" do
+    expect(match?("protected: a", "a")).to be true
+    expect(match?("Protected:a -b", "a")).to be true
+    expect(match?("protected:a -b", "a b")).to be false
+    expect(match?("  PROTECTED:   -rating:s", "a", "q")).to be true
+    expect(match?("protected: ~a ~b", "b")).to be true
+    expect(match?("protected: a # comment", "a")).to be true
+  end
+
+  it "ignores empty protected: lines, commented-out protected: lines, and unsupported protected metatags" do
+    expect(match?("protected:", "a")).to be false
+    expect(match?("protected:   ", "a")).to be false
+    expect(match?("protected: # a", "a")).to be false
+    expect(match?("# protected: a", "a")).to be false
+    expect(match?("protected: -a", "b")).to be false
+    expect(match?("protected: score:<0", "a")).to be false
+    expect(match?("protected: protected: a", "a")).to be false
+    expect(match?("a protected: b", "a b")).to be false
+  end
 end

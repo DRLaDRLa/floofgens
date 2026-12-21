@@ -30,7 +30,7 @@ module Wrapped
     private
 
     def parse(line)
-      line = line.sub(/#.*/, "").strip.downcase
+      line = line.sub(/#.*/, "").strip.downcase.sub(/\Aprotected:\s*/, "")
       return nil if line.empty?
 
       parsed = Line.new([], [], [], nil)
