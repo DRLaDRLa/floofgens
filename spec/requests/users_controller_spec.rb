@@ -21,6 +21,66 @@ RSpec.describe UsersController do
         expect(response).to redirect_to(user_path(id: user.name))
       end
     end
+
+    describe "sortable list" do
+      include_context "with index sort links", "ul"
+
+      let!(:listed) { create(:user) }
+
+      it_behaves_like "a sortable index list",
+                      path: :users_path,
+                      sorts: UsersHelper::USER_INDEX_SORTS,
+                      filter: { name_matches: "listed*" },
+                      sort: { column: :joined, order: "id_desc", reversed: "id_asc" }
+
+      it "renders the user's counts and level, without the admin columns" do
+        get users_path
+        page = response.parsed_body
+        item = page.at_css("li#user-#{listed.id}.user-list-item")
+        expect(item.at_css(".ul-name").text).to include(listed.pretty_name)
+        expect(item.at_css(".ul-level").text).to include(listed.level_string)
+        expect(page.css(".ul-email, .ul-ip, .ul-edit")).to be_empty
+      end
+
+      it "shows the admin columns to admins" do
+        sign_in_as create(:admin_user)
+        get users_path
+        page = response.parsed_body
+        expect(page.at_css(".user-list-admin")).not_to be_nil
+        expect(page.at_css("li#user-#{listed.id} .ul-email").text).to include(listed.email.to_s)
+        expect(page.at_css("li#user-#{listed.id} .ul-edit a")["href"]).to eq(edit_staff_user_path(listed))
+      end
+
+      it "marks the joined column as sorted by default, and its link reverses the order" do
+        get users_path
+        expect(sorted(:joined)).to eq("descending")
+        expect(sort_link_order(:joined)).to eq("id_asc")
+      end
+
+      it "marks no column for the search form's other orders" do
+        get users_path, params: { search: { order: "name" } }
+        expect(sort_link(:joined)["aria-current"]).to be_nil
+        expect(sort_link_order(:joined)).to eq("id_desc")
+      end
+
+      it "does not count every user when the list is only sorted" do
+        get users_path, params: { search: { order: "id_asc" } }
+        expect(controller.instance_variable_get(:@users).total_count).to eq(Danbooru::Paginator::BaseExtension::UNCOUNTED_TOTAL)
+      end
+
+      it "denies a member searching by email or IP, which only admins can, before anything is counted" do
+        sign_in_as create(:user)
+        get users_path, params: { search: { email_matches: "*@example.com", ip_addr: "127.0.0.1" } }
+        expect(response).to have_http_status(:forbidden)
+        expect(controller.instance_variable_get(:@users)).to be_nil
+      end
+
+      it "counts the users when an admin searches by email" do
+        sign_in_as create(:admin_user)
+        get users_path, params: { search: { email_matches: listed.email } }
+        expect(controller.instance_variable_get(:@users).total_count).to eq(1)
+      end
+    end
   end
 
   # ---------------------------------------------------------------------------
