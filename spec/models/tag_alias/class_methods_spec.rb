@@ -145,6 +145,48 @@ RSpec.describe TagAlias do
       expect(result).to include("new_tag")
       expect(result).to include("unrelated_tag")
     end
+
+    it "preserves and normalizes the protected: prefix when aliasing blacklist queries" do
+      expect(TagAlias.to_aliased_query("protected: old_tag", blacklist: true)).to eq("protected: new_tag")
+      expect(TagAlias.to_aliased_query("Protected:old_tag", blacklist: true)).to eq("protected: new_tag")
+      expect(TagAlias.to_aliased_query("  PROTECTED:   old_tag", blacklist: true)).to eq("protected: new_tag")
+    end
+
+    it "does not treat protected: as a prefix by default" do
+      prefix = TagCategory::MAPPING.keys.first
+      expect(TagAlias.to_aliased_query("protected:old_tag")).to eq("protected:old_tag")
+      expect(TagAlias.to_aliased_query("protected:#{prefix}:old_tag")).to eq("protected:#{prefix}:old_tag")
+      expect(TagAlias.to_aliased_query("protected:")).to eq("protected:")
+    end
+
+    it "strips tag-type prefixes after the protected: prefix in blacklist queries" do
+      prefix = TagCategory::MAPPING.keys.first
+      expect(TagAlias.to_aliased_query("protected:#{prefix}:old_tag", blacklist: true)).to eq("protected: new_tag")
+      expect(TagAlias.to_aliased_query("protected: #{prefix}:old_tag", blacklist: true)).to eq("protected: new_tag")
+      expect(TagAlias.to_aliased_query("protected: -#{prefix}:old_tag", blacklist: true)).to eq("protected: -new_tag")
+    end
+
+    it "preserves modifiers and inline comments on protected: lines" do
+      expect(TagAlias.to_aliased_query("protected: -old_tag ~unrelated_tag # note", comments: true, blacklist: true))
+        .to eq("protected: -new_tag ~unrelated_tag # note")
+      expect(TagAlias.to_aliased_query("protected: -old_tag ~unrelated_tag # note", blacklist: true))
+        .to eq("protected: -new_tag ~unrelated_tag")
+    end
+
+    it "keeps unprotected and protected versions of the same line separate" do
+      expect(TagAlias.to_aliased_query("old_tag\nprotected: old_tag", blacklist: true)).to eq("new_tag\nprotected: new_tag")
+    end
+
+    it "drops a bare protected: line and handles protected: with only a comment" do
+      expect(TagAlias.to_aliased_query("protected:", blacklist: true)).to eq("")
+      expect(TagAlias.to_aliased_query("protected:   ", blacklist: true)).to eq("")
+      expect(TagAlias.to_aliased_query("protected: # note", blacklist: true)).to eq("")
+      expect(TagAlias.to_aliased_query("protected: # note", comments: true, blacklist: true)).to eq("protected: # note")
+    end
+
+    it "strips only a single leading protected: prefix" do
+      expect(TagAlias.to_aliased_query("protected: protected: old_tag", blacklist: true)).to eq("protected: protected: new_tag")
+    end
   end
 
   # ---------------------------------------------------------------------------

@@ -111,6 +111,18 @@ RSpec.describe TagBatchJob do
         expect(user_without.reload.blacklisted_tags).to include("unrelated_tag")
       end
     end
+
+    context "when users have the antecedent in a protected: line" do
+      let!(:user_with_protected) do
+        create(:user).tap { |u| u.update_column(:blacklisted_tags, "protected:old_tag # note") }
+      end
+
+      before { job.migrate_blacklists("old_tag", "new_tag") }
+
+      it "replaces the antecedent and preserves the normalized protected: prefix and comment" do
+        expect(user_with_protected.reload.blacklisted_tags).to eq("protected: new_tag # note")
+      end
+    end
   end
 
   describe "index reconciliation" do

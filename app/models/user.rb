@@ -565,7 +565,7 @@ class User < ApplicationRecord
 
   module BlacklistMethods
     def normalize_blacklisted_tags
-      self.blacklisted_tags = TagAlias.to_aliased_query(blacklisted_tags, comments: true) if blacklisted_tags.present?
+      self.blacklisted_tags = TagAlias.to_aliased_query(blacklisted_tags, comments: true, blacklist: true) if blacklisted_tags.present?
     end
 
     def normalize_favorite_tags
@@ -582,7 +582,7 @@ class User < ApplicationRecord
 
     def is_blacklisting_user?(user)
       return false if blacklisted_tags.blank?
-      bltags = blacklisted_tags.split("\n").map(&:downcase)
+      bltags = blacklisted_tags.split("\n").map { |line| line.downcase.sub(/\A\s*protected:\s*/, "") }
       strings = %W[user:#{user.name.downcase} user:!#{user.id} username:#{user.name.downcase} userid:#{user.id}]
       strings.any? { |str| bltags.include?(str) }
     end
