@@ -32,8 +32,9 @@
             </td>
             <td class="post-views-post-row">
               <div class="flex-wrapper">
-                <%= post.nil? ? view.post_id : render(PostThumbnailComponent.new(post: post)) %></td>
+                <%= post.nil? ? view.post_id : render(PostThumbnailComponent.new(post: post)) %>
               </div>
+            </td>
             <td class="post-views-views-row"><%= number_with_delimiter view.total_views %></td>
             <td><%= post_view_tags(post) %></td>
           </tr>
