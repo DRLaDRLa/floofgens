@@ -3,7 +3,9 @@
 class DmailsController < ApplicationController
   respond_to :html
   respond_to :json, except: %i[new create]
-  before_action :member_only
+  # "Blocked and above": banned users keep access to their messages.
+  # Who they can write to is enforced in `Dmail#recipient_accepts_dmails`.
+  before_action :blocked_only
 
   def index
     if params[:folder] && params[:set_default_folder]
