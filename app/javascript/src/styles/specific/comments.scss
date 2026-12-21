@@ -76,6 +76,10 @@ div#c-comments {
 
 div#c-comments {
   div#a-index {
+    div.filtered-comments-toggle {
+      margin: 0.5rem 0 1rem;
+    }
+
     .comment-post {
       border-left: 0.25rem solid theme.color("dtext-section");
       background: theme.color("section-lighten-5");
