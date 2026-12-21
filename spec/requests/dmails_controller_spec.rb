@@ -773,4 +773,112 @@ RSpec.describe DmailsController do
       end
     end
   end
+
+  # ---------------------------------------------------------------------------
+  # Banned users (see issue #2989)
+  # ---------------------------------------------------------------------------
+
+  describe "as a banned user" do
+    let(:banned) { create(:user) }
+    let!(:ban) { create(:ban, user: banned) }
+    let!(:received) { create(:dmail, from: janitor, to: banned) }
+
+    context "when the ban does not prevent login" do
+      before { sign_in_as banned.reload }
+
+      it "lists messages" do
+        get dmails_path
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(received.title)
+      end
+
+      it "shows a message, marks it as read, and hides the report link" do
+        get dmail_path(received)
+        expect(response).to have_http_status(:ok)
+        expect(received.reload.is_read).to be true
+        expect(response.body).not_to include("qtype=dmail")
+      end
+
+      it "returns 403 for messages owned by someone else" do
+        get dmail_path(dmail)
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it "marks a message as read" do
+        put mark_as_read_dmail_path(received)
+        expect(received.reload.is_read).to be true
+      end
+
+      it "marks a message as unread" do
+        received.update_columns(is_read: true)
+        put mark_as_unread_dmail_path(received)
+        expect(received.reload.is_read).to be false
+      end
+
+      it "marks all messages as read" do
+        put mark_all_as_read_dmails_path
+        expect(received.reload.is_read).to be true
+        expect(banned.reload.unread_dmail_count).to eq(0)
+      end
+
+      it "deletes a message" do
+        delete dmail_path(received)
+        expect(received.reload.is_deleted).to be true
+      end
+
+      it "bulk-deletes messages" do
+        put bulk_delete_dmails_path, params: { ids: [received.id] }
+        expect(received.reload.is_deleted).to be true
+      end
+
+      it "explains the recipient restriction on the compose page" do
+        get new_dmail_path(respond_to_id: received.id)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("can only send messages to staff members")
+      end
+
+      it "sends messages to staff" do
+        expect do
+          post dmails_path, params: { dmail: { title: "Hello", body: "Body.", to_name: janitor.name } }
+        end.to change(Dmail, :count).by(2)
+      end
+
+      it "does not send messages to non-staff users" do
+        expect do
+          post dmails_path, params: { dmail: { title: "Hello", body: "Body.", to_name: recipient.name } }
+        end.not_to change(Dmail, :count)
+        expect(response.body).to include("You may only message staff members")
+      end
+
+      it "only offers to message staff on user profiles" do
+        get user_path(janitor)
+        expect(response.body).to include("Send message")
+        get user_path(recipient)
+        expect(response.body).not_to include("Send message")
+      end
+    end
+
+    it "returns 403 when the account is not verified" do
+      banned.reload.mark_unverified!
+      sign_in_as banned
+      get dmails_path
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    # These use a real login, since `sign_in_as` bypasses the ban check in SessionLoader.
+    context "with a real session" do
+      before { make_session(banned.reload, "hexerade") }
+
+      it "allows access when the ban does not prevent login" do
+        get dmails_path
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "returns 401 when the ban prevents login" do
+        ban.update_columns(ban_flags: Ban.flag_value_for("prevent_login"))
+        get dmails_path
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+  end
 end

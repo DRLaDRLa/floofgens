@@ -177,6 +177,10 @@ class Dmail < ApplicationRecord
     end
     return true if from_id == User.system.id
     return true if from.is_staff?
+    if from.is_restricted? && !to.is_staff?
+      errors.add(:to_name, "is not a valid recipient while you are banned. You may only message staff members")
+      return false
+    end
     if to.disable_user_dmails
       errors.add(:to_name, "has disabled DMails")
       return false
