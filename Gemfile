@@ -9,14 +9,14 @@ gem "dotenv", "3.2.0", require: "dotenv/load"
 
 ### Framework
 gem "rails", "8.1.4.1"
-gem "bootsnap", "1.26.2"
+gem "bootsnap", "1.27.0"
 gem "rack-cors", "3.0.0"
 gem "rails-settings-cached", "2.10.0"
 gem "request_store", "1.7.0"
 gem "responders", "3.2.1"
 # Nothing depends on these since rdoc 8; unpinned, Ruby's older bundled psych/stringio would load instead
-gem "psych", "5.5.3"
-gem "stringio", "3.2.0"
+gem "psych", "5.5.5"
+gem "stringio", "3.2.3"
 # Bundled (not default) gem since Ruby 3.4, so it must be declared; used by script/audit_*.rb
 gem "csv", "3.3.7"
 
@@ -73,7 +73,7 @@ gem "faraday-follow_redirects", "0.5.0"
 gem "faraday-retry", "2.4.0"
 
 ### Monitoring
-gem "datadog", "2.49.0", require: "datadog/auto_instrument"
+gem "datadog", "2.50.0", require: "datadog/auto_instrument"
 
 group :production do
   gem "pitchfork", "0.19.0"
@@ -89,14 +89,14 @@ group :development, :test do
   gem "rspec-rails", "8.1.0", require: false
   gem "rspec-sidekiq", "5.3.0", require: false
   gem "simplecov", "1.3.2", require: false
-  gem "webmock", "5.1.0", require: false
+  gem "webmock", "5.1.1", require: false
 
   # Used by both tests and db/populate.rb
   gem "faker", "3.8.0", require: false
 end
 
 group :development do
-  gem "debug", "1.11.2", require: false
+  gem "debug", "1.12.0", require: false
   gem "bundler-audit", "0.9.3", require: false
 
   ### Linting
