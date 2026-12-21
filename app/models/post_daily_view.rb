@@ -6,6 +6,31 @@ class PostDailyView < ApplicationRecord
   validates :viewed_on, presence: true, uniqueness: { scope: [:post_id] }
   validates :view_count, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
+  scope :for_day_ranked, ->(day) {
+    from(
+      sanitize_sql([
+        <<~SQL.squish,
+          (SELECT counts.*, COALESCE(capped.rank, :max_rank + 1) AS rank
+          FROM "post_daily_views" AS counts
+          LEFT JOIN (
+            SELECT top.post_id, ROW_NUMBER() OVER (ORDER BY top.view_count DESC, top.post_id DESC) AS rank
+            FROM (
+              SELECT post_id, view_count
+              FROM "post_daily_views"
+              WHERE viewed_on = :day
+              ORDER BY view_count DESC, post_id DESC
+              LIMIT :max_rank
+            ) AS top
+          ) AS capped ON capped.post_id = counts.post_id
+          WHERE viewed_on = :day) AS "post_daily_views"
+        SQL
+        {
+          day: day.to_date,
+          max_rank: PostView.max_rank,
+        },
+      ]),
+    )
+  }
   scope :for_day_and_post_ranked, ->(day, post_id) {
     from(
       sanitize_sql([
@@ -43,6 +68,10 @@ class PostDailyView < ApplicationRecord
 
     if params[:post_id].present?
       q = q.where(post_id: params[:post_id].to_i)
+    end
+
+    if params[:post_tags_match].present?
+      q = q.where(post_id: Post.tag_match_sql(params[:post_tags_match]))
     end
 
     q.order(view_count: :desc, post_id: :desc)

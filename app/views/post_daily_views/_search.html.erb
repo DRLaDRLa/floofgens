@@ -1,4 +1,5 @@
 <%= form_search(path: post_daily_views_path, exclude_default_fields: %i[id created_at updated_at]) do |f| %>
   <%= f.input :post_id, label: "Post ID" %>
+  <%= f.input :post_tags_match, label: "Tags", autocomplete: "tag-query" %>
   <%= hidden_field_tag :day, params[:day] %>
 <% end %>
