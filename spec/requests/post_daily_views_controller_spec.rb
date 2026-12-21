@@ -37,6 +37,12 @@ RSpec.describe PostDailyViewsController do
         expect(response.parsed_body.first.keys).to contain_exactly("post_id", "viewed_on", "view_count")
       end
 
+      it "returns only the expected JSON fields for a search" do
+        view = create(:post_daily_view, viewed_on: today)
+        get post_daily_views_path(format: :json, params: { search: { post_id: view.post.id } })
+        expect(response.parsed_body.first.keys).to contain_exactly("rank", "post_id", "viewed_on", "view_count")
+      end
+
       it "returns only the requested day" do
         wanted = create(:post_daily_view, viewed_on: today - 1)
         create(:post_daily_view, viewed_on: today)
@@ -268,7 +274,7 @@ RSpec.describe PostDailyViewsController do
           get post_daily_views_path(format: :json), params: { search: { post_id: middle.post_id } }
 
           expect(response).to have_http_status(:ok)
-          expect(response.parsed_body).to eq([{ "post_id" => middle.post_id, "viewed_on" => today.to_s, "view_count" => 50 }])
+          expect(response.parsed_body).to eq([{ "rank" => 2, "post_id" => middle.post_id, "viewed_on" => today.to_s, "view_count" => 50 }])
         end
 
         it "shows nothing for a post that wasn't viewed on that day" do
