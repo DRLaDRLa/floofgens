@@ -142,6 +142,28 @@ RSpec.describe Dmail do
       CurrentUser.user = janitor
       expect(record).to be_valid
     end
+
+    context "when the sender is banned" do
+      let(:sender) { create(:banned_user) }
+
+      it "is valid when the recipient is staff" do
+        expect(make(to: create(:staff_user))).to be_valid
+      end
+
+      it "is invalid when the recipient is a member" do
+        record = make
+        expect(record).not_to be_valid
+        expect(record.errors[:to_name]).to include(/You may only message staff members/)
+      end
+
+      it "is invalid when the recipient is former staff" do
+        expect(make(to: create(:former_staff_user))).not_to be_valid
+      end
+
+      it "is invalid when the recipient is the sender" do
+        expect(make(to: sender)).not_to be_valid
+      end
+    end
   end
 
   # ---------------------------------------------------------------------------
