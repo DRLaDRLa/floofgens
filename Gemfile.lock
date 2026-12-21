@@ -84,9 +84,9 @@ GEM
     ast (2.4.3)
     base64 (0.3.0)
     bcrypt (3.1.22)
-    bigdecimal (4.1.3)
+    bigdecimal (4.1.4)
     blueprinter (1.3.0)
-    bootsnap (1.26.2)
+    bootsnap (1.27.0)
       msgpack (~> 1.5)
     builder (3.3.0)
     bundler-audit (0.9.3)
@@ -106,16 +106,16 @@ GEM
     csv (3.3.7)
     dalli (3.2.17)
       logger
-    datadog (2.49.0)
+    datadog (2.50.0)
       cgi
-      datadog-ruby_core_source (~> 3.5, >= 3.5.6)
-      libdatadog (~> 48.0.0.1.1)
-      libddwaf (~> 1.30.0.1.0)
+      datadog-ruby_core_source (~> 3.5, >= 3.5.8)
+      libdatadog (~> 52.0.0.0.0)
+      libddwaf (~> 2.0.1.1.0)
       logger
       msgpack
-    datadog-ruby_core_source (3.5.6)
-    date (3.7.0)
-    debug (1.11.2)
+    datadog-ruby_core_source (3.5.8)
+    date (3.7.1)
+    debug (1.12.0)
       irb (~> 1.10)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
@@ -168,7 +168,7 @@ GEM
       raabro (~> 1.4)
     globalid (1.4.0)
       activesupport (>= 6.1)
-    hashdiff (1.3.0)
+    hashdiff (2.0.0)
     herb (0.11.2)
     herb (0.11.2-aarch64-linux-musl)
     herb (0.11.2-x86_64-linux-gnu)
@@ -185,14 +185,14 @@ GEM
     jwt (3.3.1)
       base64
     language_server-protocol (3.17.0.6)
-    libdatadog (48.0.0.1.1)
-    libdatadog (48.0.0.1.1-aarch64-linux)
-    libdatadog (48.0.0.1.1-x86_64-linux)
-    libddwaf (1.30.0.1.0)
+    libdatadog (52.0.0.0.0)
+    libdatadog (52.0.0.0.0-aarch64-linux)
+    libdatadog (52.0.0.0.0-x86_64-linux)
+    libddwaf (2.0.1.1.0)
       ffi (~> 1.0)
-    libddwaf (1.30.0.1.0-aarch64-linux)
+    libddwaf (2.0.1.1.0-aarch64-linux)
       ffi (~> 1.0)
-    libddwaf (1.30.0.1.0-x86_64-linux)
+    libddwaf (2.0.1.1.0-x86_64-linux)
       ffi (~> 1.0)
     lint_roller (1.1.0)
     listen (3.10.1)
@@ -272,7 +272,7 @@ GEM
       prettyprint
     prettyprint (0.2.1)
     prism (1.9.0)
-    psych (5.5.3)
+    psych (5.5.5)
       date
       stringio
     public_suffix (7.1.0)
@@ -350,14 +350,14 @@ GEM
     redis-client (0.31.0)
       connection_pool
     regexp_parser (2.13.4)
-    reline (0.7.0)
-      io-console (~> 0.5)
+    reline (0.8.0)
+      io-console (~> 0.9)
     request_store (1.7.0)
       rack (>= 1.4)
     responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
-    rexml (3.4.7)
+    rexml (3.4.8)
     rotp (6.4.0)
     rqrcode (3.2.0)
       chunky_png (~> 1.0)
@@ -451,7 +451,7 @@ GEM
     simplecov (1.3.2)
     sitemap_generator (7.1.1)
       builder (~> 3.0)
-    stringio (3.2.0)
+    stringio (3.2.3)
     thor (1.5.0)
     timeout (0.6.1)
     tsort (0.2.0)
@@ -476,11 +476,11 @@ GEM
       mutex_m
       rack-proxy (>= 0.6.1)
       zeitwerk (~> 2.2)
-    webmock (5.1.0)
+    webmock (5.1.1)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
       diff-lcs (>= 1.3, < 3)
-      hashdiff (>= 0.4.0, < 2.0.0)
+      hashdiff (>= 0.4.0, < 3)
     websocket-driver (0.9.2)
       base64
       websocket-extensions (>= 0.2.0)
@@ -498,12 +498,12 @@ DEPENDENCIES
   addressable (= 2.10.0)
   bcrypt (= 3.1.22)
   blueprinter (= 1.3.0)
-  bootsnap (= 1.26.2)
+  bootsnap (= 1.27.0)
   bundler-audit (= 0.9.3)
   csv (= 3.3.7)
   dalli (= 3.2.17)
-  datadog (= 2.49.0)
-  debug (= 1.11.2)
+  datadog (= 2.50.0)
+  debug (= 1.12.0)
   diffy (= 3.4.4)
   doorkeeper (= 5.9.10)
   doorkeeper-openid_connect (= 2.1.1)
@@ -524,7 +524,7 @@ DEPENDENCIES
   parallel_tests (= 5.9.0)
   pg (= 1.7.1)
   pitchfork (= 0.19.0)
-  psych (= 5.5.3)
+  psych (= 5.5.5)
   puma (= 8.2.0)
   rack-cors (= 3.0.0)
   rack-mini-profiler (= 5.0.2)
@@ -552,10 +552,10 @@ DEPENDENCIES
   simple_form (= 5.4.1)
   simplecov (= 1.3.2)
   sitemap_generator (= 7.1.1)
-  stringio (= 3.2.0)
+  stringio (= 3.2.3)
   view_component (= 4.25.0)
   vite_rails (= 3.11.1)
-  webmock (= 5.1.0)
+  webmock (= 5.1.1)
   zxcvbn-ruby (= 2.0.1)
 
 CHECKSUMS
@@ -576,9 +576,9 @@ CHECKSUMS
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   bcrypt (3.1.22) sha256=1f0072e88c2d705d94aff7f2c5cb02eb3f1ec4b8368671e19112527489f29032
-  bigdecimal (4.1.3) sha256=61ebe1e5e559bdc3cc6f2c0ee7f427321fc838f59611c294356eb04d6e21cf66
+  bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
   blueprinter (1.3.0) sha256=a89b68d97b8d7157e4657750c17aa1ab9f04af58a68b89257d127f973cf8720c
-  bootsnap (1.26.2) sha256=f0d749dcda6bf5e3d324bc7e126009b2127d2b83db74273d8ded3b4c8e322bb7
+  bootsnap (1.27.0) sha256=f36ce46cec20832af8b3896da403e26d5784dd744bc9491a94f9e32f3920405e
   builder (3.3.0) sha256=497918d2f9dca528fdca4b88d84e4ef4387256d984b8154e9d5d3fe5a9c8835f
   bundler (4.0.23) sha256=407ba8a1d928f412847f819aa5f8b6aef7c59fb51feb517112af8a165487287b
   bundler-audit (0.9.3) sha256=81c8766c71e47d0d28a0f98c7eed028539f21a6ea3cd8f685eb6f42333c9b4e9
@@ -591,10 +591,10 @@ CHECKSUMS
   cronex (0.15.0) sha256=21c794e085fad2951c4f2e279f440340a35ba2297e0b738f22f263f69fbe2186
   csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
   dalli (3.2.17) sha256=3c4d119e7a69297e1c607dc23313db926f88b03cea97c6623aa179cab076db70
-  datadog (2.49.0) sha256=11778aa6c7077480c13724b7ab8dff47036e11c9f15efcc609e763c5a709f4d5
-  datadog-ruby_core_source (3.5.6) sha256=07d8909b9314af709da80966cf7e160da19ca1c396a8f45d175615f675a89569
-  date (3.7.0) sha256=8676f1f164308c4c8f93d7123559f3b7ac05663e91d19787b1b511d7fa78cbd0
-  debug (1.11.2) sha256=8f124b8f1811a1f02b28087fea6febd663176311ff378e148fbdffbcf001b894
+  datadog (2.50.0) sha256=8508ec79753cdbc8735e8667acef3478f6d6163b80f95f112972e196e1c4a221
+  datadog-ruby_core_source (3.5.8) sha256=66734ef97bda26e5b0fba22b174e595733afa4b93b45049ab7dcf17dac839507
+  date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+  debug (1.12.0) sha256=5d59f4a5469958b112acf597219fad6ea9cf9283ed478723bd481369c8ee90ca
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
   diffy (3.4.4) sha256=79384ab5ca82d0e115b2771f0961e27c164c456074bd2ec46b637ebf7b6e47e3
   doorkeeper (5.9.10) sha256=6345423418223edb196d1609dc31165315e40b96945ab2c77850b98eea3f1375
@@ -621,7 +621,7 @@ CHECKSUMS
   ffi (1.17.4-x86_64-linux-musl) sha256=3fdf9888483de005f8ef8d1cf2d3b20d86626af206cbf780f6a6a12439a9c49e
   fugit (1.14.0) sha256=e311a9cc85a54bb67649df45060e721282a1e2c8ebad40e41874a3a7d576f37e
   globalid (1.4.0) sha256=037f12fbf1d9d7a014d501c2d5c77356fd4ddd96d7a7991d6700bba96706f427
-  hashdiff (1.3.0) sha256=0b6724b8f3fef3961acc09489b175698ce0b7fd22c9cc5aa559d280cc6b65649
+  hashdiff (2.0.0) sha256=2cb12ed1740f3c4a8047ded55aa01772532d6d5d09724f2797fbd50ad568596d
   herb (0.11.2) sha256=926f16b6c552a077755f686d30f795db049a5596814a0dfd8133cbe36be787ba
   herb (0.11.2-aarch64-linux-musl) sha256=0b41e988a6c81cb05cacfb3a5444d729fb1c41970bfe594fbdc91319376ce8cc
   herb (0.11.2-x86_64-linux-gnu) sha256=2627fe909e7e6b0548926573d87a2e12b6d65bc85964832d34abf5ba165bfc37
@@ -632,12 +632,12 @@ CHECKSUMS
   json (3.3.0) sha256=94cf56d788d6c3f7728e8e8d8d1a33f6423f8497a65239c0710dd6a3320f4a0a
   jwt (3.3.1) sha256=d3f8f74f2a4ba373e0ebf6b756858567a6ce4d2fd150c126f91b82bd1f924d03
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
-  libdatadog (48.0.0.1.1) sha256=7e1ee34cd7768ea6a20437b9e0f61bcf77f3e832bad1195dc52c694b3c1e42b1
-  libdatadog (48.0.0.1.1-aarch64-linux) sha256=af90bef273927e274a341570550318ff4c11ce47d16f2aa53d971da6e6681ba1
-  libdatadog (48.0.0.1.1-x86_64-linux) sha256=06a776ae896e148cf57fd8f4a1ae1db19f0769f85110b542e41a7ba5a9de9aa3
-  libddwaf (1.30.0.1.0) sha256=331632114ef21cc2538d93335ad0b1a6f37de448b5ce9d091a690eec321308d3
-  libddwaf (1.30.0.1.0-aarch64-linux) sha256=c36650249bbbcaf81f0a0715e021d3db37fb1df989390f2744f445d1032d4314
-  libddwaf (1.30.0.1.0-x86_64-linux) sha256=5cd88c67ed8703cdc9878e089e4eea679d3825cec18de2a9b6093e489fa900eb
+  libdatadog (52.0.0.0.0) sha256=c3ac28b6e18ce5a285eabb9ef63612a60da544500129ee20933f557da770818c
+  libdatadog (52.0.0.0.0-aarch64-linux) sha256=f94481b999bd15bf733646e8a7f0ca7f186a94cc6596e676937282c69497b76b
+  libdatadog (52.0.0.0.0-x86_64-linux) sha256=a00b58379931dd9c52477f3a51fd2540d7ae5171281a82aba70f127a6a325bc4
+  libddwaf (2.0.1.1.0) sha256=8d2c103c94506cf659c1cdec2e65fc41bdb7d5ad3f9eb5fffb31dd00b5092a59
+  libddwaf (2.0.1.1.0-aarch64-linux) sha256=b022ee27adad8e008cd31952fb53a9a1ceebc64ea6353615b540bb0148ce3128
+  libddwaf (2.0.1.1.0-x86_64-linux) sha256=f597ef45753764fc3412305d0f654479390c1dacccd9ef0328b104e3f6d45635
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
   listen (3.10.1) sha256=4c3f32855657f348747da4dd2372ff3790d90a6b1d3e4f21a3706adb2d04783c
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
@@ -679,7 +679,7 @@ CHECKSUMS
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
   prettyprint (0.2.1) sha256=d555d57ea6d7cf001d4774b693546a6bd88bec1e778ddffb5c60b68ceec4b7d4
   prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85
-  psych (5.5.3) sha256=25269280aa07352173825e473fe9f8e6f4c5c9f7e0fdf39e22e2ddd6a707487a
+  psych (5.5.5) sha256=d5ede8f0b49d8793e0402ddff343dbe891304a98073ddecad03c4117920ae885
   public_suffix (7.1.0) sha256=065ce917c650e71ed3b79f29f950cc64bcec8bf360baf664e0d850a8f3d79db9
   puma (8.2.0) sha256=236da0618bbdfeca3e386cbe62ec186f712ec6f1227a8569a531392dcd9f8fde
   raabro (1.5.0) sha256=3f998a7bc84f9c84df3ab580634d2e0a5bda4f0841168d56035f529c9877440a
@@ -707,10 +707,10 @@ CHECKSUMS
   redis (6.1.1) sha256=dd9c591a518c21ba42aa8d275dc7068d25dc4a352911280a644ec2abd0ebe573
   redis-client (0.31.0) sha256=6820cb2a21e6795a823141f50fd25e655de2b8dc8ff833b43509a27b0263fd75
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
-  reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
+  reline (0.8.0) sha256=20788797551cb692dfb7a6b7e2b7e4de8560f31ba96c13582b359c5851f59837
   request_store (1.7.0) sha256=e1b75d5346a315f452242a68c937ef8e48b215b9453a77a6c0acdca2934c88cb
   responders (3.2.1) sha256=c2772970cbda654c0e772d852e5a851e82cd8e96f5fa958650861ba75b8ffa84
-  rexml (3.4.7) sha256=b54f660eccf6bde386725e01292b2e9552d522a14750021034656444b8f31618
+  rexml (3.4.8) sha256=bea035564803d2b68ec88d389c0adfc04f425ce1367b10e50b6eda70622ad5ee
   rotp (6.4.0) sha256=e2de8e0dfda5729b430f384e6233432bf0402c4f57ca270fa0cc1b5a42ed49f2
   rqrcode (3.2.0) sha256=64c1494ca6bb67d731330f38b50e3fd09eeab4f5dcd04b608e21218d1d0b9542
   rqrcode_core (2.1.0) sha256=f303b85df89c1b8fc5ee8dc19808c9dc4330e6329b660d99d4a8cbb36ca13051
@@ -739,7 +739,7 @@ CHECKSUMS
   simple_form (5.4.1) sha256=58c3d229034c7e5545035c3271b6f030ef730c340b9d7d8eb730e0a385b20808
   simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
   sitemap_generator (7.1.1) sha256=ab2a133d512a7b33ed713a27a9977f61d8379c9943e3b79900243fc1c4f7f81d
-  stringio (3.2.0) sha256=c37cb2e58b4ffbd33fe5cd948c05934af997b36e0b6ca6fdf43afa234cf222e1
+  stringio (3.2.3) sha256=a1efa290dd9230be713d21ea2108c34683e18b9a3e1a35c0dda62d9cda760be3
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
@@ -752,7 +752,7 @@ CHECKSUMS
   view_component (4.25.0) sha256=c6acf5d257dded3c9afc3b3c4d10c92e06ec1ba42d382028d1f30e3efc41b1f5
   vite_rails (3.11.1) sha256=61fa4a7c9248fc28f22a05e0760810bf79f645b776c721d888a815c5d21dd338
   vite_ruby (3.11.1) sha256=51286571c86ae1639356755e141d5b191aac690e68d7ad52ef924a95c0710dcd
-  webmock (5.1.0) sha256=d4d7928fb967d85dee6180c26a7e671424ca8f26e2d37341555ae680ae5aac17
+  webmock (5.1.1) sha256=66aad1e67f1dc14de0cce6ab1f078c6f1f5ebf4da6f22299994ef226ad5e94bf
   websocket-driver (0.9.2) sha256=e209b7fc987347ece48aec8ef724f6281ae8d3c540bf018f2cfb84923339f576
   websocket-extensions (0.3.0) sha256=1492aabd79218294b564e67e9ee6a90abdac1a2981d35a49848bbc39754f0752
   zeitwerk (2.8.3) sha256=2c85125a8467ce069e20123d1e709a08955c9d29c118c25b46b7b7fafdbb92e5
