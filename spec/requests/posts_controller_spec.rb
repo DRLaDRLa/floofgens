@@ -256,6 +256,22 @@ RSpec.describe PostsController do
   describe "GET /posts/:id" do
     let(:post) { create(:post) }
 
+    it "offers Show all comments when the viewer's hidden comment is the only comment" do
+      viewer = create(:user, show_hidden_comments: false)
+      hidden = CurrentUser.scoped(viewer) { create(:hidden_comment, post: post) }
+      expect(post.reload.public_comment_count).to eq(0)
+      sign_in_as viewer
+      get post_path(post)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#comment-#{hidden.id}")).to be_nil
+      expect(page.at_css("#threshold-comments-notice-for-#{post.id} a").text).to eq("Show all comments")
+
+      get comments_post_path(post, format: :json)
+      expect(response.parsed_body.fetch("html")).to include(%(id="comment-#{hidden.id}"))
+      expect(hidden.reload.is_hidden?).to be(true)
+      expect(viewer.reload.show_hidden_comments?).to be(false)
+    end
+
     it "returns 200 for an existing post" do
       get post_path(post)
       expect(response).to have_http_status(:ok)

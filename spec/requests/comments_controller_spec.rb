@@ -54,6 +54,233 @@ RSpec.describe CommentsController do
       expect(response.parsed_body.pluck("id")).not_to include(comment.id)
     end
 
+    describe "revealing filtered comments" do
+      let(:member) { RSpec::Mocks.with_temporary_scope { create(:user, comment_threshold: 0, show_hidden_comments: false) } }
+
+      def comment_ids
+        response.parsed_body.css("article.comment").map { |node| node["data-comment-id"].to_i }
+      end
+
+      def toggle_link(label)
+        response.parsed_body.css("a").find { |link| link.text == label }["href"]
+      end
+
+      def toggle
+        response.parsed_body.css("div.filtered-comments-toggle")
+      end
+
+      def post_comments_html(post)
+        get comments_post_path(post, format: :json)
+        response.parsed_body.fetch("html")
+      end
+
+      describe "on a search that only matches filtered comments" do
+        let(:search) { { body_matches: "needle", order: "score" } }
+        let!(:low) { create(:comment, body: "needle", score: -2) }
+
+        before do
+          create(:comment, body: "unrelated")
+          sign_in_as member
+          get comments_path(search: search, limit: 10, page: 1)
+        end
+
+        it "hides the low-scoring match by default" do
+          expect(comment_ids).to be_empty
+        end
+
+        it "links Show Filtered Comments to the same query, order and limit without the page" do
+          reveal = toggle_link("Show Filtered Comments")
+          expect(Rack::Utils.parse_nested_query(URI.parse(reveal).query)).to eq(
+            "search" => search.stringify_keys, "limit" => "10", "show_filtered" => "1",
+          )
+        end
+
+        it "shows the low-scoring match after Show Filtered Comments" do
+          get toggle_link("Show Filtered Comments")
+          expect(comment_ids).to eq([low.id])
+        end
+
+        it "hides the match again after Hide Filtered Comments" do
+          get toggle_link("Show Filtered Comments")
+          get toggle_link("Hide Filtered Comments")
+          expect(response).to have_http_status(:ok)
+          expect(comment_ids).to be_empty
+        end
+
+        it "does not change the viewer's comment threshold" do
+          get toggle_link("Show Filtered Comments")
+          get toggle_link("Hide Filtered Comments")
+          expect(member.reload.comment_threshold).to eq(0)
+        end
+      end
+
+      describe "the viewer's own hidden comment" do
+        let!(:hidden) { hidden_comment }
+
+        before do
+          create(:comment, score: -2)
+          sign_in_as member
+        end
+
+        it "is filtered from the HTML index by default" do
+          get comments_path
+          expect(comment_ids).to be_empty
+        end
+
+        it "is shown after Show Filtered Comments" do
+          get comments_path
+          get toggle_link("Show Filtered Comments")
+          expect(comment_ids).to include(hidden.id)
+        end
+
+        it "does not change the viewer's show_hidden_comments setting when revealed" do
+          get comments_path
+          get toggle_link("Show Filtered Comments")
+          expect(member.reload.show_hidden_comments?).to be(false)
+        end
+
+        it "stays out of the JSON index" do
+          get comments_path(format: :json)
+          expect(response.parsed_body).to be_empty
+        end
+
+        it "stays out of the JSON index when show_filtered is passed" do
+          get comments_path(format: :json, show_filtered: 1)
+          expect(response.parsed_body).to be_empty
+        end
+
+        it "is returned by a JSON ID search" do
+          get comments_path(format: :json, search: { id: hidden.id })
+          expect(response.parsed_body.pluck("id")).to eq([hidden.id])
+        end
+      end
+
+      describe "ID searches" do
+        let!(:visible) { create(:comment, score: 5) }
+        let!(:low) { create(:comment, score: -2) }
+
+        before { sign_in_as member }
+
+        it "return a filtered comment" do
+          get comments_path(search: { id: low.id })
+          expect(comment_ids).to eq([low.id])
+        end
+
+        it "omit the toggle" do
+          get comments_path(search: { id: low.id })
+          expect(toggle).to be_empty
+        end
+
+        it "omit the toggle when show_filtered is passed" do
+          get comments_path(search: { id: visible.id }, show_filtered: 1)
+          expect(toggle).to be_empty
+        end
+      end
+
+      describe "when nothing is filtered" do
+        let!(:visible) { create(:comment, score: 5) }
+        let!(:neutral) { create(:comment, score: 0) }
+
+        before { sign_in_as member }
+
+        it "lists every comment" do
+          get comments_path
+          expect(comment_ids).to contain_exactly(visible.id, neutral.id)
+        end
+
+        it "omits the toggle" do
+          get comments_path
+          expect(toggle).to be_empty
+        end
+
+        it "omits the toggle when show_filtered is passed" do
+          get comments_path(show_filtered: 1)
+          expect(toggle).to be_empty
+        end
+      end
+
+      describe "another user's hidden comment" do
+        let!(:hidden) { hidden_comment }
+
+        context "for an anonymous viewer" do
+          it "stays out of the index when show_filtered is passed" do
+            get comments_path(show_filtered: 1)
+            expect(response).to have_http_status(:ok)
+            expect(comment_ids).not_to include(hidden.id)
+          end
+
+          it "stays out of the post's comment list" do
+            expect(post_comments_html(hidden.post)).to be_blank
+          end
+        end
+
+        context "for another member" do
+          before { sign_in_as other_member }
+
+          it "stays out of the index when show_filtered is passed" do
+            get comments_path(show_filtered: 1)
+            expect(response).to have_http_status(:ok)
+            expect(comment_ids).not_to include(hidden.id)
+          end
+
+          it "stays out of the post's comment list" do
+            expect(post_comments_html(hidden.post)).to be_blank
+          end
+        end
+      end
+
+      describe "for staff with show_hidden_comments off" do
+        let!(:hidden) { hidden_comment }
+
+        before do
+          create(:sticky_comment, is_hidden: true)
+          create(:comment)
+          moderator.update!(show_hidden_comments: false)
+          sign_in_as moderator
+        end
+
+        it "applies explicit is_hidden and is_sticky filters" do
+          get comments_path(show_filtered: 1, search: { is_hidden: "true", is_sticky: "false" })
+          expect(comment_ids).to eq([hidden.id])
+        end
+
+        it "shows the hidden comment in the post's comment list" do
+          expect(post_comments_html(hidden.post)).to include(%(id="comment-#{hidden.id}"))
+        end
+      end
+
+      describe "a low-scoring sticky comment in a comment-disabled section" do
+        let!(:regular) { create(:comment) }
+        let!(:sticky) { create(:sticky_comment, post: regular.post, score: -2) }
+
+        before do
+          regular.post.update_columns(is_comment_disabled: true)
+          Comment::SearchMethods.clear_comment_disabled_cache
+          sign_in_as member
+        end
+
+        after { Comment::SearchMethods.clear_comment_disabled_cache }
+
+        it "is the only comment in the index" do
+          get comments_path
+          expect(comment_ids).to eq([sticky.id])
+        end
+
+        it "is the only comment in the index when show_filtered is passed" do
+          get comments_path(show_filtered: 1)
+          expect(comment_ids).to eq([sticky.id])
+        end
+
+        it "is shown in the post's comment list" do
+          expect(post_comments_html(regular.post)).to include(%(id="comment-#{sticky.id}"))
+        end
+
+        it "is the only comment shown in the post's comment list" do
+          expect(post_comments_html(regular.post)).not_to include(%(id="comment-#{regular.id}"))
+        end
+      end
+    end
+
     describe "body_matches page cap" do
       before { stub_const("Comment::BODY_SEARCH_WINDOW", 4) }
 
@@ -63,10 +290,10 @@ RSpec.describe CommentsController do
       end
 
       it "returns 410 for pages beyond the search window without running the search" do
-        allow(Comment).to receive(:search).and_call_original
+        allow(Comment).to receive(:search_unrestricted).and_call_original
         get comments_path(format: :json, limit: 2, page: 3, search: { body_matches: "uniqueterm" })
         expect(response).to have_http_status(:gone)
-        expect(Comment).not_to have_received(:search)
+        expect(Comment).not_to have_received(:search_unrestricted)
       end
 
       it "does not cap pages for wildcard body searches" do
@@ -77,7 +304,7 @@ RSpec.describe CommentsController do
 
     describe "body_matches timeout" do
       it "returns 422 without logging an exception" do
-        allow(Comment).to receive(:search).and_raise(ActiveRecord::QueryCanceled)
+        allow(Comment).to receive(:search_unrestricted).and_raise(ActiveRecord::QueryCanceled)
         expect do
           get comments_path(format: :json, search: { body_matches: "her" })
         end.not_to change(ExceptionLog, :count)
@@ -85,7 +312,7 @@ RSpec.describe CommentsController do
       end
 
       it "still logs timeouts for other searches" do
-        allow(Comment).to receive(:search).and_raise(ActiveRecord::QueryCanceled)
+        allow(Comment).to receive(:search_unrestricted).and_raise(ActiveRecord::QueryCanceled)
         expect do
           get comments_path(format: :json, search: { post_id: "1" })
         end.to change(ExceptionLog, :count).by(1)
@@ -208,6 +435,16 @@ RSpec.describe CommentsController do
   # ---------------------------------------------------------------------------
 
   describe "GET /posts/:id/comments" do
+    it "expands only the requested post with sticky comments first" do
+      regular = create(:comment, score: -100)
+      sticky = create(:sticky_comment, post: regular.post)
+      create(:comment)
+      get comments_post_path(regular.post, format: :json)
+      articles = Nokogiri::HTML.fragment(response.parsed_body.fetch("html")).css("article.comment")
+      expect(articles.map { |node| node["data-comment-id"].to_i }).to eq([sticky.id, regular.id])
+      expect(articles.last["class"]).to include("below-threshold")
+    end
+
     it "returns JSON with an html key" do
       get comments_post_path(comment.post, format: :json)
       expect(response).to have_http_status(:ok)

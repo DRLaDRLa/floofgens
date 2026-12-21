@@ -48,6 +48,7 @@ class Comment < ApplicationRecord
   scope :deleted, -> { where(is_hidden: true) }
   scope :undeleted, -> { where(is_hidden: false) }
   scope :stickied, -> { where(is_sticky: true) }
+  scope :post_order, -> { order(is_sticky: :desc, id: :asc) }
 
   module SearchMethods
     # NOTE: Ensure that logic here matches that in AccessMethods
@@ -85,6 +86,12 @@ class Comment < ApplicationRecord
       where(conditions.join(" AND "), *arguments)
     end
 
+    def hidden_by_preference?(post, user = CurrentUser.user)
+      return false if user.is_logged_out? || user.show_hidden_comments?
+
+      accessible(user, bypass_user_settings: true).where(post_id: post.id, is_hidden: true).exists?
+    end
+
     # Score filtering: comments that meet the user's score threshold or are sticky.
     def above_threshold(user = CurrentUser.user)
       where("comments.is_sticky = true OR comments.score >= ?", user.comment_threshold)
@@ -114,8 +121,12 @@ class Comment < ApplicationRecord
     end
 
     def search(params)
-      q = super.includes(:creator).includes(:updater).includes(:post)
-      q = q.accessible(CurrentUser.user, bypass_user_settings: params[:id].present?)
+      search_unrestricted(params).accessible(CurrentUser.user, bypass_user_settings: params[:id].present?)
+    end
+
+    # The search filters without the visibility check. Callers must chain `accessible` themselves.
+    def search_unrestricted(params)
+      q = method(:search).super_method.call(params).includes(:creator).includes(:updater).includes(:post)
       creator_filter_applied = false
 
       # Body search: resolve the newest matching IDs once, so the page and count queries don't repeat the full-text scan
