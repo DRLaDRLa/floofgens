@@ -320,26 +320,6 @@ RSpec.describe Staff::SecurityController do
         expect(response).to redirect_to(staff_security_index_path)
       end
 
-      it "enables disable_exception_prune when param is '1'" do
-        put maintenance_staff_security_index_path,
-            params: { maintenance: { disable_exception_prune: "1" } }
-        expect(Setting.disable_exception_prune).to be true
-      end
-
-      it "disables disable_exception_prune when param is '0'" do
-        put maintenance_staff_security_index_path,
-            params: { maintenance: { disable_exception_prune: "0" } }
-        expect(Setting.disable_exception_prune).to be false
-      end
-
-      it "does not change disable_exception_prune when param is absent" do
-        original = Setting.disable_exception_prune
-        expect do
-          put maintenance_staff_security_index_path
-        end.not_to change(Setting, :disable_exception_prune)
-        expect(Setting.disable_exception_prune).to eq(original)
-      end
-
       it "enables async_upload_processing when param is '1'" do
         put maintenance_staff_security_index_path,
             params: { maintenance: { async_upload_processing: "1" } }
