@@ -142,12 +142,21 @@ class PostVersion < ApplicationRecord
     !is_hidden
   end
 
+  def previous_details_visible?
+    CurrentUser.is_staff? || previous.nil? || previous.details_visible?
+  end
+
+  # Undoing restores the previous version's values, so both must be visible
+  def undo_visible?
+    details_visible? && previous_details_visible?
+  end
+
   def diff_sources(version = nil)
     new_sources = source&.split("\n") || []
     old_sources = version&.source&.split("\n") || []
 
     added_sources = new_sources - old_sources
-    removed_sources = old_sources - new_sources
+    removed_sources = version.nil? || version.details_visible? ? old_sources - new_sources : []
 
     return {
         :added_sources => added_sources,
@@ -165,13 +174,14 @@ class PostVersion < ApplicationRecord
     old_tags = version.present? ? version.tag_array + parent_rating_tags(version) : []
 
     added_tags = new_tags - old_tags
-    removed_tags = old_tags - new_tags
+    show_removed = version.nil? || version.details_visible?
+    removed_tags = show_removed ? old_tags - new_tags : []
 
     new_locked = locked_tag_array
     old_locked = version.present? ? version.locked_tag_array : []
 
     added_locked = new_locked - old_locked
-    removed_locked = old_locked - new_locked
+    removed_locked = show_removed ? old_locked - new_locked : []
 
     return {
         added_tags: added_tags,
@@ -323,6 +333,8 @@ class PostVersion < ApplicationRecord
           reason
           updater_id updater_name
         ]
+        # original_tags records removals as "-tag"
+        list -= %i[removed_tags removed_locked_tags original_tags] unless previous_details_visible?
       end
 
       list

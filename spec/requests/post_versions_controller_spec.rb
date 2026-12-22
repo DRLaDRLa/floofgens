@@ -138,6 +138,63 @@ RSpec.describe PostVersionsController do
     end
   end
 
+  describe "with a hidden version followed by a visible one" do
+    let(:secret) { "https://secret.example.com" }
+    let(:hidden) { post_record.versions.find_by(version: 2) }
+    let(:cleanup) { post_record.versions.find_by(version: 3) }
+
+    before do
+      post_record.update!(source: secret, tag_string: "tagme secret_tag", locked_tags: "-secret_lock")
+      post_record.update!(source: "https://clean.example.com", tag_string: "tagme", locked_tags: "")
+      hidden.update_columns(is_hidden: true)
+      allow(PostVersion).to receive(:search).and_return(PostVersion.includes(:updater).where(post_id: post_record.id).order(id: :desc))
+    end
+
+    def listing_row(version)
+      get post_versions_path(search: { post_id: post_record.id })
+      Nokogiri::HTML(response.body).at_css("#post-version-#{version.id}").to_s
+    end
+
+    context "as a member" do
+      before { sign_in_as member }
+
+      it "refuses to undo either version" do
+        [hidden, cleanup].each do |version|
+          put undo_post_version_path(version, format: :json)
+          expect(response).to have_http_status(:forbidden)
+        end
+        expect(post_record.reload.source).to eq("https://clean.example.com")
+      end
+
+      it "does not show the hidden values or the refused actions in the listing" do
+        expect(listing_row(hidden)).not_to include("Revert to")
+        row = listing_row(cleanup)
+        expect(row).to include("Revert to")
+        expect(row).not_to match(/secret|>Undo</)
+      end
+
+      it "omits the removed tags from the JSON listing" do
+        get post_versions_path(format: :json, search: { post_id: post_record.id })
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.pluck("id")).to include(hidden.id, cleanup.id)
+        expect(response.body).not_to include("secret")
+      end
+    end
+
+    context "as staff" do
+      before { sign_in_as create(:janitor_user) }
+
+      it "shows the removed values" do
+        expect(listing_row(cleanup)).to include(secret, "secret_tag", "secret_lock", ">Undo<")
+      end
+
+      it "undoes the visible version" do
+        put undo_post_version_path(cleanup, format: :json)
+        expect(post_record.reload.source).to eq(secret)
+      end
+    end
+  end
+
   # ---------------------------------------------------------------------------
   # PUT /post_versions/:id/hide — hide
   # ---------------------------------------------------------------------------
