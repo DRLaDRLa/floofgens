@@ -51,4 +51,58 @@ RSpec.describe PostDailyView do
       expect(PostDailyView.search({}).to_a).to eq([high, tied, low])
     end
   end
+
+  # -------------------------------------------------------------------------
+  # post_tags_match param
+  # -------------------------------------------------------------------------
+  describe "post_tags_match param" do
+    def view_for(tags, count)
+      create(:post_daily_view, post: create(:post, tag_string: tags), viewed_on: day, view_count: count)
+    end
+
+    let!(:red)   { view_for("viewtag_red viewtag_round", 5) }
+    let!(:blue)  { view_for("viewtag_blue viewtag_round", 20) }
+    let!(:green) { view_for("viewtag_green", 10) }
+
+    it "returns the views of every post having the tag, most viewed first" do
+      expect(PostDailyView.search(post_tags_match: "viewtag_round").to_a).to eq([blue, red])
+    end
+
+    it "requires all the tags" do
+      expect(PostDailyView.search(post_tags_match: "viewtag_round viewtag_red")).to contain_exactly(red)
+    end
+
+    it "supports excluding tags" do
+      result = PostDailyView.search(post_tags_match: "viewtag_round -viewtag_red")
+      expect(result).to contain_exactly(blue)
+    end
+
+    it "supports alternatives" do
+      result = PostDailyView.search(post_tags_match: "~viewtag_red ~viewtag_green")
+      expect(result.to_a).to eq([green, red])
+    end
+
+    it "returns nothing when no post has the tag" do
+      expect(PostDailyView.search(post_tags_match: "viewtag_missing")).to be_empty
+    end
+
+    it "returns all views when blank" do
+      expect(PostDailyView.search(post_tags_match: "").size).to eq(PostDailyView.count)
+    end
+
+    it "only returns the views of the posts matching" do
+      expect(PostDailyView.search(post_tags_match: "viewtag_green")).to contain_exactly(green)
+      expect(PostDailyView.search(post_tags_match: "viewtag_green")).not_to include(low, high, tied)
+    end
+
+    it "can be combined with a post id" do
+      expect(PostDailyView.search(post_tags_match: "viewtag_round", post_id: red.post_id.to_s)).to contain_exactly(red)
+      expect(PostDailyView.search(post_tags_match: "viewtag_green", post_id: red.post_id.to_s)).to be_empty
+    end
+
+    it "keeps matching a soft-deleted post" do
+      green.post.update_columns(is_deleted: true)
+      expect(PostDailyView.search(post_tags_match: "viewtag_green")).to contain_exactly(green)
+    end
+  end
 end

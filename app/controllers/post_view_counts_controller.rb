@@ -4,15 +4,15 @@ class PostViewCountsController < ApplicationController
   respond_to :html, :json
 
   def index
-    single_post_search = search_params[:post_id].present?
-    if single_post_search
+    if search_params[:post_id].present?
       @views = PostViewCount.for_post_ranked(search_params[:post_id])
       @using_calculated_ranks = true
-      @rank_overflow = (@views.first&.rank || 0) > PostView.max_rank
+    elsif search_params[:post_tags_match].present?
+      @views = PostViewCount.ranked
+      @using_calculated_ranks = true
     else
-      @views = PostViewCount
+      @views = PostViewCount.all
       @using_calculated_ranks = false
-      @rank_overflow = false
     end
     @views = @views.search(search_params)
                    .paginate(params[:page], limit: params[:limit], max_count: PostView.max_rank, sequential: false)
@@ -30,6 +30,6 @@ class PostViewCountsController < ApplicationController
   private
 
   def search_params
-    permit_search_params %i[post_id]
+    permit_search_params %i[post_id post_tags_match]
   end
 end

@@ -24,10 +24,14 @@
           <% post = @posts_by_id[view.post_id] %>
           <tr>
             <td class="post-views-rank-row">
-              <% if @rank_overflow %>
-                <%= number_with_delimiter(PostView.max_rank) %>+
+              <% if @using_calculated_ranks %>
+                <% if view.rank > PostView.max_rank %>
+                  <%= number_with_delimiter(PostView.max_rank) %>+
+                <% else %>
+                  <%= number_with_delimiter(view.rank) %>
+                <% end %>
               <% else %>
-                <%= number_with_delimiter(@using_calculated_ranks ? view.rank : @count_offset + index + 1) %>
+                <%= number_with_delimiter(@count_offset + index + 1) %>
               <% end %>
             </td>
             <td class="post-views-post-row">

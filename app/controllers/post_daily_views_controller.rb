@@ -7,15 +7,15 @@ class PostDailyViewsController < ApplicationController
     today = PostView.today
     @day = parse_day(default: today)
 
-    single_post_search = search_params[:post_id].present?
-    if single_post_search
+    if search_params[:post_id].present?
       @views = PostDailyView.for_day_and_post_ranked(@day, search_params[:post_id])
       @using_calculated_ranks = true
-      @rank_overflow = (@views.first&.rank || 0) > PostView.max_rank
+    elsif search_params[:post_tags_match].present?
+      @views = PostDailyView.for_day_ranked(@day)
+      @using_calculated_ranks = true
     else
       @views = PostDailyView.where(viewed_on: @day)
       @using_calculated_ranks = false
-      @rank_overflow = false
     end
     @views = @views.search(search_params)
                    .paginate(params[:page], limit: params[:limit], max_count: PostView.max_rank, sequential: false)
@@ -40,6 +40,6 @@ class PostDailyViewsController < ApplicationController
   end
 
   def search_params
-    permit_search_params %i[post_id]
+    permit_search_params %i[post_id post_tags_match]
   end
 end

@@ -48,4 +48,57 @@ RSpec.describe PostViewCount do
       expect(PostViewCount.search({}).to_a).to eq([high, tied, low])
     end
   end
+
+  # -------------------------------------------------------------------------
+  # post_tags_match param
+  # -------------------------------------------------------------------------
+  describe "post_tags_match param" do
+    def count_for(tags, total)
+      create(:post_view_count, post: create(:post, tag_string: tags), total_views: total)
+    end
+
+    let!(:red)   { count_for("viewtag_red viewtag_round", 5) }
+    let!(:blue)  { count_for("viewtag_blue viewtag_round", 20) }
+    let!(:green) { count_for("viewtag_green", 10) }
+
+    it "returns the view counts of every post having the tag, most viewed first" do
+      expect(PostViewCount.search(post_tags_match: "viewtag_round").to_a).to eq([blue, red])
+    end
+
+    it "requires all the tags" do
+      expect(PostViewCount.search(post_tags_match: "viewtag_round viewtag_red")).to contain_exactly(red)
+    end
+
+    it "supports excluding tags" do
+      expect(PostViewCount.search(post_tags_match: "viewtag_round -viewtag_red")).to contain_exactly(blue)
+    end
+
+    it "supports alternatives" do
+      expect(PostViewCount.search(post_tags_match: "~viewtag_red ~viewtag_green").to_a).to eq([green, red])
+    end
+
+    it "returns nothing when no post has the tag" do
+      expect(PostViewCount.search(post_tags_match: "viewtag_missing")).to be_empty
+    end
+
+    it "returns all view counts when blank" do
+      expect(PostViewCount.search(post_tags_match: "").size).to eq(PostViewCount.count)
+    end
+
+    it "only returns the view counts of the posts matching" do
+      result = PostViewCount.search(post_tags_match: "viewtag_green")
+      expect(result).to contain_exactly(green)
+      expect(result).not_to include(low, high, tied)
+    end
+
+    it "can be combined with a post id" do
+      expect(PostViewCount.search(post_tags_match: "viewtag_round", post_id: red.post_id.to_s)).to contain_exactly(red)
+      expect(PostViewCount.search(post_tags_match: "viewtag_green", post_id: red.post_id.to_s)).to be_empty
+    end
+
+    it "keeps matching a soft-deleted post" do
+      green.post.update_columns(is_deleted: true)
+      expect(PostViewCount.search(post_tags_match: "viewtag_green")).to contain_exactly(green)
+    end
+  end
 end
