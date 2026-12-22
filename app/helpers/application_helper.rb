@@ -131,9 +131,28 @@ module ApplicationHelper
     end
   end
 
-  def link_to_ip(ip)
-    return '(none)' unless ip
-    link_to ip, staff_ip_addrs_path(:search => {:ip_addr => ip})
+  # Shows a hash until clicked, see MaskedIp.ts. Pass `mask: false` on pages that are all about IPs.
+  def link_to_ip(ip, mask: true)
+    return "(none)" if ip.blank?
+    url = staff_ip_addrs_path(search: { ip_addr: ip })
+    return link_to(ip, url) unless mask
+
+    # The IP must stay out of the href, browsers show that on hover.
+    link_to(masked_ip(ip), "#", class: "masked-ip", role: "button", title: "Click to reveal the IP address", data: { ip: ip.to_s, url: url })
+  end
+
+  # "network-address": the first half matches for IPs in the same /24 (IPv4) or /64 (IPv6).
+  # Changes daily, so that hashes in old screenshots can't be used to link accounts together.
+  def masked_ip(ip)
+    addr = UserIpTracker.normalize(ip)
+    return "(invalid)" if addr.nil?
+
+    # Not Date.current, which depends on the viewer's time zone.
+    day = Time.now.utc.to_date
+    network = addr.mask(addr.ipv4? ? 24 : 64)
+    [[network, 6], [addr, 4]].map do |value, length|
+      OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "masked_ip::#{day}::#{value}").first(length)
+    end.join("-")
   end
 
   def link_to_user(user, include_activation: false)

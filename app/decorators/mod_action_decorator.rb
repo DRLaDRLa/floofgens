@@ -32,14 +32,14 @@ class ModActionDecorator < ApplicationDecorator
     when "ip_ban_create"
       msg = "Created ip ban"
       if CurrentUser.is_admin?
-        msg += " #{vals['ip_addr']}\nBan reason: #{vals['reason']}"
+        msg += "\nBan reason: #{vals['reason']}"
       end
       msg
 
     when "ip_ban_delete"
       msg = "Removed ip ban"
       if CurrentUser.is_admin?
-        msg += " #{vals['ip_addr']}\nBan reason: #{vals['reason']}"
+        msg += "\nBan reason: #{vals['reason']}"
       end
       msg
 

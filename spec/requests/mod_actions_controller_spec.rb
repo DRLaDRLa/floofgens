@@ -28,6 +28,15 @@ RSpec.describe ModActionsController do
   # ---------------------------------------------------------------------------
 
   describe "GET /mod_actions" do
+    it "masks the IPs in ip ban entries for admins" do
+      ModAction.log(:ip_ban_create, { ip_addr: "1.2.3.0/24", reason: "spam" })
+      sign_in_as create(:admin_user)
+      get mod_actions_path
+      page = response.parsed_body
+      expect(page.at_css("a.masked-ip")["data-ip"]).to eq("1.2.3.0/24")
+      expect(page.text).not_to include("1.2.3.0")
+    end
+
     it "returns 200 for anonymous" do
       get mod_actions_path
       expect(response).to have_http_status(:ok)
