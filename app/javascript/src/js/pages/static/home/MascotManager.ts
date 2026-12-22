@@ -101,14 +101,26 @@ export default class MascotManager {
 
   /**
    * Updates the page's style and mascot artist information based on the provided mascot.
+   * Two-image mascots are shown once both images have loaded, so that they don't appear in halves.
    * @param mascotID The ID of the mascot to display. Defaults to the current mascot if not provided.
    */
-  private showMascot (mascotID: number = this.current): void {
+  private async showMascot (mascotID: number = this.current): Promise<void> {
     const mascot = this.mascots[mascotID + ""];
     if (!mascot) return;
 
+    if (mascot.front_url) {
+      await Promise.allSettled([mascot.background_url, mascot.front_url].map((url) => {
+        const image = new Image();
+        image.src = url;
+        return image.decode();
+      }));
+      if (mascotID !== this.current) return; // Swapped again while loading
+    }
+
     const body = document.body;
     body.style.setProperty("--bg-image", `url("${mascot.background_url}")`);
+    if (mascot.front_url) body.style.setProperty("--bg-image-front", `url("${mascot.front_url}")`);
+    else body.style.removeProperty("--bg-image-front");
     body.style.setProperty("--bg-color", mascot.background_color);
     body.style.setProperty("--fg-color", mascot.foreground_color);
 
@@ -145,6 +157,7 @@ export default class MascotManager {
 interface MascotData {
   id: number,
   background_url: string;
+  front_url: string | null;
   background_color: string;
   foreground_color: string;
   is_layered: boolean;

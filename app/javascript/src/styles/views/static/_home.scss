@@ -26,11 +26,11 @@ body.c-static.a-home {
 
 
   // Mascots
+  $mascot-size: 750px;
   .mascot-section {
     background-image: theme.get("bg-image");
 
     display: flex;
-    $mascot-size: 750px;
     width: min($mascot-size, 100vw);
     height: min($mascot-size, 100vw);
 
@@ -42,12 +42,19 @@ body.c-static.a-home {
     background-position: center center;
     background-repeat: no-repeat;
 
-    // Layering over the searchbar
-    z-index: 1;
+    // Under the searchbar, which is later in the DOM
+    z-index: 0;
     pointer-events: none;
 
     // Offset for the navbar
     @include breakpoints.desktop { margin-top: -3.75rem; }
+  }
+
+  // Second image, always over the searchbar
+  .mascot-section-front {
+    background-image: theme.get("bg-image-front", none);
+    margin-top: max(0px - ($mascot-size * 0.6), -60vw); // Back up to the top of the first image
+    z-index: 1;
   }
 
 
@@ -69,7 +76,8 @@ body.c-static.a-home {
   }
 
   // Mascot layering over the searchbar
-  &[layered="true"] .home-search-section { z-index: 0; }
+  .home-search-section { z-index: 0; }
+  &[layered="true"] .mascot-section { z-index: 1; }
 
 
   // Search

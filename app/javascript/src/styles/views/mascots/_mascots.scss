@@ -1,11 +1,18 @@
 @use "colors/palette";
 @use "colors/theme";
 
-.mascot-preview {
+.mascot-preview, .mascot-preview-front {
   background-size: contain;
   background-position: top center;
   background-repeat: no-repeat;
+}
 
+.mascot-preview-front {
+  position: absolute;
+  inset: 0;
+}
+
+.mascot-preview {
   border: 1px solid theme.color("background");
   border-radius: 0.25rem;
 

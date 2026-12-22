@@ -1202,7 +1202,9 @@ CREATE TABLE public.mascots (
     updated_at timestamp(6) without time zone NOT NULL,
     available_on character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     foreground_color character varying DEFAULT '#0f0f0f80'::character varying NOT NULL,
-    is_layered boolean DEFAULT false NOT NULL
+    is_layered boolean DEFAULT false NOT NULL,
+    front_md5 character varying,
+    front_file_ext character varying
 );
 
 
@@ -7064,6 +7066,7 @@ ALTER TABLE ONLY public.post_deletions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261222120000'),
 ('20261215204917'),
 ('20261214172625'),
 ('20261211180551'),

@@ -35,10 +35,8 @@ RSpec.describe StorageManager do
   # #mascot_url
   # -------------------------------------------------------------------------
   describe "#mascot_url" do
-    let(:mascot) { instance_double(Mascot, md5: md5, file_ext: "png") }
-
     it "returns the mascot file URL" do
-      expect(manager.mascot_url(mascot)).to eq("http://example.com/data/mascots/#{md5}.png")
+      expect(manager.mascot_url(md5, "png")).to eq("http://example.com/data/mascots/#{md5}.png")
     end
   end
 

@@ -35,6 +35,26 @@ RSpec.describe StaticController do
       get root_path
       expect(response).to have_http_status(:ok)
     end
+
+    context "with a mascot" do
+      include_context "as admin"
+
+      before { Cache.delete("active_mascots") }
+      after { Cache.delete("active_mascots") }
+
+      it "renders the front image when there is one" do
+        create(:app_mascot).update_columns(front_md5: "abc", front_file_ext: "png")
+        get root_path
+        expect(response.body).to match(/--bg-image-front: url\([^)]*abc\.png/)
+      end
+
+      it "omits the front image when there is none" do
+        create(:app_mascot)
+        get root_path
+        expect(response.body).to include("--bg-image:")
+        expect(response.body).not_to include("--bg-image-front")
+      end
+    end
   end
 
   describe "GET /robots.txt" do

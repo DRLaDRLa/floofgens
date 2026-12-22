@@ -62,15 +62,17 @@ class StaticController < ApplicationController
     if selected_mascot.present?
       @mascot_id = selected_mascot["id"]
       @mascot_background_url = selected_mascot["background_url"]
+      @mascot_front_url = selected_mascot["front_url"]
       @mascot_artist_name = selected_mascot["artist_name"]
       @mascot_artist_url = selected_mascot["artist_url"]
 
       @extra_body_args = {
         style: [
           "--bg-image: url('#{@mascot_background_url}')",
+          ("--bg-image-front: url('#{@mascot_front_url}')" if @mascot_front_url.present?),
           "--bg-color: #{selected_mascot['background_color']}",
           "--fg-color: #{selected_mascot['foreground_color']}",
-        ].join(";"),
+        ].compact.join(";"),
         layered: ("true" if selected_mascot["is_layered"]),
       }
     end
