@@ -92,6 +92,15 @@ module UsersHelper
     end
   end
 
+  def user_artist_badge(user)
+    return if user.nil?
+    return unless user.is_artist?
+
+    tag.span(class: "level-badge user-artist", title: "Verified artist") do
+      "ARTIST"
+    end
+  end
+
   def user_level_plain(user)
     return if user.nil?
 

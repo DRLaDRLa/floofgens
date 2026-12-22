@@ -38,6 +38,10 @@ $user-level-text: (
     }
   }
 
+  &.user-artist {
+    background: theme.color("tag-artist");
+  }
+
   &.level-unactivated {
     background: palette.color("background-red");
     color: #ffffff;
