@@ -21,6 +21,21 @@ RSpec.describe AppealsController do
   # ---------------------------------------------------------------------------
 
   describe "GET /appeals" do
+    it "links an appeal whose reason is nested past the HTML parser's depth limit" do
+      appeal.update_columns(reason: "#{'[b]' * 1000}hi")
+      sign_in_as janitor
+      get appeals_path
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.at_css(".appeal-subject[title] a[href='#{appeal_path(appeal)}']").text).to be_present
+    end
+
+    it "escapes the reason once" do
+      appeal.update_columns(reason: %(<b>"x" & y))
+      sign_in_as janitor
+      get appeals_path
+      expect(response.parsed_body.at_css(".appeal-subject[title]")["title"]).to eq(%(<b>"x" & y))
+    end
+
     it "returns 200 for anonymous" do
       get appeals_path
       expect(response).to have_http_status(:ok)

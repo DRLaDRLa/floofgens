@@ -41,6 +41,8 @@ module DtextHelper
     html = html.gsub(BLOCK_TAG_PATTERN, " ")
     # Decoded so tag helpers escape it exactly once
     CGI.unescapeHTML(strip_tags(html)).squish
+  rescue ArgumentError # Nokogiri's tree depth limit; losing the description beats losing the page
+    ""
   end
 end
 

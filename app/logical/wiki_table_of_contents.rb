@@ -157,6 +157,8 @@ class WikiTableOfContents
   def clean_label(inner)
     text = CGI.unescapeHTML(ApplicationController.helpers.strip_tags(inner.gsub(BACK_TO_TOP, "")))
     text.gsub(/\A(?:\s|#{NAV_GLYPHS})+|(?:\s|#{NAV_GLYPHS})+\z/, "").sub(/:\s*\z/, "")
+  rescue ArgumentError # Nokogiri's tree depth limit; the heading is left out of the outline
+    ""
   end
 
   # A parenthetical is a disambiguating qualifier, so slug on the bare name unless that empties it.
