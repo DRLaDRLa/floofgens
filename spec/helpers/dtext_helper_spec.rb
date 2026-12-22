@@ -29,5 +29,11 @@ RSpec.describe DtextHelper do
       text = "[quote]theirs[/quote]\nmine [spoiler]secret[/spoiler] & more"
       expect(helper.format_plaintext(text, excerpt: true)).to eq("mine & more")
     end
+
+    it "does not raise on markup nested past the HTML parser's depth limit" do
+      ["[quote]", "[b]"].product([true, false]).each do |tag, excerpt|
+        expect { helper.format_plaintext("#{tag * 1000}hi", excerpt: excerpt) }.not_to raise_error
+      end
+    end
   end
 end
