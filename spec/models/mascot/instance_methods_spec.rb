@@ -11,14 +11,11 @@ RSpec.describe Mascot do
     end
   end
 
-  # describe "#file_path" do
-  #   # FIXME: Mascot#file_path calls `storage_manager.mascot_path(self)` (1 arg) but
-  #   # StorageManager#mascot_path(md5, file_ext) expects 2 args — calling it raises ArgumentError.
-  #   it "returns a filesystem path containing the mascot's md5 and file extension" do
-  #     pending "model bug: mascot_path(self) passes 1 arg but the method expects (md5, file_ext)"
-  #     expect(mascot.file_path).to match(/#{Regexp.escape(mascot.md5)}\.#{Regexp.escape(mascot.file_ext)}/)
-  #   end
-  # end
+  describe "#file_path" do
+    it "returns a filesystem path containing the mascot's md5 and file extension" do
+      expect(mascot.file_path).to end_with("/mascots/#{mascot.md5}.#{mascot.file_ext}")
+    end
+  end
 
   describe "#method_attributes" do
     it "includes :url_path" do

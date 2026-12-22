@@ -167,8 +167,8 @@ class StorageManager
     delete(staff_file_path(staff_file))
   end
 
-  def store_mascot(io, mascot)
-    store(io, mascot_path(mascot.md5, mascot.file_ext))
+  def store_mascot(io, md5, file_ext)
+    store(io, mascot_path(md5, file_ext))
   end
 
   def mascot_path(md5, file_ext)
@@ -176,8 +176,8 @@ class StorageManager
     "#{base_dir}/#{MASCOT_PREFIX}/#{file}"
   end
 
-  def mascot_url(mascot)
-    file = "#{mascot.md5}.#{mascot.file_ext}"
+  def mascot_url(md5, file_ext)
+    file = "#{md5}.#{file_ext}"
     "#{base_url}#{base_path}/#{MASCOT_PREFIX}/#{file}"
   end
 
