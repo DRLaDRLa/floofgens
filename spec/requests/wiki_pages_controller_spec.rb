@@ -683,6 +683,30 @@ RSpec.describe WikiPagesController do
       end
     end
 
+    context "when the version has a different title and parent" do
+      let(:page) { create(:wiki_page, title: "old_title", parent: create(:wiki_page, title: "old_parent").title, body: "old") }
+
+      before { page.update!(title: "new_title", parent: nil, body: "new") }
+
+      def revert_as(account)
+        sign_in_as account
+        put revert_wiki_page_path(page), params: { version_id: page.versions.first.id }
+        page.reload
+      end
+
+      it "restores only the body for a member" do
+        expect(revert_as(user)).to have_attributes(title: "new_title", parent: nil, body: "old")
+      end
+
+      it "restores the parent but not the title for a privileged user" do
+        expect(revert_as(privileged)).to have_attributes(title: "new_title", parent: "old_parent", body: "old")
+      end
+
+      it "restores everything for staff" do
+        expect(revert_as(janitor)).to have_attributes(title: "old_title", parent: "old_parent", body: "old")
+      end
+    end
+
     context "as a member on a locked page" do
       before { sign_in_as user }
 

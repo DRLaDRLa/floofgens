@@ -814,10 +814,31 @@ RSpec.describe PostsController do
           .to enqueue_sidekiq_job(PostTagVandalismCheckJob)
       end
 
+      it "returns 403 and leaves the post alone when the version is hidden" do
+        version = post.versions.first
+        version.update_columns(is_hidden: true)
+        post.update!(source: "https://clean.example.com")
+        put revert_post_path(post), params: { version_id: version.id }
+        expect(response).to have_http_status(:forbidden)
+        expect(post.reload.source).to eq("https://clean.example.com")
+      end
+
       it "returns 404 for a non-existent version id" do
         put revert_post_path(post), params: { version_id: 0 }
         expect(response).to have_http_status(:not_found)
       end
+    end
+  end
+
+  describe "PUT /posts/:id/revert to a hidden version as staff" do
+    it "reverts the post" do
+      post = create(:post, source: "https://old.example.com")
+      version = post.versions.first
+      version.update_columns(is_hidden: true)
+      post.update!(source: "https://new.example.com")
+      sign_in_as create(:janitor_user)
+      put revert_post_path(post), params: { version_id: version.id }
+      expect(post.reload.source).to eq("https://old.example.com")
     end
   end
 

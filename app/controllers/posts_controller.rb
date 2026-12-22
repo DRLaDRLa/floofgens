@@ -145,6 +145,7 @@ class PostsController < ApplicationController
     @post = Post.find(params[:id])
     ensure_can_edit(@post)
     @version = @post.versions.find(params[:version_id])
+    raise User::PrivilegeError unless @version.details_visible?
 
     @post.revert_to!(@version)
     @post.queue_tag_vandalism_check
