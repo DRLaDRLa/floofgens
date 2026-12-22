@@ -104,6 +104,13 @@ RSpec.describe MascotsController do
       get edit_mascot_path(mascot)
       expect(response).to have_http_status(:ok)
     end
+
+    it "previews the front image and offers to remove it" do
+      mascot.update_columns(front_md5: "abc", front_file_ext: "png")
+      sign_in_as admin
+      get edit_mascot_path(mascot)
+      expect(response.body).to include("mascot-preview-front", "mascot[remove_front_image]")
+    end
   end
 
   # ---------------------------------------------------------------------------
@@ -157,6 +164,12 @@ RSpec.describe MascotsController do
       it "creates a mascot and redirects to mascots_path" do
         expect { post mascots_path, params: valid_params }.to change(Mascot, :count).by(1)
         expect(response).to redirect_to(mascots_path)
+      end
+
+      it "accepts a front image" do
+        front = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/animated.png"), "image/png")
+        post mascots_path, params: { mascot: valid_params[:mascot].merge(front_file: front) }
+        expect(Mascot.last.front_md5).to be_present
       end
 
       it "sets the creator to the signed-in admin" do
@@ -238,6 +251,12 @@ RSpec.describe MascotsController do
         patch mascot_path(mascot), params: update_params
         expect(mascot.reload.display_name).to eq("Renamed Mascot")
         expect(response).to redirect_to(mascots_path)
+      end
+
+      it "removes the front image" do
+        mascot.update_columns(front_md5: "abc", front_file_ext: "png")
+        patch mascot_path(mascot), params: { mascot: { remove_front_image: "1" } }
+        expect(mascot.reload.front_md5).to be_nil
       end
 
       it "logs a mascot_update ModAction" do

@@ -22,6 +22,7 @@ RSpec.describe Mascot do
         "artist_url"       => app_mascot.artist_url,
         "artist_name"      => app_mascot.artist_name,
         "background_url"   => a_string_including(app_mascot.md5),
+        "front_url"        => nil,
       )
     end
 

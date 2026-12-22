@@ -59,6 +59,7 @@ def import_mascots
     Mascot.create!(
       creator: CurrentUser.user,
       mascot_file: Downloads::File.new(mascot["url_path"]).download!,
+      front_file: mascot["front_url_path"].presence && Downloads::File.new(mascot["front_url_path"]).download!,
       display_name: mascot["display_name"],
       background_color: mascot["background_color"],
       artist_url: mascot["artist_url"],
