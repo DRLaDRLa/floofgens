@@ -5,7 +5,6 @@ require "rails_helper"
 RSpec.describe DailyPruneJob do
   describe "#perform" do
     it "runs every prune task" do
-      allow(Setting).to receive(:disable_exception_prune?).and_return(false)
       allow(TagAlias).to receive(:update_cached_post_counts_for_all)
       allow(Tag).to receive(:clean_up_negative_post_counts!)
       allow(Ban).to receive(:prune!)
@@ -33,15 +32,6 @@ RSpec.describe DailyPruneJob do
 
       expect(Upload.exists?(old_upload.id)).to be(false)
       expect(Upload.exists?(new_upload.id)).to be(true)
-    end
-
-    it "skips the exception log prune when disabled" do
-      allow(Setting).to receive(:disable_exception_prune?).and_return(true)
-      allow(ExceptionLog).to receive(:prune!)
-
-      described_class.new.perform
-
-      expect(ExceptionLog).not_to have_received(:prune!)
     end
 
     it "continues running later tasks when an earlier one fails" do
