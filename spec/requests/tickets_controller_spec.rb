@@ -28,6 +28,29 @@ RSpec.describe TicketsController do
   # ---------------------------------------------------------------------------
 
   describe "GET /tickets" do
+    it "links a ticket whose reason is nested past the HTML parser's depth limit" do
+      ticket.update_columns(reason: "#{'[b]' * 1000}hi")
+      sign_in_as moderator
+      get tickets_path
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.at_css(".ticket-subject[title] a[href='#{ticket_path(ticket)}']").text).to be_present
+    end
+
+    it "escapes the reason once" do
+      ticket.update_columns(reason: %(<b>"x" & y))
+      sign_in_as moderator
+      get tickets_path
+      expect(response.parsed_body.at_css(".ticket-subject[title]")["title"]).to eq(%(<b>"x" & y))
+    end
+
+    it "lists similar pending tickets with deeply nested reasons on the new page" do
+      ticket.update_columns(reason: "#{'[b]' * 1000}hi")
+      sign_in_as member
+      get new_ticket_path(qtype: ticket.qtype, disp_id: accused_user.id)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Ticket ##{ticket.id}")
+    end
+
     it "returns 200 for anonymous" do
       get tickets_path
       expect(response).to have_http_status(:ok)

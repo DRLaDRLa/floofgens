@@ -34,6 +34,12 @@ RSpec.describe WikiTableOfContents do
       it "omits a header whose text yields no slug" do
         expect(entries("<h2>###</h2>")).to eq([])
       end
+
+      it "omits a header nested past the HTML parser's depth limit but still renders it" do
+        deep = "<h2>#{'<strong>' * 1000}Vaelor#{'</strong>' * 1000}</h2>"
+        expect(entries("#{deep}<h2>Draketh</h2>").pluck(:slug)).to eq(["draketh"])
+        expect(rendered(deep)).to eq(deep)
+      end
     end
 
     describe "slugs" do
