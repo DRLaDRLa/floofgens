@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 class ArtistUrl < ApplicationRecord
+  MAX_URL_LENGTH = 512
+
   before_validation :initialize_normalized_url, on: :create
   before_validation :normalize
   validates :url, presence: true, uniqueness: { scope: :artist_id }
-  validates :url, length: { in: 1..512 }
+  validates :url, length: { in: 1..MAX_URL_LENGTH }
   validate :validate_url_format
   belongs_to :artist, :touch => true
 
