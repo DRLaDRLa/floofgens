@@ -20,6 +20,8 @@ class PostVersionsController < ApplicationController
     raise User::PrivilegeError, "Updater #{User.throttle_reason(can_edit)}" unless can_edit == true
 
     @post_version = PostVersion.find(params[:id])
+    raise User::PrivilegeError unless @post_version.undo_visible?
+
     @post_version.undo!
     @post_version.post.queue_tag_vandalism_check
   end

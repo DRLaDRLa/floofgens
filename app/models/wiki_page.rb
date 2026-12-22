@@ -232,9 +232,10 @@ class WikiPage < ApplicationRecord
       raise RevertError.new("You cannot revert to a previous version of another wiki page.")
     end
 
-    self.title = version.title
+    # Same field permissions as WikiPagesController#wiki_page_params
+    self.title = version.title if CurrentUser.is_staff?
     self.body = version.body
-    self.parent = version.parent
+    self.parent = version.parent if CurrentUser.is_privileged?
     self.other_names = version.other_names
     self.featured_posts = version.featured_posts
   end
