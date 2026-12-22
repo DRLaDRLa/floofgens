@@ -15,6 +15,7 @@ import "@/core/CopyButton";
 import "@/core/DTextExtras";
 import "@/core/DTextFormatterLoader";
 import { getE621Instance } from "@/core/E621Global";
+import "@/core/MaskedIp";
 import "@/core/Navigation";
 import "@/core/news_updates";
 import "@/core/PaginatorFastTravel";

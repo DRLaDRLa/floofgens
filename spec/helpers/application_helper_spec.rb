@@ -3,6 +3,59 @@
 require "rails_helper"
 
 RSpec.describe ApplicationHelper do
+  describe "#link_to_ip" do
+    def link(...)
+      Nokogiri::HTML.fragment(helper.link_to_ip(...)).at_css("a")
+    end
+
+    it "only exposes the IP through data attributes" do
+      node = link(IPAddr.new("1.2.3.4"))
+      expect(node["data-ip"]).to eq("1.2.3.4")
+      expect(node["data-url"]).to include("1.2.3.4")
+      expect(node["href"]).to eq("#")
+      expect(node.text).to match(/\A\h{6}-\h{4}\z/)
+      expect(node["title"]).not_to include("1.2.3.4")
+    end
+
+    it "links the plain IP when unmasked" do
+      node = link("1.2.3.4", mask: false)
+      expect(node.text).to eq("1.2.3.4")
+      expect(node["href"]).to include("1.2.3.4")
+    end
+
+    it "handles missing and malformed values" do
+      expect(helper.link_to_ip(nil)).to eq("(none)")
+      expect(link("garbage").text).to eq("(invalid)")
+    end
+  end
+
+  describe "#masked_ip" do
+    def halves(ip)
+      helper.masked_ip(ip).split("-")
+    end
+
+    it "is the same for equal addresses" do
+      expect(helper.masked_ip("1.2.3.4")).to eq(helper.masked_ip(IPAddr.new("::ffff:1.2.3.4")))
+    end
+
+    it "shares only the first half within a network", :aggregate_failures do
+      [%w[1.2.3.4 1.2.3.5], %w[2001:db8::1 2001:db8::2]].each do |a, b|
+        expect(halves(a).first).to eq(halves(b).first)
+        expect(halves(a).last).not_to eq(halves(b).last)
+      end
+      expect(halves("1.2.3.4").first).not_to eq(halves("1.2.4.4").first)
+      expect(halves("2001:db8::1").first).not_to eq(halves("2001:db8:0:1::1").first)
+    end
+
+    it "changes at midnight UTC, regardless of the viewer's time zone" do
+      today = travel_to(Time.utc(2026, 1, 1, 12)) { helper.masked_ip("1.2.3.4") }
+      late = travel_to(Time.utc(2026, 1, 1, 23)) { Time.use_zone("Tokyo") { helper.masked_ip("1.2.3.4") } }
+      tomorrow = travel_to(Time.utc(2026, 1, 2)) { helper.masked_ip("1.2.3.4") }
+      expect(late).to eq(today)
+      expect(tomorrow).not_to eq(today)
+    end
+  end
+
   describe "#error_messages_for" do
     subject(:markup) { helper.error_messages_for(:artist) }
 

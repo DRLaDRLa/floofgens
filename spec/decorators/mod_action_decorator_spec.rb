@@ -53,9 +53,10 @@ RSpec.describe ModActionDecorator do
     end
 
     context "with ip_ban actions" do
-      it "ip_ban_create as admin includes ip and reason" do
+      it "ip_ban_create as admin includes the reason, but leaves the ip to the view" do
         desc = decorate(:ip_ban_create, { "ip_addr" => "1.2.3.4", "reason" => "spam" }).format_description
-        expect(desc).to include("1.2.3.4", "spam")
+        expect(desc).to include("spam")
+        expect(desc).not_to include("1.2.3.4")
       end
 
       it "ip_ban_create as non-admin omits ip and reason" do
@@ -67,9 +68,10 @@ RSpec.describe ModActionDecorator do
         expect(result).not_to include("1.2.3.4")
       end
 
-      it "ip_ban_delete as admin includes ip and reason" do
+      it "ip_ban_delete as admin includes the reason, but leaves the ip to the view" do
         desc = decorate(:ip_ban_delete, { "ip_addr" => "1.2.3.4", "reason" => "spam" }).format_description
-        expect(desc).to include("1.2.3.4", "spam")
+        expect(desc).to include("spam")
+        expect(desc).not_to include("1.2.3.4")
       end
 
       it "ip_ban_delete as non-admin omits ip and reason" do
