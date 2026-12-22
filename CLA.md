@@ -1,6 +1,6 @@
 # Individual Contributor License Agreement (CLA)
 
-Thank you for your interest in contributing to e621 ("We" or "Us").
+Thank you for your interest in contributing to Glutamate ("We" or "Us").
 
 This Contributor License Agreement ("Agreement") aims to clarify and document the rights granted by individual contributors ("You") to Us for contributions made to our project. This Agreement applies to contributions submitted to Us via pull requests or any other submission method. For instructions, please visit: https://github.com/e621ng/glutamate/pulls
 
