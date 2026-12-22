@@ -20,15 +20,15 @@ Rails.application.configure do
     policy.style_src :self, :unsafe_inline
     policy.style_src(*policy.style_src, :unsafe_inline) if Rails.env.development?
 
-    policy.connect_src :self, "static1.floofgens.net", "api.freespeechcoalition.com"
+    policy.connect_src :self, "static1.floofgens.net", "static1.yepurd.com", "api.freespeechcoalition.com"
     policy.connect_src(*policy.connect_src, "ws://localhost:3036", "http://localhost:3036", "http://host.docker.internal:8000") if Rails.env.development?
 
     policy.object_src  :none
-    policy.media_src   :self, "static1.floofgens.net"
+    policy.media_src   :self, "static1.floofgens.net", "static1.yepurd.com"
     policy.frame_ancestors :none
     policy.frame_src   "https://challenges.cloudflare.com"
     policy.font_src    :self
-    policy.img_src     :self, :data, "static1.floofgens.net"
+    policy.img_src     :self, :data, "static1.floofgens.net", "static1.yepurd.com"
     policy.child_src   :none
     policy.form_action :self
     # Specify URI for violation reports
