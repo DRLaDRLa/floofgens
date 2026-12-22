@@ -71,6 +71,25 @@ RSpec.describe UsersHelper do
     end
   end
 
+  describe "#user_artist_badge" do
+    include_context "as member"
+
+    it "returns nil if the user is nil" do
+      expect(helper.user_artist_badge(nil)).to be_nil
+    end
+
+    it "displays the ARTIST badge when the user is linked to an artist" do
+      linked = create(:user)
+      create(:artist, linked_user_id: linked.id)
+
+      expect(helper.user_artist_badge(linked)).to include("ARTIST")
+    end
+
+    it "returns nil when the user is not linked to an artist" do
+      expect(helper.user_artist_badge(create(:user))).to be_nil
+    end
+  end
+
   describe "#user_level_plain" do
     it "returns nil if the user is nil" do
       expect(helper.user_level_plain(nil)).to be_nil
