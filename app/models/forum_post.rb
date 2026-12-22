@@ -21,6 +21,7 @@ class ForumPost < ApplicationRecord
 
   validates :body, presence: true
   validates :body, length: { minimum: 1, maximum: Danbooru.config.forum_post_max_size }
+  validates :body, unbroken_text: true
   validates :creator_id, presence: true
 
   validate :validate_topic_is_valid
