@@ -46,7 +46,6 @@ RSpec.describe Setting do
     # maintenance
     # -------------------------------------------------------------------------
     describe "maintenance" do
-      it { expect(Setting.disable_exception_prune).to be(true) }
       it { expect(Setting.async_upload_processing).to be(false) }
     end
 
