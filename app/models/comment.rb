@@ -16,6 +16,7 @@ class Comment < ApplicationRecord
   validate :post_not_comment_locked, on: :create
   validates :body, presence: { message: "has no content" }
   validates :body, length: { minimum: 1, maximum: Danbooru.config.comment_max_size }
+  validates :body, unbroken_text: true
 
   after_create :refresh_post_public_comment_count
   after_create :update_last_commented_at_on_create

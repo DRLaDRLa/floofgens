@@ -117,6 +117,7 @@ class User < ApplicationRecord
   validates :custom_title, length: { maximum: 100 }, allow_blank: true
   validates :profile_about, length: { maximum: Danbooru.config.user_about_max_size }
   validates :profile_artinfo, length: { maximum: Danbooru.config.user_about_max_size }
+  validates :profile_about, :profile_artinfo, unbroken_text: true
   validates :time_zone, inclusion: { in: ActiveSupport::TimeZone.all.map(&:name) }
   before_create :encrypt_password_on_create
   # after_create :notify_sock_puppets
