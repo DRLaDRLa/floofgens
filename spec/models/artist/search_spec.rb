@@ -169,6 +169,20 @@ RSpec.describe Artist do
       result = Artist.search(url_matches: "http://twitter.com/different_user/")
       expect(result).not_to include(artist)
     end
+
+    it "limits the number of queries for overlong URLs and still finds the parent directory" do
+      artist = make_artist
+      create(:artist_url, artist: artist, url: "http://example.com/user/overlong/")
+
+      queries = 0
+      counter = ->(*, payload) { queries += 1 if payload[:sql].include?("ILIKE") }
+      result = ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
+        Artist.search(url_matches: "http://example.com/user/overlong/#{'a/' * 1_000}").to_a
+      end
+
+      expect(result).to include(artist)
+      expect(queries).to be <= ArtistUrl::MAX_URL_LENGTH / 2
+    end
   end
 
   # -------------------------------------------------------------------------
