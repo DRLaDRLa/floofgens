@@ -182,7 +182,8 @@ class Artist < ApplicationRecord
       # This was presumably made so you only get specific matches for user pages and not some unrelated
       # results when that specific user doesn't exist
       def find_artists(url)
-        url = ArtistUrl.normalize(url)
+        # Stored URLs can't be longer than this, so deeper prefixes would never match
+        url = ArtistUrl.normalize(url.first(ArtistUrl::MAX_URL_LENGTH))
         artists = []
         while artists.empty? && url.length > 10
           u = url.sub(/\/+$/, "") + "/"
