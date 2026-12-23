@@ -2,7 +2,7 @@
 set -e
 
 npm install --no-audit --no-fund --no-update-notifier
-rm -f .overmind.sock
+rm -f /tmp/overmind.sock
 
 if [ -d "vendor/dtext" ] && [ "$LOCAL_DTEXT" = "true" ]; then
   echo "dtext: Recompiling..."
