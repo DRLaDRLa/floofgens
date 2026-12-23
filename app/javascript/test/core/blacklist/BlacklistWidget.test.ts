@@ -103,4 +103,65 @@ describe("BlacklistWidget", () => {
     expect($widget.find("li").length).toBe(0);
     expect($widget.find(".blacklisted-count").text()).toBe("(0)");
   });
+
+  it("ignores left clicks on protected filters and computes toggle-all from unprotected visible filters", async () => {
+    const $protected = thumb("fox", 1);
+    const $normal = thumb("wolf", 2);
+    const { $widget, Blacklist } = await load(["protected: fox", "wolf"]);
+
+    const $protectedItem = $widget.find("li").first();
+    expect($protectedItem.attr("protected")).toBe("true");
+    expect($protectedItem.attr("aria-disabled")).toBe("true");
+    expect($protectedItem.attr("title")).toBe("Protected filter (cannot be toggled)");
+    expect($protectedItem.find("a").attr("tabindex")).toBe("-1");
+    expect($widget.find("li").eq(1).attr("protected")).toBeUndefined();
+
+    $protectedItem.trigger("click");
+    await tick();
+    expect(Blacklist.filters["fox"].enabled).toBe(true);
+    expect($protected.hasClass("blacklisted")).toBe(true);
+
+    expect($widget.find("button").css("display")).not.toBe("none");
+    expect($widget.find("button").text()).toBe("Disable All Filters");
+    expect($widget.find("button").attr("is-enabling")).toBeUndefined();
+
+    $widget.find("button").trigger("click");
+    await tick();
+    expect($protected.hasClass("blacklisted")).toBe(true);
+    expect($normal.hasClass("blacklisted")).toBe(false);
+    expect(Blacklist.filters["fox"].enabled).toBe(true);
+    expect(Blacklist.filters["wolf"].enabled).toBe(false);
+    expect(JSON.parse(localStorage.getItem("e6.blk.filters")!)).toEqual(["wolf"]);
+    expect($widget.find("button").text()).toBe("Enable All Filters");
+    expect($widget.find("button").attr("is-enabling")).toBe("true");
+  });
+
+  it("hides toggle-all and ignores the hotkey when all visible filters are protected", async () => {
+    const $protected = thumb("fox", 1);
+    const { $widget, Blacklist } = await load(["protected: fox", "wolf"]);
+
+    expect($widget.find("li").length).toBe(1);
+    expect($widget.find("button").css("display")).toBe("none");
+
+    hotkeys.register.mock.calls.at(-1)![1]();
+    await tick();
+    expect(Blacklist.filters["fox"].enabled).toBe(true);
+    expect(Blacklist.filters["wolf"].enabled).toBe(true);
+    expect($protected.hasClass("blacklisted")).toBe(true);
+    expect(localStorage.getItem("e6.blk.filters")).toBeNull();
+
+    // Once an unprotected matching post appears, toggle-all becomes visible again
+    thumb("wolf", 2);
+    await tick();
+    expect($widget.find("button").css("display")).not.toBe("none");
+  });
+
+  it("hides toggle-all on posts#show when every filter matching the current post is protected", async () => {
+    thumb("fox", 1);
+    thumb("wolf", 2);
+    const { $widget } = await load(["protected: fox", "wolf"], 1);
+
+    expect($widget.find("li").length).toBe(1);
+    expect($widget.find("button").css("display")).toBe("none");
+  });
 });

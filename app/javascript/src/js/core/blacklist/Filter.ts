@@ -23,7 +23,13 @@ export default class Filter {
     if (!text || text.startsWith("#")) return null;
     text = text.toLowerCase().replace(/ #.*$/, "");
 
-    return new Filter(text);
+    // Strip a single leading protected: prefix (mirrors server-side parsing)
+    const isProtected = /^protected:\s*/.test(text);
+    if (isProtected) text = text.replace(/^protected:\s*/, "").trim();
+
+    if (!text || text.startsWith("#")) return null;
+
+    return new Filter(text, isProtected);
   }
 
   /* ============================== */
@@ -31,6 +37,7 @@ export default class Filter {
   /* ============================== */
 
   public readonly text: string;
+  public readonly protected: boolean;
   public readonly matchIDs: Set<number>;
   public readonly tokens: FilterToken[];
   public readonly optional: FilterToken[];
@@ -47,10 +54,12 @@ export default class Filter {
    * - No linebreaks
    * - All lowercase
    * @param {string} text Blacklist line
+   * @param {boolean} isProtected Whether the filter cannot be disabled
    */
-  constructor (text: string) {
+  constructor (text: string, isProtected = false) {
     this.text = text;
-    this._enabled = !LStorage.Blacklist.FilterState.has(text);
+    this.protected = isProtected;
+    this._enabled = isProtected || !LStorage.Blacklist.FilterState.has(text);
     this.matchIDs = new Set();
 
     this.tokens = [];
@@ -75,6 +84,7 @@ export default class Filter {
   }
 
   public set enabled (value: boolean) {
+    if (this.protected) return;
     this._enabled = value == true;
 
     if (this._enabled) LStorage.Blacklist.FilterState.delete(this.text);
@@ -84,6 +94,7 @@ export default class Filter {
   }
 
   public setEnabledWithoutSaving (value: boolean) {
+    if (this.protected) return;
     this._enabled = value == true;
   }
 
