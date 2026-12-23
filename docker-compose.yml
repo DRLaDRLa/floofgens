@@ -45,6 +45,8 @@ services:
       <<: *common-env
       RAILS_ENV: development
       LOCAL_DTEXT: ${LOCAL_DTEXT:-}
+      # Docker on macOS does not reliably support sockets on bind mounts, so keep it out of /app
+      OVERMIND_SOCKET: /tmp/overmind.sock
       DD_AGENT_HOST: datadog-agent
       DD_SERVICE: ${DD_SERVICE:-}
       DD_ENV: ${DD_ENV:-}
