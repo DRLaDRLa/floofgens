@@ -5,7 +5,7 @@
       "default": "hexagon",
       "attr": "th-main",
       "skipOnStaticHome": true,
-      "options": ["hexagon", "bloodlust", "pony", "forest", "serpent", "hotdog"]
+      "options": ["hexagon", "bloodlust", "pony", "forest", "minty", "serpent", "hotdog"]
     },
     "Extra": {
       "key": "theme-extra",
