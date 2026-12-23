@@ -1,0 +1,116 @@
+body[data-th-main="minty"] {
+  // Layout Colors
+  --color-background: #0b1914;
+  --color-foreground: #12251e;
+  --color-section: #1b382d;
+  --color-section-lighten-5: #24473a;
+  --color-section-lighten-10: #2e5949;
+  --color-section-darken-5: #142c23;
+  --color-table-border: #284d3f;
+
+  --color-section-pending: #2b2a1c;
+  --color-section-pending-border: #6b5d2b;
+
+  // Main Colors
+  --color-text: #eef6f2;
+  --color-text-muted: #93b3a6;
+  --color-text-white: #ffffff;
+  --color-text-table-header: #cfe3da;
+
+  --color-link: #98d8bd;
+  --color-link-hover: #eef6f2;
+  --color-link-active: #ebd06b;
+  --color-link-last-page: #6e9e8c;
+
+  --color-button-active: #ebd06b;
+  --color-button-inactive: #7ea193;
+
+  --color-success: #6ebda0;
+  --color-success-darken-5: #569c82;
+  --color-warning: #e8c454;
+  --color-warning-darken-5: #cca83f;
+  --color-danger: #d97379;
+  --color-danger-darken-5: #bf5d63;
+  --color-danger-darken-10: #9f4a50;
+
+  --color-rating-safe: #8fd4b8;
+  --color-rating-questionable: #ebd06b;
+  --color-rating-explicit: #e07b81;
+
+  --color-score-positive: #8fd4b8;
+  --color-score-negative: #e07b81;
+
+  --color-active-tag: #3c705e;
+
+  // DText Colors
+  --color-dtext-quote: #a3c7b8;
+  --color-dtext-code: #dff5ec;
+  --color-dtext-section: #98d8bd;
+
+  // User Groups
+  --color-user-member: #d6f2e6;
+  --color-user-member-alt: #98d8bd;
+  --color-user-privileged: #d6f2e6;
+  --color-user-privileged-alt: #98d8bd;
+  --color-user-blocked: #8da89d;
+  --color-user-blocked-alt: #c6ddd4;
+  --color-user-former-staff: #a6d6dc;
+  --color-user-former-staff-alt: #d0eef2;
+  --color-user-janitor: #dc7177;
+  --color-user-janitor-alt: #f5c1c4;
+  --color-user-moderator: #dc7177;
+  --color-user-moderator-alt: #f5c1c4;
+  --color-user-staff: #dc7177;
+  --color-user-staff-alt: #f5c1c4;
+  --color-user-admin: #ebd06b;
+  --color-user-admin-alt: #f7e49c;
+
+  // Tag Categories
+  --color-tag-general: #b4e8d2;
+  --color-tag-general-alt: #e0f7ed;
+  --color-tag-artist: #ebd06b;
+  --color-tag-artist-alt: #f7e49c;
+  --color-tag-contributor: #c4ded3;
+  --color-tag-contributor-alt: #8db3a4;
+  --color-tag-copyright: #a6d6dc;
+  --color-tag-copyright-alt: #d0eef2;
+  --color-tag-character: #6ac6a1;
+  --color-tag-character-alt: #c2eedb;
+  --color-tag-species: #e89ca0;
+  --color-tag-species-alt: #f5c1c4;
+  --color-tag-invalid: #e06c75;
+  --color-tag-invalid-alt: #f0a1a8;
+  --color-tag-meta: #f5faf7;
+  --color-tag-meta-alt: #c6ddd4;
+  --color-tag-lore: #72b59d;
+  --color-tag-lore-alt: #a8d9c7;
+  --color-tag-pool: #d8ede4;
+  --color-tag-pool-alt: #a6c9bc;
+
+  // Spoilers
+  --color-spoiler-link: #98d8bd;
+  --color-spoiler-link-hover: #eef6f2;
+
+  // Palette Colors
+  --palette-background-blue: #265243;
+  --palette-background-blue-l10: #{lighten(#265243, 10%)};
+  --palette-background-blue-d10: #{darken(#265243, 10%)};
+  --palette-background-green: #4a8c76;
+  --palette-background-green-d5: #539d84; // Lighter on purpose: buttons brighten on hover
+  --palette-background-green-d7: #{darken(#4a8c76, 7%)};
+  --palette-background-green-d10: #{darken(#4a8c76, 10%)};
+  --palette-background-gold: #ebd06b;
+  --palette-background-gold-l10: #{lighten(#ebd06b, 10%)};
+  --palette-background-gold-d10: #{darken(#ebd06b, 10%)};
+  --palette-background-gold-d20: #{darken(#ebd06b, 20%)};
+  --palette-background-gold-d30: #{darken(#ebd06b, 30%)};
+  --palette-background-red: #90343a;
+  --palette-background-red-d5: #{darken(#90343a, 5%)};
+  --palette-background-red-d7: #{darken(#90343a, 7%)};
+  --palette-background-red-d10: #{darken(#90343a, 10%)};
+  --palette-background-grey: #587369;
+  --palette-background-grey-d5: #{darken(#587369, 5%)};
+  --palette-text-green: #87dcb9;
+  --palette-text-red: #e89499;
+  --palette-text-grey: #9dbdb0;
+}
