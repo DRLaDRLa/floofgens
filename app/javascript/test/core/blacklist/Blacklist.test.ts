@@ -296,4 +296,83 @@ describe("Blacklist", () => {
       expect(warn).toHaveBeenCalledTimes(5);
     });
   });
+
+  describe("protected filters", () => {
+    it("parses protected: prefixes and discards empty or commented protected: lines", async () => {
+      const Filter = (await import("@/core/blacklist/Filter")).default;
+
+      expect(Filter.create("protected: fox")).toMatchObject({ text: "fox", protected: true, enabled: true });
+      expect(Filter.create("Protected:fox")).toMatchObject({ text: "fox", protected: true, enabled: true });
+      expect(Filter.create("  PROTECTED:   fox -rating:s # note")).toMatchObject({ text: "fox -rating:s", protected: true });
+      expect(Filter.create("protected: protected: fox")).toMatchObject({ text: "protected: fox", protected: true });
+      expect(Filter.create("fox protected: wolf")).toMatchObject({ text: "fox protected: wolf", protected: false });
+
+      expect(Filter.create("protected:")).toBeNull();
+      expect(Filter.create("protected:   ")).toBeNull();
+      expect(Filter.create("protected: # note")).toBeNull();
+      expect(Filter.create("protected:#note")).toBeNull();
+      expect(Filter.create("# protected: fox")).toBeNull();
+    });
+
+    it("cannot be disabled through local storage, setters, or setAllEnabled", async () => {
+      localStorage.setItem("e6.blk.filters", JSON.stringify(["hidden_tag", "normal_tag"]));
+      const $protected = thumb("hidden_tag", 42);
+      const $normal = thumb("normal_tag", 43);
+      const { Blacklist } = await load(["protected: hidden_tag", "normal_tag"]);
+
+      expect(Blacklist.filters["hidden_tag"].protected).toBe(true);
+      expect(Blacklist.filters["hidden_tag"].enabled).toBe(true);
+      expect($protected.hasClass("blacklisted")).toBe(true);
+      expect($normal.hasClass("blacklisted")).toBe(false);
+      expect(JSON.parse(localStorage.getItem("e6.blk.filters")!)).toEqual(["normal_tag"]);
+
+      Blacklist.filters["hidden_tag"].enabled = false;
+      Blacklist.filters["hidden_tag"].setEnabledWithoutSaving(false);
+      await tick();
+      expect(Blacklist.filters["hidden_tag"].enabled).toBe(true);
+      expect($protected.hasClass("blacklisted")).toBe(true);
+
+      Blacklist.setAllEnabled(false);
+      await tick();
+      expect(Blacklist.filters["hidden_tag"].enabled).toBe(true);
+      expect(Blacklist.filters["normal_tag"].enabled).toBe(false);
+      expect($protected.hasClass("blacklisted")).toBe(true);
+      expect(JSON.parse(localStorage.getItem("e6.blk.filters")!)).toEqual(["normal_tag"]);
+    });
+
+    it("lets protected win when the unprotected duplicate comes first", async () => {
+      localStorage.setItem("e6.blk.filters", JSON.stringify(["hidden_tag"]));
+      const $thumb = thumb("hidden_tag");
+      const { Blacklist } = await load(["hidden_tag", "protected: hidden_tag"]);
+
+      expect(Blacklist.filters["hidden_tag"].protected).toBe(true);
+      expect(Blacklist.filters["hidden_tag"].enabled).toBe(true);
+      expect($thumb.hasClass("blacklisted")).toBe(true);
+      expect(localStorage.getItem("e6.blk.filters")).toBeNull();
+    });
+
+    it("lets protected win when the unprotected duplicate comes second", async () => {
+      localStorage.setItem("e6.blk.filters", JSON.stringify(["hidden_tag"]));
+      const $thumb = thumb("hidden_tag");
+      const { Blacklist } = await load(["protected: hidden_tag", "hidden_tag"]);
+
+      expect(Blacklist.filters["hidden_tag"].protected).toBe(true);
+      expect(Blacklist.filters["hidden_tag"].enabled).toBe(true);
+      expect($thumb.hasClass("blacklisted")).toBe(true);
+      expect(localStorage.getItem("e6.blk.filters")).toBeNull();
+    });
+
+    it("still supports optional tags, negated ratings, and reveal", async () => {
+      const $thumb = thumb("tag_a", 42);
+      const { Blacklist } = await load(["protected: ~tag_a ~tag_b", "protected: -rating:e"]);
+
+      expect($thumb.hasClass("blacklisted")).toBe(true);
+      expect(Blacklist.filters["~tag_a ~tag_b"].protected).toBe(true);
+      expect(Blacklist.filters["-rating:e"].protected).toBe(true);
+
+      Blacklist.reveal(42);
+      await tick();
+      expect($thumb.hasClass("blacklisted")).toBe(false);
+    });
+  });
 });

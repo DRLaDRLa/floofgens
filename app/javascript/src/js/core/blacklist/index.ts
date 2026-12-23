@@ -118,10 +118,11 @@ class Blacklist {
     this.invalidate();
   }
 
-  /** Enables or disables every filter at once, with a single storage write. */
+  /** Enables or disables every unprotected filter at once, with a single storage write. */
   public setAllEnabled (enabled: boolean): void {
     const disabled = new Set<string>();
     for (const filter of Object.values(this.filters)) {
+      if (filter.protected) continue;
       filter.setEnabledWithoutSaving(enabled);
       if (!enabled) disabled.add(filter.text);
     }
@@ -243,14 +244,16 @@ class Blacklist {
     for (const entry of CurrentUser.blacklist) {
       const line = Filter.create(entry);
       if (!line) continue;
+      // Protected filters win over duplicates regardless of line order
+      if (this.filters[line.text]?.protected) continue;
       line.onChange = () => this.invalidate();
       this.filters[line.text] = line;
     }
 
-    // Clear any FilterState entries that don't have a matching filter
-    const keys = Object.keys(this.filters);
+    // Clear any FilterState entries that don't have an unprotected matching filter
     for (const filterState of LStorage.Blacklist.FilterState) {
-      if (keys.includes(filterState)) continue;
+      const filter = this.filters[filterState];
+      if (filter && !filter.protected) continue;
       LStorage.Blacklist.FilterState.delete(filterState);
     }
   }
