@@ -65,4 +65,13 @@ describe("CommentBlacklist", () => {
     await load(["user:a\"b"]);
     expect($odd.hasClass("blacklisted-user")).toBe(true);
   });
+
+  it("still hides comments for protected: user rules", async () => {
+    const $bob = comment("bob", 12);
+    const $alice = comment("alice", 13);
+    await load(["protected: user:bob", "protected:userid:13"]);
+
+    expect($bob.hasClass("blacklisted-user")).toBe(true);
+    expect($alice.hasClass("blacklisted-user")).toBe(true);
+  });
 });

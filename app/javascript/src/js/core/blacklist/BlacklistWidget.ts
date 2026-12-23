@@ -51,6 +51,7 @@ export default class BlacklistWidget {
 
   private post: number;
   private hasPost: boolean;
+  private allVisibleProtected = false;
 
   /**
    * Constructor.
@@ -81,6 +82,7 @@ export default class BlacklistWidget {
       .text("Disable All Filters")
       .off("click.blacklistWidget")
       .on("click.blacklistWidget", () => {
+        if (this.allVisibleProtected) return;
         Blacklist.setAllEnabled(this.$toggle.attr("is-enabling") == "true");
       });
 
@@ -94,7 +96,7 @@ export default class BlacklistWidget {
   /* ============================== */
 
   public toggleAllFilters () {
-    if (!this.$toggle.length) return;
+    if (!this.$toggle.length || this.allVisibleProtected) return;
     this.$toggle[0].click();
   }
 
@@ -111,6 +113,7 @@ export default class BlacklistWidget {
     this.$container.html("");
 
     let activeFilters = 0,
+      toggleableFilters = 0,
       inactiveFilters = 0;
     for (const [name, filter] of Object.entries(Blacklist.filters)) {
       if (filter.matchIDs.size == 0) continue;
@@ -120,18 +123,30 @@ export default class BlacklistWidget {
         continue;
 
       activeFilters++;
-      if (!filter.enabled) inactiveFilters++;
+      if (!filter.protected) {
+        toggleableFilters++;
+        if (!filter.enabled) inactiveFilters++;
+      }
 
       const entry = $("<li>")
-        .attr("enabled", filter.enabled + "")
+        .attr({
+          "enabled": filter.enabled + "",
+          "protected": filter.protected ? "true" : null,
+          "aria-disabled": filter.protected ? "true" : null,
+          "title": filter.protected ? "Protected filter (cannot be toggled)" : null,
+        })
         .on("click", () => {
+          if (filter.protected) return;
           // The Blacklist commits and rebuilds the widget
           filter.enabled = !filter.enabled;
         })
         .appendTo(this.$container);
 
       const link = $("<a>")
-        .attr("href", "/posts?tags=" + encodeURIComponent(name))
+        .attr({
+          "href": "/posts?tags=" + encodeURIComponent(name),
+          "tabindex": filter.protected ? "-1" : null,
+        })
         .text(
           name
             .replace(/_/g, "\u200b_")   // zero-width space: allow tags to linebreak on underscores
@@ -151,6 +166,10 @@ export default class BlacklistWidget {
     this.$wrapper.attr("filters", activeFilters);
     if (this.hasPost) this.$counter.text("");
     else this.$counter.text("(" + Blacklist.hiddenPosts.size + ")");
+
+    // Hide the toggle-all button when every visible filter is protected
+    this.allVisibleProtected = activeFilters > 0 && toggleableFilters === 0;
+    this.$toggle.toggle(!this.allVisibleProtected);
 
     // Change the toggle state accordingly
     const text = inactiveFilters ? "Enable All Filters" : "Disable All Filters";
