@@ -190,14 +190,8 @@ class Upload < ApplicationRecord
   end
 
   module ApiMethods
-    def method_attributes
-      super + %i[uploader_name duplicate_post_id]
-    end
-
-    def hidden_attributes
-      return super if CurrentUser.is_staff?
-
-      super + %i[backtrace md5_confirmation]
+    def serializable_hash(*)
+      UploadBlueprint.render_as_hash(self).as_json
     end
   end
 
