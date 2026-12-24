@@ -227,16 +227,10 @@ class Ticket < ApplicationRecord
   VALID_QTYPES = TicketTypes.constants.map { |c| c.to_s.downcase }.freeze
 
   module APIMethods
-    def hidden_attributes
-      hidden = []
-
-      unless can_view?(CurrentUser.user)
-        hidden += %i[creator_id accused_id reason response report_reason]
-        return super + hidden
-      end
-
-      hidden += %i[claimant_id] unless CurrentUser.is_staff?
-      super + hidden
+    # can_view? may run a query, so check it once instead of for every field
+    def serializable_hash(*)
+      view = can_view?(CurrentUser.user) ? :full : :default
+      TicketBlueprint.render_as_hash(self, view: view).as_json
     end
   end
 
