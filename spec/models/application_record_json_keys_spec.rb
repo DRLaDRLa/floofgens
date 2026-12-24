@@ -16,7 +16,7 @@ RSpec.describe ApplicationRecord do
     }
   end
 
-  let(:member_keys) do
+  let(:pinned_keys) do
     {
       "ApiKey" => %w[
         id user_id key created_at updated_at name last_used_at last_ip_address last_user_agent
@@ -168,13 +168,6 @@ RSpec.describe ApplicationRecord do
       "TagSubscription" => %w[id user_id tag_id created_at],
       "TagTypeVersion" => %w[id created_at updated_at old_type new_type is_locked tag_id creator_id],
       "Takedown" => %w[id created_at updated_at approver_id status reason_hidden post_count],
-      "Upload" => %w[
-        id source rating uploader_id tag_string status post_id created_at updated_at parent_id md5
-        file_ext file_size image_width image_height description processing_step error_message
-        warning_messages is_animated duration has_sound locked_tags locked_rating as_pending
-        submitted_tag_string processing_started_at processed_at requeued_at uploader_name
-        duplicate_post_id
-      ],
       "UploadKarmaEvent" => %w[id user_id creator_id post_id reason delta balance extra_data created_at],
       "UploadUrlRule" => %w[
         id label pattern replacement message handling enabled creator_id updater_id created_at
@@ -215,13 +208,6 @@ RSpec.describe ApplicationRecord do
     }
   end
 
-  # Added on top of member_keys when the viewer is an admin
-  let(:admin_only_keys) do
-    {
-      "Upload" => %w[backtrace md5_confirmation],
-    }
-  end
-
   # Converted models override serializable_hash, which drops them from this list
   let(:unconverted_models) do
     Rails.autoloaders.main.eager_load_dir(Rails.root.join("app/models").to_s)
@@ -237,11 +223,10 @@ RSpec.describe ApplicationRecord do
   end
 
   it "serializes only the pinned keys for members" do
-    expect(json_keys_for(create(:user))).to eq(member_keys.transform_values(&:sort))
+    expect(json_keys_for(create(:user))).to eq(pinned_keys.transform_values(&:sort))
   end
 
   it "serializes only the pinned keys for admins" do
-    expected = member_keys.merge(admin_only_keys) { |_name, member, admin| member + admin }
-    expect(json_keys_for(create(:admin_user))).to eq(expected.transform_values(&:sort))
+    expect(json_keys_for(create(:admin_user))).to eq(pinned_keys.transform_values(&:sort))
   end
 end
