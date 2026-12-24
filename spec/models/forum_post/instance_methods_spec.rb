@@ -32,6 +32,17 @@ RSpec.describe ForumPost do
   end
 
   # -------------------------------------------------------------------------
+  # #updater_name
+  # -------------------------------------------------------------------------
+  describe "#updater_name" do
+    it "returns the updater rather than the creator when the association is not loaded" do
+      post = make_post
+      CurrentUser.scoped(moderator) { post.update!(body: "edited") }
+      expect(ForumPost.find(post.id).updater_name).to eq(moderator.name)
+    end
+  end
+
+  # -------------------------------------------------------------------------
   # #can_access?
   # -------------------------------------------------------------------------
   describe "#can_access?" do
