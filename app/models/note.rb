@@ -55,8 +55,8 @@ class Note < ApplicationRecord
   end
 
   module ApiMethods
-    def method_attributes
-      super + [:creator_name]
+    def serializable_hash(*)
+      NoteBlueprint.render_as_hash(self).as_json
     end
   end
 
