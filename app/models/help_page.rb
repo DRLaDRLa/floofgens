@@ -41,6 +41,10 @@ class HelpPage < ApplicationRecord
     Cache.fetch("help_index", expires_in: 12.hours) { HelpPage.all.sort_by(&:pretty_title) }
   end
 
+  def serializable_hash(*)
+    HelpPageBlueprint.render_as_hash(self).as_json
+  end
+
   module LogMethods
     def log_create
       ModAction.log(:help_create, { name: name, wiki_page: wiki_page })
