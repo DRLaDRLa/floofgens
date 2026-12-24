@@ -25,8 +25,8 @@ class BulkUpdateRequest < ApplicationRecord
   scope :pending, -> {where(status: "pending")}
 
   module ApiMethods
-    def hidden_attributes
-      super + [:user_ip_addr]
+    def serializable_hash(*)
+      BulkUpdateRequestBlueprint.render_as_hash(self).as_json
     end
   end
 

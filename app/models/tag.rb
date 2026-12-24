@@ -441,6 +441,10 @@ class Tag < ApplicationRecord
     user.is_bd_staff?
   end
 
+  def serializable_hash(*)
+    TagBlueprint.render_as_hash(self).as_json
+  end
+
   include LogMethods
   include CountMethods
   include CategoryMethods

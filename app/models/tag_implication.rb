@@ -339,6 +339,10 @@ class TagImplication < TagRelationship
     end
   end
 
+  def serializable_hash(*)
+    TagImplicationBlueprint.render_as_hash(self).as_json
+  end
+
   include DescendantMethods
   include ParentMethods
   include ValidationMethods

@@ -19,5 +19,9 @@ class TagTypeVersion < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    TagTypeVersionBlueprint.render_as_hash(self).as_json
+  end
+
   extend SearchMethods
 end

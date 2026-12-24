@@ -119,6 +119,10 @@ class TagAlias < TagRelationship
     end
   end
 
+  def serializable_hash(*)
+    TagAliasBlueprint.render_as_hash(self).as_json
+  end
+
   include ApprovalMethods
   include ForumMethods
   include TransitiveChecks
