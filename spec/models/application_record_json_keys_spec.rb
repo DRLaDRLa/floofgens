@@ -117,10 +117,6 @@ RSpec.describe ApplicationRecord do
       ],
       "PostDisapproval" => %w[id user_id post_id reason message created_at updated_at],
       "PostEvent" => %w[id creator_id post_id action extra_data created_at],
-      "PostFlag" => %w[
-        id post_id reason is_resolved created_at updated_at is_deletion reason_name needs_parent_id
-        needs_staff_reason
-      ],
       "PostFlagReason" => %w[
         id name reason text needs_explanation needs_parent_id needs_staff_reason index target_date
         target_date_kind target_tag created_at updated_at
@@ -222,7 +218,6 @@ RSpec.describe ApplicationRecord do
   # Added on top of member_keys when the viewer is an admin
   let(:admin_only_keys) do
     {
-      "PostFlag" => %w[creator_id note],
       "Upload" => %w[backtrace md5_confirmation],
     }
   end
