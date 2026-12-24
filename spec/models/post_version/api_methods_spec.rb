@@ -165,7 +165,7 @@ RSpec.describe PostVersion do
   end
 
   # ------------------------------------------------------------------ #
-  # #updater_name (happy path — fallback branch has a known bug)        #
+  # #updater_name                                                       #
   # ------------------------------------------------------------------ #
 
   describe "#updater_name" do
@@ -174,9 +174,9 @@ RSpec.describe PostVersion do
       expect(pv.updater_name).to eq(pv.updater.name)
     end
 
-    # FIXME: belongs_to_updater defines updater_name with a bug in its fallback
-    # branch: it calls User.id_to_name(creator_id) instead of
-    # User.id_to_name(updater_id). The fallback path (association not loaded)
-    # cannot be tested correctly until this bug is fixed.
+    it "returns the updater's name when the association is not loaded" do
+      pv = PostVersion.find(create(:post_version).id)
+      expect(pv.updater_name).to eq(User.find(pv.updater_id).name)
+    end
   end
 end
