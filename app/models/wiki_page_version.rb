@@ -36,6 +36,10 @@ class WikiPageVersion < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    WikiPageVersionBlueprint.render_as_hash(self).as_json
+  end
+
   extend SearchMethods
 
   def pretty_title

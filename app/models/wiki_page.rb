@@ -137,8 +137,8 @@ class WikiPage < ApplicationRecord
   end
 
   module ApiMethods
-    def method_attributes
-      super + %i[creator_name category_id]
+    def serializable_hash(*)
+      WikiPageBlueprint.render_as_hash(self).as_json
     end
   end
 
