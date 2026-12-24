@@ -42,6 +42,10 @@ class ArtistVersion < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    ArtistVersionBlueprint.render_as_hash(self).as_json
+  end
+
   extend SearchMethods
 
   def previous
