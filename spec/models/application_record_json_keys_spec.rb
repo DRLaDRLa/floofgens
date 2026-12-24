@@ -9,10 +9,8 @@ RSpec.describe ApplicationRecord do
   # Attributes needed to serialize an unsaved record without errors
   let(:record_attributes) do
     {
-      "ExceptionLog" => { message: "" },
-      "ModAction"    => { action: "other" },
-      "Post"         => { md5: "0" * 32, file_ext: "png" },
-      "PostVersion"  => { updater: nil },
+      "Post"        => { md5: "0" * 32, file_ext: "png" },
+      "PostVersion" => { updater: nil },
     }
   end
 
@@ -59,9 +57,6 @@ RSpec.describe ApplicationRecord do
         id created_at updated_at body subject versionable_type versionable_id version user_id
       ],
       "EmailBlacklist" => %w[id created_at updated_at domain creator_id reason],
-      "ExceptionLog" => %w[
-        id created_at updated_at class_name version extra_params message trace code user_id
-      ],
       "Favorite" => %w[id user_id post_id created_at],
       "ForumCategory" => %w[
         id name description cat_order can_view can_create can_reply color landing_topic_count
@@ -84,7 +79,6 @@ RSpec.describe ApplicationRecord do
         created_at updated_at available_on foreground_color is_layered front_md5 front_file_ext url_path
         front_url_path
       ],
-      "ModAction" => %w[id creator_id created_at updated_at action values],
       "NewsUpdate" => %w[id message creator_id updater_id created_at updated_at],
       "Note" => %w[
         id creator_id post_id x y width height is_active body created_at updated_at version creator_name
