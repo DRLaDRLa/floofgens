@@ -368,7 +368,7 @@ class ApplicationRecord < ActiveRecord::Base
 
           define_method :updater_name do
             return updater&.name || Danbooru.config.default_guest_name if association(:updater).loaded?
-            User.id_to_name(creator_id)
+            User.id_to_name(updater_id)
           end
         end
       end
