@@ -22,7 +22,6 @@ RSpec.describe ApplicationRecord do
         id user_id key created_at updated_at name last_used_at last_ip_address last_user_agent
         expires_at notified_at
       ],
-      "Appeal" => %w[id disp_id qtype status claimant_id handler_id created_at updated_at],
       "Artist" => %w[
         id name creator_id is_active group_name created_at updated_at other_names linked_user_id
         is_locked notes
@@ -173,7 +172,6 @@ RSpec.describe ApplicationRecord do
       "TagSubscription" => %w[id user_id tag_id created_at],
       "TagTypeVersion" => %w[id created_at updated_at old_type new_type is_locked tag_id creator_id],
       "Takedown" => %w[id created_at updated_at approver_id status reason_hidden post_count],
-      "Ticket" => %w[id disp_id qtype status handler_id claimant_id created_at updated_at],
       "Upload" => %w[
         id source rating uploader_id tag_string status post_id created_at updated_at parent_id md5
         file_ext file_size image_width image_height description processing_step error_message
@@ -224,9 +222,7 @@ RSpec.describe ApplicationRecord do
   # Added on top of member_keys when the viewer is an admin
   let(:admin_only_keys) do
     {
-      "Appeal" => %w[creator_id reason response accused_id],
       "PostFlag" => %w[creator_id note],
-      "Ticket" => %w[creator_id reason report_reason response accused_id],
       "Upload" => %w[backtrace md5_confirmation],
     }
   end
