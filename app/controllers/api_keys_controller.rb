@@ -6,7 +6,7 @@ class ApiKeysController < ApplicationController
   before_action :reject_bearer_auth
   before_action :requires_reauthentication
   before_action :load_api_key, except: %i[index new create]
-  respond_to :html, :json
+  respond_to :html
 
   def index
     @api_keys = ApiKey.visible(CurrentUser.user).search(search_params).paginate(params[:page], limit: params[:limit])
