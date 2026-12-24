@@ -20,15 +20,6 @@ RSpec.describe ApplicationRecord do
         id user_id key created_at updated_at name last_used_at last_ip_address last_user_agent
         expires_at notified_at
       ],
-      "Artist" => %w[
-        id name creator_id is_active group_name created_at updated_at other_names linked_user_id
-        is_locked notes
-      ],
-      "ArtistUrl" => %w[id artist_id url normalized_url created_at updated_at is_active],
-      "ArtistVersion" => %w[
-        id artist_id name updater_id is_active group_name created_at updated_at other_names urls
-        notes_changed
-      ],
       "AsnRange" => %w[id first_ip last_ip asn name country],
       "AutomodRule" => %w[id name description regex enabled creator_id created_at updated_at apply_to],
       "Ban" => %w[id user_id reason banner_id expires_at created_at updated_at ban_flags],

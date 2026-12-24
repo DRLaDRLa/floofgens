@@ -75,6 +75,10 @@ class ArtistUrl < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    ArtistUrlBlueprint.render_as_hash(self).as_json
+  end
+
   # sites apearing at the start have higher priority than those below
   SITES_PRIORITY_ORDER = [
     "furaffinity.net",
