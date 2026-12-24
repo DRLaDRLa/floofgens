@@ -360,8 +360,8 @@ class Pool < ApplicationRecord
     (post_count / CurrentUser.user.per_page.to_f).ceil
   end
 
-  def method_attributes
-    super + %i[creator_name post_count]
+  def serializable_hash(*)
+    PoolBlueprint.render_as_hash(self).as_json
   end
 
   def category_changeable_by?(user)

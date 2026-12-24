@@ -32,6 +32,10 @@ class PoolVersion < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    PoolVersionBlueprint.render_as_hash(self).as_json
+  end
+
   extend SearchMethods
 
   def self.queue(pool, updater, updater_ip_addr)
