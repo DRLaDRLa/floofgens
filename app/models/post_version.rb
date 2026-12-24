@@ -311,33 +311,9 @@ class PostVersion < ApplicationRecord
   end
 
   concerning :ApiMethods do
-    # Easier and safer to whitelist some methods than to blacklist
-    # almost everything when the post version is hidden
-    def hidden_attributes
-      super + attributes.keys.map(&:to_sym)
-    end
-
-    def method_attributes
-      list = super + %i[
-        id post_id version updated_at is_hidden
-      ]
-
-      if !is_hidden || CurrentUser.is_staff?
-        list += %i[
-          tags added_tags removed_tags original_tags
-          locked_tags added_locked_tags removed_locked_tags
-          rating rating_changed
-          parent_id parent_changed
-          source source_changed
-          description description_changed
-          reason
-          updater_id updater_name
-        ]
-        # original_tags records removals as "-tag"
-        list -= %i[removed_tags removed_locked_tags original_tags] unless previous_details_visible?
-      end
-
-      list
+    def serializable_hash(*)
+      view = details_visible? ? :details : :default
+      PostVersionBlueprint.render_as_hash(self, view: view).as_json
     end
 
     def obsolete_added_tags

@@ -31,6 +31,10 @@ class NoteVersion < ApplicationRecord
     q.apply_basic_order(params)
   end
 
+  def serializable_hash(*)
+    NoteVersionBlueprint.render_as_hash(self).as_json
+  end
+
   def previous
     NoteVersion.where("note_id = ? and version < ?", note_id, version).order("version desc").first
   end

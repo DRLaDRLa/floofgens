@@ -9,8 +9,7 @@ RSpec.describe ApplicationRecord do
   # Attributes needed to serialize an unsaved record without errors
   let(:record_attributes) do
     {
-      "Post"        => { md5: "0" * 32, file_ext: "png" },
-      "PostVersion" => { updater: nil },
+      "Post" => { md5: "0" * 32, file_ext: "png" },
     }
   end
 
@@ -67,12 +66,6 @@ RSpec.describe ApplicationRecord do
         front_url_path
       ],
       "NewsUpdate" => %w[id message creator_id updater_id created_at updated_at],
-      "Note" => %w[
-        id creator_id post_id x y width height is_active body created_at updated_at version creator_name
-      ],
-      "NoteVersion" => %w[
-        id note_id post_id updater_id x y width height is_active body created_at updated_at version
-      ],
       "Post" => %w[
         id created_at updated_at up_score down_score score source md5 rating is_note_locked
         is_rating_locked is_status_locked is_pending is_flagged is_deleted uploader_id
@@ -100,11 +93,6 @@ RSpec.describe ApplicationRecord do
       ],
       "PostReportReason" => %w[id created_at updated_at reason creator_id description],
       "PostSetMaintainer" => %w[id post_set_id user_id status created_at updated_at],
-      "PostVersion" => %w[
-        id post_id version updated_at is_hidden tags added_tags removed_tags original_tags locked_tags
-        added_locked_tags removed_locked_tags rating rating_changed parent_id parent_changed source
-        source_changed description description_changed reason updater_id updater_name
-      ],
       "PostVote" => %w[id post_id user_id score created_at updated_at],
       "SavedSearch" => %w[
         id user_id query name is_tracked last_seen_post_id created_at updated_at is_subscription
