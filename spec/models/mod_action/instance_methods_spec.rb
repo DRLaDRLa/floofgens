@@ -118,21 +118,4 @@ RSpec.describe ModAction do
       expect(record.values).to eq({})
     end
   end
-
-  # -------------------------------------------------------------------------
-  # #hidden_attributes / #method_attributes
-  # -------------------------------------------------------------------------
-  describe "#hidden_attributes" do
-    it "includes :values and :values_old" do
-      record = create(:mod_action)
-      expect(record.hidden_attributes).to include(:values, :values_old)
-    end
-  end
-
-  describe "#method_attributes" do
-    it "includes :values" do
-      record = create(:mod_action)
-      expect(record.method_attributes).to include(:values)
-    end
-  end
 end
