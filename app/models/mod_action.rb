@@ -308,12 +308,8 @@ class ModAction < ApplicationRecord
     end
   end
 
-  def hidden_attributes
-    super + %i[values values_old]
-  end
-
-  def method_attributes
-    super + [:values]
+  def serializable_hash(*)
+    ModActionBlueprint.render_as_hash(self).as_json
   end
 
   def self.log(cat = :other, details = {})
