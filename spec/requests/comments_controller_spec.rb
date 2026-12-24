@@ -525,6 +525,20 @@ RSpec.describe CommentsController do
       end.not_to change(Comment, :count)
       expect(flash[:notice]).to be_present
     end
+
+    it "returns 201 with the comment as JSON" do
+      sign_in_as member
+      post comments_path(format: :json), params: { comment: { body: "new comment", post_id: post_record.id } }
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("id" => Comment.maximum(:id), "body" => "new comment")
+    end
+
+    it "returns 422 with errors as JSON for an empty body" do
+      sign_in_as member
+      post comments_path(format: :json), params: { comment: { body: "", post_id: post_record.id } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"]).to include("body")
+    end
   end
 
   # ---------------------------------------------------------------------------
@@ -548,6 +562,20 @@ RSpec.describe CommentsController do
       sign_in_as other_member
       patch comment_path(comment), params: { comment: { body: "hacked" } }
       expect(response).to have_http_status(:forbidden)
+    end
+
+    it "returns 200 with the updated comment as JSON" do
+      sign_in_as member
+      patch comment_path(comment, format: :json), params: { comment: { body: "updated body" } }
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["body"]).to eq("updated body")
+    end
+
+    it "returns 422 with errors as JSON for an empty body" do
+      sign_in_as member
+      patch comment_path(comment, format: :json), params: { comment: { body: "" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"]).to include("body")
     end
   end
 
@@ -601,6 +629,21 @@ RSpec.describe CommentsController do
     it "redirects anonymous to login (member_only)" do
       post hide_comment_path(comment)
       expect(response).to have_http_status(:redirect)
+    end
+
+    it "returns 200 as JSON" do
+      sign_in_as moderator
+      post hide_comment_path(comment, format: :json)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["is_hidden"]).to be(true)
+    end
+
+    it "returns 422 as JSON when the comment cannot be saved" do
+      comment.update_columns(body: "")
+      sign_in_as moderator
+      post hide_comment_path(comment, format: :json)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(comment.reload.is_hidden).to be(false)
     end
   end
 
