@@ -82,16 +82,9 @@ class Appeal < ApplicationRecord
   VALID_QTYPES = AppealTypes.constants.map { |c| c.to_s.underscore }.freeze
 
   module APIMethods
-    def hidden_attributes
-      hidden = []
-
-      unless can_view?(CurrentUser.user)
-        hidden += %i[creator_id accused_id reason response]
-        return super + hidden
-      end
-
-      hidden += %i[claimant_id] unless CurrentUser.is_staff?
-      super + hidden
+    def serializable_hash(*)
+      view = can_view?(CurrentUser.user) ? :full : :default
+      AppealBlueprint.render_as_hash(self, view: view).as_json
     end
   end
 
