@@ -19,10 +19,8 @@ class AvoidPostingVersion < ApplicationRecord
   end
 
   module ApiMethods
-    def hidden_attributes
-      attr = super
-      attr += %i[staff_notes] unless CurrentUser.is_staff?
-      attr
+    def serializable_hash(*)
+      AvoidPostingVersionBlueprint.render_as_hash(self).as_json
     end
   end
 
