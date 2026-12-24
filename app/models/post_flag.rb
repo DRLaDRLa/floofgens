@@ -91,15 +91,8 @@ class PostFlag < ApplicationRecord
   end
 
   module ApiMethods
-    def hidden_attributes
-      list = super
-      unless CurrentUser.can_view_flagger_on_post?(self)
-        list += [:creator_id]
-      end
-      unless can_see_note?
-        list += [:note]
-      end
-      super + list
+    def serializable_hash(*)
+      PostFlagBlueprint.render_as_hash(self).as_json
     end
   end
 
