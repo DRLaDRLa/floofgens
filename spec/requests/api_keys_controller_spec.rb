@@ -62,8 +62,6 @@ RSpec.describe ApiKeysController do
 
   # api_keys | GET | /api_keys(.:format) | api_keys#index
   describe "GET /api_keys" do
-    include_context "validating JSON"
-
     it "loads correctly with HTML" do
       def run_expectations
         get api_keys_path
@@ -75,28 +73,11 @@ RSpec.describe ApiKeysController do
       run_expectations
     end
 
-    it "loads correctly with JSON" do
-      user = make_session
-      create(:api_key, user: user)
+    it "does not support JSON" do
+      api_key = create(:api_key, user: make_session)
       get api_keys_path(format: :json)
-      expect(response).to have_http_status(:success)
-      expect(response.parsed_body).to match_json_format(
-        {
-          id: Integer,
-          created_at: DateTime,
-          updated_at: DateTime,
-          user_id: Integer,
-          key: String,
-          name: String,
-          last_used_at: DateTime,
-          last_ip_address: IPAddr,
-          last_user_agent: String,
-          expires_at: DateTime,
-          notified_at: DateTime,
-        },
-        %i[last_used_at last_ip_address last_user_agent expires_at notified_at],
-        root_type: Array,
-      )
+      expect(response).to have_http_status(:not_acceptable)
+      expect(response.body).not_to include(api_key.key)
     end
   end
 
