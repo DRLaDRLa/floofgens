@@ -590,6 +590,10 @@ class PostSet < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    PostSetBlueprint.render_as_hash(self).as_json
+  end
+
   extend SearchMethods
   include ValidationMethods
   include AccessMethods

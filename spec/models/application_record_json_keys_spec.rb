@@ -82,14 +82,6 @@ RSpec.describe ApplicationRecord do
       "NoteVersion" => %w[
         id note_id post_id updater_id x y width height is_active body created_at updated_at version
       ],
-      "Pool" => %w[
-        id name creator_id description is_active post_ids created_at updated_at category creator_name
-        post_count
-      ],
-      "PoolVersion" => %w[
-        id pool_id post_ids added_post_ids removed_post_ids updater_id description description_changed
-        name name_changed created_at updated_at is_active category version
-      ],
       "Post" => %w[
         id created_at updated_at up_score down_score score source md5 rating is_note_locked
         is_rating_locked is_status_locked is_pending is_flagged is_deleted uploader_id
@@ -116,10 +108,6 @@ RSpec.describe ApplicationRecord do
         image_width md5 source file_name status reason sequence_number
       ],
       "PostReportReason" => %w[id created_at updated_at reason creator_id description],
-      "PostSet" => %w[
-        id name shortname description is_public transfer_on_delete creator_id post_ids post_count
-        created_at updated_at
-      ],
       "PostSetMaintainer" => %w[id post_set_id user_id status created_at updated_at],
       "PostVersion" => %w[
         id post_id version updated_at is_hidden tags added_tags removed_tags original_tags locked_tags
