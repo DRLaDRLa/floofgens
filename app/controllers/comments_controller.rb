@@ -177,7 +177,14 @@ class CommentsController < ApplicationController
 
   def respond_with_comment(record, **, &block)
     respond_with(record, **) do |format|
-      format.json { render json: CommentBlueprint.render_as_hash(record) }
+      # A custom JSON block bypasses the responder's own error and status handling
+      format.json do
+        if record.errors.any?
+          render json: { errors: record.errors }, status: 422
+        else
+          render json: CommentBlueprint.render_as_hash(record), status: action_name == "create" ? 201 : 200
+        end
+      end
       block&.call(format)
     end
   end
