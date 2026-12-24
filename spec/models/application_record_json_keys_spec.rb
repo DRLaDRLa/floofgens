@@ -36,9 +36,6 @@ RSpec.describe ApplicationRecord do
         id creator_id body response_to is_deleted created_at updated_at warning_type warning_user_id
         updater_id creator_name
       ],
-      "BulkUpdateRequest" => %w[
-        id user_id forum_topic_id script status created_at updated_at approver_id forum_post_id title
-      ],
       "Comment" => %w[
         id post_id creator_id body score created_at updated_at updater_id do_not_bump_post is_hidden
         is_sticky warning_type warning_user_id creator_name updater_name
@@ -147,20 +144,8 @@ RSpec.describe ApplicationRecord do
       "StaffWiki" => %w[id creator_id updater_id claimant_id title body created_at updated_at],
       "StaffWikiRef" => %w[id staff_wiki_id related_id related_type created_at updated_at],
       "StaffWikiVersion" => %w[id staff_wiki_id updater_id claimant_id title body created_at updated_at],
-      "Tag" => %w[
-        id name post_count category related_tags related_tags_updated_at created_at updated_at is_locked
-      ],
-      "TagAlias" => %w[
-        id antecedent_name consequent_name creator_id forum_topic_id status created_at updated_at
-        post_count approver_id forum_post_id reason
-      ],
-      "TagImplication" => %w[
-        id antecedent_name consequent_name creator_id forum_topic_id status created_at updated_at
-        approver_id forum_post_id descendant_names reason
-      ],
       "TagRelUndo" => %w[id tag_rel_type tag_rel_id undo_data applied created_at updated_at],
       "TagSubscription" => %w[id user_id tag_id created_at],
-      "TagTypeVersion" => %w[id created_at updated_at old_type new_type is_locked tag_id creator_id],
       "Takedown" => %w[id created_at updated_at approver_id status reason_hidden post_count],
       "UploadKarmaEvent" => %w[id user_id creator_id post_id reason delta balance extra_data created_at],
       "UploadUrlRule" => %w[
