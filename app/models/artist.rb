@@ -555,6 +555,10 @@ class Artist < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    ArtistBlueprint.render_as_hash(self, view: :without_urls).as_json
+  end
+
   include AvoidPostingMethods
 
   include UrlMethods
