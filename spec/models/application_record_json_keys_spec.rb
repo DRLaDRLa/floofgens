@@ -69,7 +69,6 @@ RSpec.describe ApplicationRecord do
         updated_at category_id last_bumped_at creator_name updater_name
       ],
       "ForumTopicVisit" => %w[id user_id forum_topic_id last_read_at created_at updated_at],
-      "HelpPage" => %w[id created_at updated_at name wiki_page related title],
       "IpBan" => %w[id creator_id reason created_at updated_at],
       "Mascot" => %w[
         id creator_id display_name md5 file_ext background_color artist_url artist_name active
@@ -172,14 +171,6 @@ RSpec.describe ApplicationRecord do
       ],
       "UserTotp" => %w[
         id user_id secret_ciphertext backup_code_digests last_used_step created_at updated_at
-      ],
-      "WikiPage" => %w[
-        id creator_id title body is_locked created_at updated_at updater_id other_names is_deleted
-        parent featured_posts creator_name category_id
-      ],
-      "WikiPageVersion" => %w[
-        id wiki_page_id updater_id title body is_locked created_at updated_at other_names is_deleted
-        reason parent featured_posts
       ],
       "WrappedReport" => %w[
         id user_id year status data schema_version final generated_at created_at updated_at
