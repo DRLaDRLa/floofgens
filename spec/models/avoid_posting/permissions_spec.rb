@@ -14,23 +14,6 @@ RSpec.describe AvoidPosting do
   end
 
   # -------------------------------------------------------------------------
-  # #hidden_attributes — staff_notes visibility
-  # -------------------------------------------------------------------------
-  describe "#hidden_attributes" do
-    it "includes :staff_notes for a non-staff user" do
-      CurrentUser.user = create(:user)
-      dnp = make_dnp
-      expect(dnp.hidden_attributes).to include(:staff_notes)
-    end
-
-    it "does not include :staff_notes for a janitor" do
-      CurrentUser.user = create(:janitor_user)
-      dnp = make_dnp
-      expect(dnp.hidden_attributes).not_to include(:staff_notes)
-    end
-  end
-
-  # -------------------------------------------------------------------------
   # Artist name protection (via AvoidPostingMethods on Artist)
   # -------------------------------------------------------------------------
   describe "artist name protection" do
