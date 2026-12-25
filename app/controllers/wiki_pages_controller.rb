@@ -28,6 +28,8 @@ class WikiPagesController < ApplicationController
         end
       end
       format.json do
+        # category_id is read from each page's tag
+        ActiveRecord::Associations::Preloader.new(records: @wiki_pages, associations: :tag).call
         render json: @wiki_pages.to_json
         expires_in params[:expiry].to_i.days if params[:expiry]
       end
