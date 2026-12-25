@@ -9,6 +9,10 @@ class StaffNote < ApplicationRecord
 
   scope :active, -> { where(is_deleted: false) }
 
+  def serializable_hash(*)
+    StaffNoteBlueprint.render_as_hash(self).as_json
+  end
+
   module LogMethods
     def log_create
       ModAction.log(:staff_note_create, { id: id, user_id: user_id, body: body })

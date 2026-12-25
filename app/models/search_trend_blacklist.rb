@@ -23,6 +23,10 @@ class SearchTrendBlacklist < ApplicationRecord
     ModAction.log(:search_trend_blacklist_delete, { tag: rec.tag, reason: rec.reason })
   end
 
+  def serializable_hash(*)
+    SearchTrendBlacklistBlueprint.render_as_hash(self).as_json
+  end
+
   # Returns the lowercased list of tag patterns from cache.
   def self.cached_patterns
     Cache.fetch(CACHE_KEY, expires_in: CACHE_TTL) do

@@ -33,7 +33,7 @@ class SearchTrendsController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.json { render json: @trending.as_json(only: %i[tag count day]) }
+      format.json { render json: @trending }
     end
   end
 
@@ -47,7 +47,7 @@ class SearchTrendsController < ApplicationController
       end
       format.json do
         @trends = SearchTrend.for_graph(@tags)
-        render json: @trends.transform_values { |rows| rows.as_json(only: %i[count day]) }
+        render json: @trends.transform_values { |rows| SearchTrendBlueprint.render_as_hash(rows, view: :graph) }
       end
     end
   end

@@ -35,6 +35,10 @@ class StaffFile < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    StaffFileBlueprint.render_as_hash(self).as_json
+  end
+
   module SearchMethods
     def search(params)
       q = super

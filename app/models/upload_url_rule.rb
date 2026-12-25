@@ -86,6 +86,10 @@ class UploadUrlRule < ApplicationRecord
     Result.new(handling: handling, label: label, message: message, suggested_url: suggested, canonical_url: canonical)
   end
 
+  def serializable_hash(*)
+    UploadUrlRuleBlueprint.render_as_hash(self).as_json
+  end
+
   module EvaluationMethods
     def clear_cache
       Cache.delete(CACHE_KEY)

@@ -21,6 +21,10 @@ class StaffWiki < ApplicationRecord
   has_many :versions, -> { order("staff_wiki_versions.id ASC") }, class_name: "StaffWikiVersion", dependent: :destroy
   has_many :references, class_name: "StaffWikiRef", dependent: :destroy
 
+  def serializable_hash(*)
+    StaffWikiBlueprint.render_as_hash(self).as_json
+  end
+
   module ValidationMethods
     def validate_claimant_id
       return if claimant_id.blank?

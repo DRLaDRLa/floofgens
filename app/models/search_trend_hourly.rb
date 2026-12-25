@@ -24,6 +24,10 @@ class SearchTrendHourly < ApplicationRecord
   scope :processed, -> { where(processed: true) }
   scope :unprocessed_before, ->(time) { unprocessed.where("hour < ?", time) }
 
+  def serializable_hash(*)
+    SearchTrendHourlyBlueprint.render_as_hash(self).as_json
+  end
+
   # Parse a raw tag query string, extract plain affirmative tags, and record them.
   # Tags with a `-` prefix (negated) are excluded entirely; tags with only a `~` prefix
   # have that prefix stripped before recording. Metatags (containing `:`) are ignored.

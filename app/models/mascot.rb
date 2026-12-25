@@ -162,8 +162,8 @@ class Mascot < ApplicationRecord
     q.order("id asc")
   end
 
-  def method_attributes
-    super + %i[url_path front_url_path]
+  def serializable_hash(*)
+    MascotBlueprint.render_as_hash(self).as_json
   end
 
   include FileMethods

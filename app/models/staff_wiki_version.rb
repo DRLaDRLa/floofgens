@@ -4,6 +4,10 @@ class StaffWikiVersion < ApplicationRecord
   belongs_to :staff_wiki
   belongs_to_updater
 
+  def serializable_hash(*)
+    StaffWikiVersionBlueprint.render_as_hash(self).as_json
+  end
+
   module SearchMethods
     def search(params)
       q = super
