@@ -135,7 +135,12 @@ class PostPresenter < Presenter
   # Uses the cached name -> category map, not Tag records, so list views can batch it via fill_tag_types
   def humanized_essential_tag_string
     @humanized_essential_tag_string ||= begin
-      strings = TagCategory::HUMANIZED_LIST.map do |category|
+      has_characters = @post.typed_tags(TagCategory::MAPPING["character"]).any?
+      strings = []
+      TagCategory::HUMANIZED_LIST.each do |category|
+        # Species only stand in for missing characters
+        next if category == "species" && has_characters
+
         mapping = TagCategory::HUMANIZED_MAPPING[category]
         max_tags = mapping["slice"]
         regexmap = mapping["regexmap"]
@@ -143,26 +148,37 @@ class PostPresenter < Presenter
         excluded_tags = mapping["exclusion"]
 
         type_tags = @post.typed_tags(TagCategory::MAPPING[category]) - excluded_tags
+        type_tags = without_implied_tags(type_tags) if category == "species"
         next if type_tags.empty?
 
         if max_tags > 0 && type_tags.length > max_tags
-          type_tags = type_tags.sort_by { |x| -x.size }.take(max_tags) + ["etc"]
+          type_tags = type_tags.sort_by { |x| -x.size }.take(max_tags) + ["others"]
         end
 
         if regexmap != //
           type_tags = type_tags.map { |tag| tag.match(regexmap)[1] }
         end
 
-        if category == "copyright" && @post.typed_tags(TagCategory::MAPPING["character"]).blank?
-          type_tags.to_sentence
-        else
-          formatstr % type_tags.to_sentence
-        end
+        # Parentheses only make sense after a character or species
+        formatstr = "%s" if category == "copyright" && strings.empty?
+        strings << (formatstr % type_tags.to_sentence)
       end
 
-      strings = strings.compact.join(" ").tr("_", " ")
+      strings = strings.join(" ").tr("_", " ")
       strings.presence || "##{@post.id}"
     end
+  end
+
+  # { tag name => names it implies }. List views assign one map to all their posts to avoid a query per post.
+  attr_writer :implied_tags
+
+  def implied_tags
+    @implied_tags ||= TagImplication.descendants_with_originals(@post.typed_tags(TagCategory::MAPPING["species"]))
+  end
+
+  # "fox" rather than "canid, canine, fox, and mammal"
+  def without_implied_tags(tags)
+    tags - implied_tags.values_at(*tags).compact.flat_map(&:to_a)
   end
 
   def filename_for_download

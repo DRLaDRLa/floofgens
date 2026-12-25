@@ -98,12 +98,14 @@ RSpec.describe PostsController do
         expect(titles).to contain_exactly("some character (some copyright) created by some artist", "##{Post.minimum(:id)}")
       end
 
-      it "loads tag categories in one batch instead of once per post" do
+      it "loads tag categories and implications in one batch each instead of once per post" do
+        create(:species_tag, name: "fox")
         create_list(:post, 3, tag_string: "fox wolf")
         queries = []
-        callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?(%(FROM "tags")) }
+        callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].match?(/FROM "(tags|tag_implications)"/) }
         ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get posts_path(format: :atom) }
-        expect(queries.size).to be <= 1
+        expect(queries.grep(/"tags"/).size).to be <= 1
+        expect(queries.grep(/"tag_implications"/).size).to eq(1)
       end
     end
 
@@ -275,6 +277,24 @@ RSpec.describe PostsController do
     it "returns 200 for an existing post" do
       get post_path(post)
       expect(response).to have_http_status(:ok)
+    end
+
+    it "describes the post in the title and meta description" do
+      create(:tag, name: "title_hero", category: TagCategory::MAPPING["character"])
+      create(:tag, name: "title_fox", category: TagCategory::MAPPING["species"])
+      tagged = create(:post, tag_string: "title_hero title_fox")
+      get post_path(tagged)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("head > title").text).to eq("title hero - ##{tagged.id} - #{Danbooru.config.app_name}")
+      expect(page.at_css('meta[name="description"]')["content"]).to end_with(" image of title fox")
+    end
+
+    it "does not repeat the ID in the title when there are no tags to name" do
+      post = create(:post, tag_string: "title_plain")
+      get post_path(post)
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("head > title").text).to eq("##{post.id} - #{Danbooru.config.app_name}")
+      expect(page.at_css('meta[name="description"]')["content"]).to end_with(" image")
     end
 
     it "returns a JSON body containing the post id" do
