@@ -423,7 +423,7 @@ class ModActionDecorator < ApplicationDecorator
       ### Whitelist ###
 
     when "upload_whitelist_create"
-      if CurrentUser.is_admin?
+      if CurrentUser.is_staff?
         if vals["pattern"]
           "Created whitelist entry `#{vals['pattern']}`"
         else
@@ -436,7 +436,7 @@ class ModActionDecorator < ApplicationDecorator
       end
 
     when "upload_whitelist_update"
-      if CurrentUser.is_admin?
+      if CurrentUser.is_staff?
         if vals["pattern"]
           "Edited whitelist entry `#{vals['old_pattern']}` → `#{vals['pattern']}`"
         else
@@ -449,7 +449,7 @@ class ModActionDecorator < ApplicationDecorator
       end
 
     when "upload_whitelist_delete"
-      if CurrentUser.is_admin?
+      if CurrentUser.is_staff?
         if vals["pattern"]
           "Deleted whitelist entry `#{vals['pattern']}`"
         else
