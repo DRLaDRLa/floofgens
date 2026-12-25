@@ -40,6 +40,37 @@ RSpec.describe SitemapGeneratorJob do
       expect(xml).not_to include("/forum_topics/#{topic.id}")
     end
 
+    describe "popular posts" do
+      let(:uploader) { create(:user) }
+      let(:xml) { ActiveSupport::Gzip.decompress(written.fetch("sitemap:#{Danbooru.config.hostname}:static.xml.gz")) }
+
+      def popular_post(score: 1, **)
+        CurrentUser.scoped(uploader) { create(:post, **) }.tap { |post| post.update_columns(score: score) }
+      end
+
+      it "lists the highest scoring posts first" do
+        low = popular_post(score: 5)
+        high = popular_post(score: 50)
+        described_class.new.perform
+        expect(xml.scan(%r{/posts/(\d+)<}).flatten.map(&:to_i)).to eq([high.id, low.id])
+      end
+
+      it "leaves out posts that anonymous users or search engines should not see" do
+        hidden = [
+          popular_post(hide_from_anonymous: true),
+          popular_post(hide_from_search_engines: true),
+          popular_post.tap { |post| post.update_columns(is_deleted: true) },
+        ]
+        shown = popular_post
+        described_class.new.perform
+        expect(xml).to include("/posts/#{shown.id}<").and include(shown.md5)
+        hidden.each do |post|
+          expect(xml).not_to include("/posts/#{post.id}<")
+          expect(xml).not_to include(post.md5)
+        end
+      end
+    end
+
     context "with an e926 profile" do
       include_context "with e926 site profile"
 
