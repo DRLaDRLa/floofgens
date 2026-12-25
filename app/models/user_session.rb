@@ -119,8 +119,4 @@ class UserSession < ApplicationRecord
     overflow = self.class.active.touched.where(user_id: user_id).order(last_seen_at: :desc).offset(MAX_ACTIVE).pluck(:id)
     self.class.where(id: overflow).update_all(revoked_at: Time.now, revoked_reason: "cap") if overflow.any?
   end
-
-  def hidden_attributes
-    super + %i[secret_digest legacy_key]
-  end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
 class ApplicationDecorator < Draper::Decorator
-  # NOTE: This is required for correct serialization of member models, otherwise hidden_attributes is ignored!!!
+  # NOTE: Without this, decorated records are not serialized with their model's blueprint
   delegate :as_json, :serializable_hash
 end
