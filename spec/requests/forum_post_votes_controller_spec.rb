@@ -51,7 +51,7 @@ RSpec.describe ForumPostVotesController do
         sign_in_as user2
         post forum_post_votes_path(forum_post_id: forum_post.id, format: :json), params: { forum_post_vote: { score: 1 } }
       end.to change(ForumPostVote, :count).by(1)
-      expect(response).to have_http_status(:success)
+      expect(response).to have_http_status(:created)
     end
 
     it "doesn't allow voting for the user who created the request" do
