@@ -19,14 +19,14 @@ class ForumPostVotesController < ApplicationController
     @forum_post_vote = @forum_post.votes.create(forum_post_vote_params)
     raise User::PrivilegeError, @forum_post_vote.errors.full_messages.join("; ") unless @forum_post_vote.errors.empty?
     respond_with(@forum_post_vote) do |fmt|
-      fmt.json { render json: @forum_post_vote, code: 201 }
+      fmt.json { render json: @forum_post_vote, status: 201 }
     end
   end
 
   def destroy
     @forum_post_vote.destroy
     respond_with(@forum_post_vote) do |fmt|
-      fmt.json { render json: {}, code: 200 }
+      fmt.json { render json: {} }
     end
   end
 
