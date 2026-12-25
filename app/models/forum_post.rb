@@ -307,7 +307,7 @@ class ForumPost < ApplicationRecord
     update_column(:vote_score, new_score)
   end
 
-  def method_attributes
-    super + %i[creator_name updater_name]
+  def serializable_hash(*)
+    ForumPostBlueprint.render_as_hash(self).as_json
   end
 end

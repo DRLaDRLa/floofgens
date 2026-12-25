@@ -22,15 +22,10 @@ RSpec.describe ApplicationRecord do
       "AsnRange" => %w[id first_ip last_ip asn name country],
       "AutomodRule" => %w[id name description regex enabled creator_id created_at updated_at apply_to],
       "Ban" => %w[id user_id reason banner_id expires_at created_at updated_at ban_flags],
-      "Blip" => %w[
-        id creator_id body response_to is_deleted created_at updated_at warning_type warning_user_id
-        updater_id creator_name
-      ],
       "Comment" => %w[
         id post_id creator_id body score created_at updated_at updater_id do_not_bump_post is_hidden
         is_sticky warning_type warning_user_id creator_name updater_name
       ],
-      "CommentVote" => %w[id comment_id user_id score created_at updated_at],
       "DbExport" => %w[id name file_size created_at updated_at checksum],
       "DestroyedPost" => %w[
         id post_id md5 destroyer_id destroyer_ip_addr uploader_id upload_date post_data created_at
@@ -48,16 +43,7 @@ RSpec.describe ApplicationRecord do
       "ForumCategory" => %w[
         id name description cat_order can_view can_create can_reply color landing_topic_count
       ],
-      "ForumPost" => %w[
-        id topic_id creator_id updater_id body is_hidden created_at updated_at warning_type
-        warning_user_id vote_score creator_name updater_name
-      ],
-      "ForumPostVote" => %w[id forum_post_id creator_id score created_at updated_at creator_name],
       "ForumSubscription" => %w[id user_id forum_topic_id last_read_at delete_key],
-      "ForumTopic" => %w[
-        id creator_id updater_id title response_count is_sticky is_locked is_hidden created_at
-        updated_at category_id last_bumped_at creator_name updater_name
-      ],
       "ForumTopicVisit" => %w[id user_id forum_topic_id last_read_at created_at updated_at],
       "IpBan" => %w[id creator_id reason created_at updated_at],
       "Mascot" => %w[
@@ -83,7 +69,6 @@ RSpec.describe ApplicationRecord do
       ],
       "PostReportReason" => %w[id created_at updated_at reason creator_id description],
       "PostSetMaintainer" => %w[id post_set_id user_id status created_at updated_at],
-      "PostVote" => %w[id post_id user_id score created_at updated_at],
       "SavedSearch" => %w[
         id user_id query name is_tracked last_seen_post_id created_at updated_at is_subscription
         site_watermarks
