@@ -21,7 +21,7 @@ module Staff
         respond_with(@post_disapproval) do |fmt|
           fmt.json do
             if @post_disapproval.errors.any?
-              render json: { errors: @post_disapproval.errors }, status: 422
+              render_validation_error(@post_disapproval)
             else
               render json: @post_disapproval
             end

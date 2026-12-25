@@ -40,7 +40,7 @@ class SavedSearchesController < ApplicationController
         if @saved_search.valid?
           render json: SavedSearchBlueprint.render(@saved_search)
         else
-          render_expected_error(422, @saved_search.errors.full_messages.join("; "))
+          render_validation_error(@saved_search)
         end
       end
     end
@@ -57,7 +57,7 @@ class SavedSearchesController < ApplicationController
         if @saved_search.valid?
           render json: SavedSearchBlueprint.render(@saved_search)
         else
-          render_expected_error(422, @saved_search.errors.full_messages.join("; "))
+          render_validation_error(@saved_search)
         end
       end
     end

@@ -45,12 +45,13 @@ module Staff
           end
 
           if @post.is_deleted?
+            message = "Post ##{@post.id} is already deleted"
             respond_to do |format|
               format.html do
-                flash[:notice] = "Post ##{@post.id} is already deleted"
+                flash[:notice] = message
                 redirect_to(post_path(@post, q: params[:q].presence))
               end
-              format.json { render json: { reason: "Post ##{@post.id} is already deleted" }, status: 409 }
+              format.json { render_json_error(409, message, reason: message) }
             end
             return
           end
@@ -61,7 +62,7 @@ module Staff
                 flash[:notice] = message
                 redirect_to(post_path(@post, q: params[:q].presence))
               end
-              format.json { render json: { reason: message }, status: 422 }
+              format.json { render_validation_error(@post, reason: message) }
             end
             return
           end

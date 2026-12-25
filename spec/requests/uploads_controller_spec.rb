@@ -271,7 +271,7 @@ RSpec.describe UploadsController do
         sign_in_as member
         post uploads_path(format: :json), params: base_params
         expect(response).to have_http_status(:precondition_failed)
-        expect(response.parsed_body).to include("success" => false, "reason" => "invalid")
+        expect(response.parsed_body).to include("success" => false, "message" => "uploader is limited", "code" => "invalid", "reason" => "invalid", "errors" => { "base" => ["uploader is limited"] })
       end
     end
 
@@ -284,7 +284,7 @@ RSpec.describe UploadsController do
         sign_in_as member
         post uploads_path(format: :json), params: base_params
         expect(response).to have_http_status(:precondition_failed)
-        expect(response.parsed_body).to include("success" => false, "reason" => "invalid", "message" => "Something went wrong...")
+        expect(response.parsed_body).to include("success" => false, "code" => "invalid", "reason" => "invalid", "message" => "Something went wrong...")
       end
     end
 
@@ -297,7 +297,7 @@ RSpec.describe UploadsController do
         sign_in_as member
         post uploads_path(format: :json), params: base_params
         expect(response).to have_http_status(:precondition_failed)
-        expect(response.parsed_body).to include("success" => false, "reason" => "duplicate", "post_id" => post_record.id)
+        expect(response.parsed_body).to include("success" => false, "message" => "Duplicate of post ##{post_record.id}", "code" => "duplicate", "reason" => "duplicate", "post_id" => post_record.id)
       end
     end
 

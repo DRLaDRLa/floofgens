@@ -547,7 +547,7 @@ RSpec.describe CommentsController do
       sign_in_as member
       post comments_path(format: :json), params: { comment: { body: "", post_id: post_record.id } }
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body["errors"]).to include("body")
+      expect(response.parsed_body).to include("success" => false, "message" => /Body/, "errors" => include("body"))
     end
   end
 

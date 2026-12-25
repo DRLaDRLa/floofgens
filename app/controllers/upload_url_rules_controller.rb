@@ -54,9 +54,9 @@ class UploadUrlRulesController < ApplicationController
       render json: { match: true }.merge(result.to_h)
     end
   rescue UploadUrlRule::UncheckableUrlError
-    render json: { error: "url_uncheckable" }, status: 422
+    render_json_error(422, "This URL could not be checked", code: "url_uncheckable", error: "url_uncheckable")
   rescue UploadUrlRule::EvaluationError => e
-    render json: { error: "rule_failed", label: e.label }, status: 422
+    render_json_error(422, "The upload rule \"#{e.label}\" could not be evaluated", code: "rule_failed", error: "rule_failed", label: e.label)
   end
 
   private

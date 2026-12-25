@@ -23,8 +23,8 @@ RSpec.describe DtextPreviewsController do
       it "returns 403 for JSON requests" do
         post dtext_preview_path(format: :json), params: { body: "hello" }
         expect(response).to have_http_status(:forbidden)
-        expect(response.parsed_body["success"]).to be(false)
-        expect(response.parsed_body["reason"]).to include("Must be logged in")
+        message = "Access Denied: Must be logged in"
+        expect(response.parsed_body).to eq("success" => false, "message" => message, "code" => nil, "reason" => message)
       end
 
       it "does not render the body" do

@@ -91,7 +91,7 @@ RSpec.describe SavedSearchesController do
     it "rejects wildcard queries with a clean error over JSON" do
       post saved_searches_path(format: :json), params: { saved_search: { query: "fox_*" } }
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body["message"]).to match(/wildcard/)
+      expect(response.parsed_body).to include("success" => false, "message" => /wildcard/, "errors" => be_present)
     end
   end
 

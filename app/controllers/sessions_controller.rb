@@ -21,7 +21,7 @@ class SessionsController < ApplicationController
       DanbooruLogger.add_attributes("user.login" => "rate_limited")
       respond_to do |fmt|
         fmt.html { redirect_to(new_session_path, notice: "Too many login attempts. Try again later.") }
-        fmt.json { render(json: { error: "Too many login attempts. Try again later." }, status: 429) }
+        fmt.json { render_login_error(429, "Too many login attempts. Try again later.") }
       end
       return
     end
@@ -46,7 +46,7 @@ class SessionsController < ApplicationController
       DanbooruLogger.add_attributes("user.login" => "totp_challenge")
       respond_to do |fmt|
         fmt.html { redirect_to(totp_session_path) }
-        fmt.json { render(json: { error: "Two-factor authentication required. Log in through the website, or use an API key for scripts.", code: "totp_required", url: totp_session_path }, status: 401) }
+        fmt.json { render_login_error(401, "Two-factor authentication required. Log in through the website, or use an API key for scripts.", code: "totp_required", url: totp_session_path) }
       end
     else
       login_limiter.hit!
@@ -54,7 +54,7 @@ class SessionsController < ApplicationController
       DanbooruLogger.add_attributes("user.login" => "fail")
       respond_to do |fmt|
         fmt.html { redirect_back(fallback_location: new_session_path, allow_other_host: false, notice: "Username / Password was incorrect.") }
-        fmt.json { render(json: { error: "Username / Password was incorrect." }, status: 401) }
+        fmt.json { render_login_error(401, "Username / Password was incorrect.") }
       end
     end
   end
@@ -70,7 +70,7 @@ class SessionsController < ApplicationController
     if user.nil?
       respond_to do |fmt|
         fmt.html { redirect_to(new_session_path, notice: "Your login attempt has expired. Please log in again.") }
-        fmt.json { render(json: { error: "Your login attempt has expired. Please log in again.", code: "challenge_expired" }, status: 401) }
+        fmt.json { render_login_error(401, "Your login attempt has expired. Please log in again.", code: "challenge_expired") }
       end
       return
     end
@@ -92,7 +92,7 @@ class SessionsController < ApplicationController
       DanbooruLogger.add_attributes("user.login" => "totp_rate_limited")
       respond_to do |fmt|
         fmt.html { redirect_to(totp_session_path, notice: "Too many attempts. Try again later.") }
-        fmt.json { render(json: { error: "Too many attempts. Try again later." }, status: 429) }
+        fmt.json { render_login_error(429, "Too many attempts. Try again later.") }
       end
       return
     end
@@ -117,7 +117,7 @@ class SessionsController < ApplicationController
           flash.now[:notice] = "Verification code was incorrect."
           render(:totp)
         end
-        fmt.json { render(json: { error: "Verification code was incorrect." }, status: 401) }
+        fmt.json { render_login_error(401, "Verification code was incorrect.") }
       end
     end
   end
@@ -172,17 +172,21 @@ class SessionsController < ApplicationController
       captcha_url = new_session_path({ url: local_redirect_path(url), captcha: 1 }.compact)
       respond_to do |fmt|
         fmt.html { redirect_to(captcha_url, notice: message) }
-        fmt.json { render(json: { error: message, code: "captcha_required", url: captcha_url }, status: 429) }
+        fmt.json { render_login_error(429, message, code: "captcha_required", url: captcha_url) }
       end
     else
       DanbooruLogger.add_attributes("user.login" => "account_rate_limited")
       message = "Too many failed login attempts for this account. Try again later."
       respond_to do |fmt|
         fmt.html { redirect_to(new_session_path, notice: message) }
-        fmt.json { render(json: { error: message }, status: 429) }
+        fmt.json { render_login_error(429, message) }
       end
     end
     true
+  end
+
+  def render_login_error(status, message, **)
+    render_json_error(status, message, error: message, **)
   end
 
   def session_creator
