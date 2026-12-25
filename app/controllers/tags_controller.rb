@@ -74,6 +74,7 @@ class TagsController < ApplicationController
     errors.push("Cannot delete tags with active implications") if implications > 0
 
     if errors.any?
+      return render_expected_error(422, errors.join("; ")) if request.format.json?
       redirect_back(fallback_location: tags_path(search: { name_matches: @tag.name }), notice: errors.join("; "))
       return
     end

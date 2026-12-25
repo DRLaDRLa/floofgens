@@ -20,7 +20,11 @@ module Staff
         @post_disapproval.save
         respond_with(@post_disapproval) do |fmt|
           fmt.json do
-            render json: @post_disapproval
+            if @post_disapproval.errors.any?
+              render json: { errors: @post_disapproval.errors }, status: 422
+            else
+              render json: @post_disapproval
+            end
           end
           fmt.html do
             redirect_to post_path(id: pd_params[:post_id])

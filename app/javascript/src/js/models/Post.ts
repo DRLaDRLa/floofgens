@@ -80,8 +80,7 @@ export default class Post {
 
   /**
    * Deletes a post with a reason. Rejects with an ApiError of status 409 if the post
-   * is already deleted. A blank reason makes the backend redirect to the confirmation
-   * page, which surfaces here as a JSON parse failure.
+   * is already deleted, or 422 if the reason is blank.
    */
   static delete (post_id: number, options: PostDeleteOptions): Promise<PostJSON> {
     return ApiRequest.json(`/staff/post/posts/${post_id}/delete.json`, {

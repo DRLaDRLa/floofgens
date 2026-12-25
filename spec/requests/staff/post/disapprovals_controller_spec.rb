@@ -99,6 +99,14 @@ RSpec.describe Staff::Post::DisapprovalsController do
         expect(body["reason"]).to eq("other")
       end
 
+      it "returns 422 with the errors as JSON for an unknown reason" do
+        expect do
+          post staff_post_disapprovals_path(format: :json), params: { post_disapproval: { post_id: the_post.id, reason: "bogus" } }
+        end.not_to change(PostDisapproval, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to include("reason")
+      end
+
       it "is idempotent — a second POST for the same user and post does not create a duplicate" do
         post staff_post_disapprovals_path, params: valid_params
         expect do

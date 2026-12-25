@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { bypassQueue, lastFetch, recordErrors, stubFetch } from "../apiHelpers";
-import { htmlResponse, jsonResponse } from "../helpers";
+import { jsonResponse } from "../helpers";
 
 const POST = { id: 42, tag_string: "a b" };
 const THUMB = { id: 42, flags: "", rating: "q", tags: "a b" };
@@ -96,14 +96,14 @@ describe("Post", () => {
       expect(errors).toEqual(["Error: Post #42 is already deleted"]);
     });
 
-    it("rejects without crashing when the backend redirects to an HTML page", async () => {
-      stubFetch(htmlResponse(200));
+    it("rejects with status 422 when the reason is blank", async () => {
+      stubFetch(jsonResponse({ success: false, message: "You must provide a reason for the deletion", code: null }, { status: 422 }));
       await bypassQueue();
       const Post = await freshPost();
       const errors = await recordErrors();
 
-      await expect(Post.delete(42, { reason: "" })).rejects.toBeInstanceOf(SyntaxError);
-      expect(errors).toHaveLength(1);
+      await expect(Post.delete(42, { reason: "" })).rejects.toMatchObject({ status: 422 });
+      expect(errors).toEqual(["Error: You must provide a reason for the deletion"]);
     });
   });
 

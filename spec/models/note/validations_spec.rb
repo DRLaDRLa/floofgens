@@ -13,33 +13,29 @@ RSpec.describe Note do
   describe "presence validations" do
     include_context "as member"
 
-    # FIXME: note_within_image raises NoMethodError (`undefined method '<' for nil`)
-    # when any coordinate is nil because it does not guard against nil values before
-    # performing arithmetic comparisons (app/models/note.rb:91). These four tests
-    # cannot complete until that validator is made nil-safe.
-    # it "is invalid when x is nil" do
-    #   note = build(:note, x: nil)
-    #   expect(note).not_to be_valid
-    #   expect(note.errors[:x]).to be_present
-    # end
+    it "is invalid when x is nil" do
+      note = build(:note, x: nil)
+      expect(note).not_to be_valid
+      expect(note.errors[:x]).to be_present
+    end
 
-    # it "is invalid when y is nil" do
-    #   note = build(:note, y: nil)
-    #   expect(note).not_to be_valid
-    #   expect(note.errors[:y]).to be_present
-    # end
+    it "is invalid when y is nil" do
+      note = build(:note, y: nil)
+      expect(note).not_to be_valid
+      expect(note.errors[:y]).to be_present
+    end
 
-    # it "is invalid when width is nil" do
-    #   note = build(:note, width: nil)
-    #   expect(note).not_to be_valid
-    #   expect(note.errors[:width]).to be_present
-    # end
+    it "is invalid when width is nil" do
+      note = build(:note, width: nil)
+      expect(note).not_to be_valid
+      expect(note.errors[:width]).to be_present
+    end
 
-    # it "is invalid when height is nil" do
-    #   note = build(:note, height: nil)
-    #   expect(note).not_to be_valid
-    #   expect(note.errors[:height]).to be_present
-    # end
+    it "is invalid when height is nil" do
+      note = build(:note, height: nil)
+      expect(note).not_to be_valid
+      expect(note.errors[:height]).to be_present
+    end
 
     it "is invalid when body is nil" do
       note = build(:note, body: nil)

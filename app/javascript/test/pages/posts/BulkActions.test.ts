@@ -184,6 +184,20 @@ describe("BulkActions", () => {
       expect(toast.notice).toHaveBeenCalledWith("Approved post #42");
     });
 
+    it("strips the stale pending flag on 409 only", async () => {
+      const $thumb = thumb(POST_ID, { flags: "pending", classes: "pending" });
+      const { BulkActions } = await load();
+
+      approval.create.mockRejectedValue(await apiError(422));
+      await BulkActions.approve(POST_ID);
+      expect($thumb.attr("data-flags")).toBe("pending");
+
+      approval.create.mockRejectedValue(await apiError(409));
+      await BulkActions.approve(POST_ID);
+      expect($thumb.attr("data-flags")).toBe("");
+      expect(toast.notice).not.toHaveBeenCalled();
+    });
+
     it("is silent without a thumbnail on the page", async () => {
       const { BulkActions } = await load();
 

@@ -62,21 +62,18 @@ RSpec.describe Staff::Post::ApprovalsController do
         expect(pending_post.reload.approver).to eq(approver)
       end
 
-      # FIXME: The controller sets flash[:notice] but does not call render or respond_with
-      # in these branches. With respond_to :json, Rails cannot find a template and raises
-      # ActionView::MissingTemplate (500). These tests are commented out until the
-      # controller is fixed to render an explicit JSON response.
+      it "returns 409 when the post is already approved" do
+        post staff_post_approval_path(format: :json), params: { post_id: approved_post.id }
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body["message"]).to eq("Post is already approved")
+      end
 
-      # it "sets a flash notice when the post is already approved" do
-      #   post staff_post_approval_path(format: :json), params: { post_id: approved_post.id }
-      #   expect(flash[:notice]).to eq("Post is already approved")
-      # end
-
-      # it "sets a flash notice when the post cannot be approved" do
-      #   locked_post = create(:status_locked_post, is_pending: true)
-      #   post staff_post_approval_path(format: :json), params: { post_id: locked_post.id }
-      #   expect(flash[:notice]).to eq("You can't approve this post")
-      # end
+      it "returns 422 when the post cannot be approved" do
+        locked_post = create(:status_locked_post, is_pending: true)
+        post staff_post_approval_path(format: :json), params: { post_id: locked_post.id }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["message"]).to eq("You can't approve this post")
+      end
     end
 
     it "returns 403 for an approver under a ban that still allows login" do
@@ -121,15 +118,11 @@ RSpec.describe Staff::Post::ApprovalsController do
         expect(approved_post.reload.approver).to be_nil
       end
 
-      # FIXME: The controller sets flash[:notice] but does not call render or respond_with
-      # in this branch. With respond_to :json, Rails cannot find a template and raises
-      # ActionView::MissingTemplate (500). This test is commented out until the
-      # controller is fixed to render an explicit JSON response.
-
-      # it "sets a flash notice when the post cannot be unapproved" do
-      #   delete staff_post_approval_path(format: :json), params: { post_id: pending_post.id }
-      #   expect(flash[:notice]).to eq("You can't unapprove this post")
-      # end
+      it "returns 422 when the post cannot be unapproved" do
+        delete staff_post_approval_path(format: :json), params: { post_id: pending_post.id }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["message"]).to eq("You can't unapprove this post")
+      end
     end
   end
 end

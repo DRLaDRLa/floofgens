@@ -711,6 +711,20 @@ RSpec.describe PostsController do
         expect(response.parsed_body).to include("id" => post.id)
       end
 
+      it "returns 422 with the errors as JSON when the update is rejected" do
+        put post_path(post, format: :json), params: { post: { rating: "x" } }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to include("rating")
+        expect(post.reload.rating).not_to eq("x")
+      end
+
+      it "returns the post as JSON when it was saved but a metatag failed" do
+        allow_any_instance_of(Post).to receive(:apply_post_metatags) { |record| record.errors.add(:base, "pool is full") } # rubocop:disable RSpec/AnyInstance
+        put post_path(post, format: :json), params: valid_params
+        expect(response).to have_http_status(:ok)
+        expect(post.reload.source).to eq("https://example.com")
+      end
+
       it "enqueues a tag vandalism check when tags change" do
         expect { put post_path(post), params: { post: { tag_string: "tagme" } } }
           .to enqueue_sidekiq_job(PostTagVandalismCheckJob)
@@ -910,6 +924,14 @@ RSpec.describe PostsController do
 
     context "as a member" do
       before { sign_in_as create(:user) }
+
+      it "returns 422 with the errors as JSON when the update is rejected" do
+        path = mark_as_translated_post_path(post, format: :json)
+        allow(Danbooru.config.custom_configuration).to receive(:max_tags_per_post).and_return(0)
+        put path, params: { post: { translated: "1" } }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to include("tag_string")
+      end
 
       it "redirects to the post page after marking as translated" do
         put mark_as_translated_post_path(post), params: { post: { translated: "1" } }
