@@ -14,15 +14,12 @@ class IqdbQueriesController < ApplicationController
     search_params = params[:search].presence || params
     throttle(search_params)
 
-    # HTML matches need Post models, so only JSON gets the new format
-    v2_format = request.format.json? && !legacy_api_format?
-
     @matches = []
     if search_params[:file].present?
       unless search_params[:file].respond_to?(:tempfile)
         return render_iqdb_error(400, "The uploaded file could not be processed. Please try a different file.")
       end
-      @matches = IqdbProxy.query_file(search_params[:file].tempfile, search_params[:score_cutoff], v2_format: v2_format)
+      @matches = IqdbProxy.query_file(search_params[:file].tempfile, search_params[:score_cutoff])
     elsif search_params[:url].present?
       return render_iqdb_error(400, "The URL must begin with http:// or https://.") unless search_params[:url].is_a?(String)
       parsed_url = begin
@@ -36,22 +33,22 @@ class IqdbQueriesController < ApplicationController
       end
       whitelist_result = UploadWhitelist.is_whitelisted?(parsed_url)
       return render_iqdb_error(400, "Not allowed to request content from this URL") unless whitelist_result[0]
-      @matches = IqdbProxy.query_url(parsed_url.to_s, search_params[:score_cutoff], v2_format: v2_format)
+      @matches = IqdbProxy.query_url(parsed_url.to_s, search_params[:score_cutoff])
     elsif search_params[:post_id].present?
       unless search_params[:post_id].to_s =~ /\A\d+\z/
         return render_iqdb_error(400, "Please enter a valid post ID.")
       end
-      @matches = IqdbProxy.query_post(search_params[:post_id], search_params[:score_cutoff], v2_format: v2_format)
+      @matches = IqdbProxy.query_post(search_params[:post_id], search_params[:score_cutoff])
     elsif search_params[:hash].present?
       unless search_params[:hash].is_a?(String) && search_params[:hash] =~ /\A[0-9a-fA-F]+\z/
         return render_iqdb_error(400, "Please enter a valid MD5 hash.")
       end
-      @matches = IqdbProxy.query_hash(search_params[:hash], search_params[:score_cutoff], v2_format: v2_format)
+      @matches = IqdbProxy.query_hash(search_params[:hash], search_params[:score_cutoff])
     end
 
     respond_with(@matches) do |fmt|
       fmt.json do
-        render json: @matches, root: "posts"
+        render json: @matches.map { |match| match.merge("post" => render_match_post(match["post"])) }
       end
     end
   rescue Downloads::File::Error, IqdbProxy::TooLargeError => e
@@ -64,6 +61,11 @@ class IqdbQueriesController < ApplicationController
   end
 
   private
+
+  def render_match_post(post)
+    return PostLegacyBlueprint.render_as_hash(post) if legacy_api_format?
+    PostBlueprint.render_as_hash(post, view: :basic)
+  end
 
   # Expected failures re-render the search form with an inline error instead of
   # the dead-end static error page. Non-HTML formats keep the standard error shape.

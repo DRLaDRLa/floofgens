@@ -2000,8 +2000,7 @@ class Post < ApplicationRecord
 
   module ApiMethods
     def serializable_hash(*)
-      view = visible? ? :with_file : :default
-      PostRawBlueprint.render_as_hash(self, view: view).as_json
+      PostBlueprint.render_as_hash(self, view: :basic).as_json
     end
 
     def thumbnail_attributes
