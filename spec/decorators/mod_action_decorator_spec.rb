@@ -780,7 +780,27 @@ RSpec.describe ModActionDecorator do
         end
       end
 
-      context "as non-admin" do
+      context "as non-admin staff" do
+        let(:janitor) { create(:janitor_user) }
+
+        def describe_as_janitor(action, values)
+          decorator = ModActionDecorator.new(ModAction.log(action, values))
+          CurrentUser.scoped(janitor, "127.0.0.1") { decorator.format_description }
+        end
+
+        %i[upload_whitelist_create upload_whitelist_update upload_whitelist_delete].each do |action|
+          it "#{action} shows domain and path of a hidden entry" do
+            expect(describe_as_janitor(action, { "domain" => "example.com", "path" => "/images", "hidden" => true })).to include("example.com", "/images")
+          end
+        end
+
+        it "upload_whitelist_update shows the patterns of a legacy entry" do
+          desc = describe_as_janitor(:upload_whitelist_update, { "pattern" => "new.example.com", "old_pattern" => "old.example.com", "hidden" => true })
+          expect(desc).to include("old.example.com", "new.example.com")
+        end
+      end
+
+      context "as non-staff" do
         let(:member) { create(:user) }
 
         it "upload_whitelist_create hidden: true shows generic message" do

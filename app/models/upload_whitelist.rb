@@ -25,6 +25,10 @@ class UploadWhitelist < ApplicationRecord
   end
 
   module SearchMethods
+    def visible(user)
+      user.is_staff? ? all : where(hidden: false)
+    end
+
     def default_order
       order("upload_whitelists.note")
     end

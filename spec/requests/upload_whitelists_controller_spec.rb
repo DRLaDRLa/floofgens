@@ -36,6 +36,34 @@ RSpec.describe UploadWhitelistsController do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to be_an(Array)
     end
+
+    context "with a hidden entry" do
+      let!(:visible_entry) { create(:upload_whitelist, note: "public entry") }
+      let!(:hidden_entry)  { create(:upload_whitelist, note: "secret entry", hidden: true) }
+
+      it "omits it from HTML for anonymous" do
+        get upload_whitelists_path
+        expect(response.body).to include("public entry")
+        expect(response.body).not_to include("secret entry")
+      end
+
+      it "omits it from JSON for anonymous" do
+        get upload_whitelists_path(format: :json)
+        expect(response.parsed_body.pluck("id")).to contain_exactly(visible_entry.id)
+      end
+
+      it "omits it for a member, even when searched for" do
+        sign_in_as member
+        get upload_whitelists_path(format: :json, search: { note: "secret*" })
+        expect(response.parsed_body).to be_empty
+      end
+
+      it "shows it to staff" do
+        sign_in_as create(:janitor_user)
+        get upload_whitelists_path(format: :json)
+        expect(response.parsed_body.pluck("id")).to contain_exactly(visible_entry.id, hidden_entry.id)
+      end
+    end
   end
 
   # ---------------------------------------------------------------------------

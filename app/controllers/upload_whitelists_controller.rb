@@ -6,7 +6,7 @@ class UploadWhitelistsController < ApplicationController
   before_action :load_whitelist, only: %i[edit update destroy]
 
   def index
-    @whitelists = UploadWhitelist.search(search_params).paginate(params[:page], limit: params[:limit])
+    @whitelists = UploadWhitelist.visible(CurrentUser.user).search(search_params).paginate(params[:page], limit: params[:limit])
     respond_with(@whitelists)
   end
 
