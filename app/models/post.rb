@@ -40,7 +40,7 @@ class Post < ApplicationRecord
   before_validation :remove_parent_loops
   normalizes :description, with: ->(desc) { desc.gsub("\r\n", "\n") }
   validates :md5, uniqueness: { :on => :create, message: ->(obj, data) {"duplicate: #{Post.find_by_md5(obj.md5).id}"} }
-  validates :rating, inclusion: { in: %w(s q e), message: "rating must be s, q, or e" }
+  validates :rating, inclusion: { in: %w(s q e), message: "must be s, q, or e" }
   validates :bg_color, format: { with: /\A[A-Fa-f0-9]{6}\z/ }, allow_nil: true
   validates :description, length: { maximum: Danbooru.config.post_descr_max_size }, if: :description_changed?
   validate :added_tags_are_valid, if: :should_process_tags?
@@ -723,7 +723,7 @@ class Post < ApplicationRecord
 
       max_count = Danbooru.config.max_tags_per_post
       if TagQuery.scan(tag_string).size > max_count
-        self.errors.add(:tag_string, "tag count exceeds maximum of #{max_count}")
+        self.errors.add(:tag_string, "exceeds the maximum of #{max_count} tags")
         throw :abort
       end
       true

@@ -122,6 +122,27 @@ RSpec.describe ApplicationController do
     end
   end
 
+  describe "JSON error shape" do
+    it "keeps reason alongside message for a missing record" do
+      get tag_path(0, format: :json)
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).to eq("success" => false, "message" => "Not found", "code" => nil, "reason" => "not found")
+    end
+
+    it "is used for an unknown path" do
+      get "/no/such/page.json"
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).to eq("success" => false, "message" => "Not found", "code" => nil)
+    end
+
+    it "is used by the default validation error response" do
+      sign_in_as member
+      post blips_path(format: :json), params: { blip: { body: "" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to include("success" => false, "message" => /Body/, "code" => nil, "errors" => include("body"))
+    end
+  end
+
   describe "invalid usernames" do
     let(:user) { create(:user).tap { |u| u.update_columns(name: "__bad__name") } }
 

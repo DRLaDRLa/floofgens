@@ -31,6 +31,7 @@ RSpec.describe AuthsController do
     it "returns 406 for JSON format" do
       get login_auth_path(format: :json)
       expect(response).to have_http_status(:not_acceptable)
+      expect(response.parsed_body).to include("success" => false, "message" => /not a supported format/)
     end
   end
 

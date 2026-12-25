@@ -178,7 +178,7 @@ RSpec.describe UploadUrlRulesController do
       allow(UploadUrlRule).to receive(:evaluate).and_raise(UploadUrlRule::EvaluationError.new("Slow"))
       get check_upload_url_rules_path(format: :json), params: { url: url }
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body).to eq("error" => "rule_failed", "label" => "Slow")
+      expect(response.parsed_body).to include("success" => false, "message" => /Slow/, "code" => "rule_failed", "error" => "rule_failed", "label" => "Slow")
     end
 
     it "responds 422 url_uncheckable for a URL that cannot be checked" do
@@ -186,7 +186,7 @@ RSpec.describe UploadUrlRulesController do
       create(:blocking_upload_url_rule)
       get check_upload_url_rules_path(format: :json), params: { url: "#{url}?pad=#{'a' * 2_000}" }
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body).to eq("error" => "url_uncheckable")
+      expect(response.parsed_body).to include("success" => false, "message" => be_present, "code" => "url_uncheckable", "error" => "url_uncheckable")
     end
 
     it "is throttled" do
