@@ -1,5 +1,6 @@
 import ToastManager from "@/utility/Toast";
 import CurrentUser from "@/models/CurrentUser";
+import HTTP from "@/utility/HTTP";
 
 interface VoteResponse {
   id: number;
@@ -32,7 +33,7 @@ export default class ForumPostVote {
 
     const buttons = this.$voteList.find(".forum-vote");
     if (!buttons.length) return;
-    buttons.on("click", (event) => {
+    buttons.on("click", async (event) => {
       event.preventDefault();
       if (this.state !== "ready") {
         ToastManager.alert("Please wait for the current vote to finish processing.");
@@ -41,20 +42,16 @@ export default class ForumPostVote {
       this.state = "loading";
 
       const action = parseInt($(event.currentTarget).data("action"), 10);
+      const previousVote = this.currentVote;
 
-      if (this.currentVote === scoreToStr(action))
-        this.deleteVote()
-          .then(() => this.recalculateCounts())
-          .then(() => this.state = "ready");
-      else if (this.currentVote === "none")
-        this.createVote(action)
-          .then(() => this.recalculateCounts())
-          .then(() => this.state = "ready");
-      else
-        this.deleteVote()
-          .then(() => this.createVote(action))
-          .then(() => this.recalculateCounts())
-          .then(() => this.state = "ready");
+      try {
+        if (previousVote !== "none") await this.deleteVote();
+        if (previousVote !== scoreToStr(action)) await this.createVote(action);
+      } catch (error) {
+        ToastManager.alert((error as Error).message);
+      }
+      this.recalculateCounts();
+      this.state = "ready";
     });
   }
 
@@ -85,31 +82,17 @@ export default class ForumPostVote {
   // ======== Vote Requests ======= //
   // ============================== //
 
-  private createVote (score: number): JQuery.jqXHR {
-    return $.ajax({
-      url: `/forum_posts/${this.postId}/votes.json`,
-      type: "POST",
-      dataType: "json",
-      data: { "forum_post_vote[score]": score },
-    }).done((data: VoteResponse) => {
-      this.addVoteToDOM(data);
-    }).fail((xhr) => {
-      const message: string = xhr?.responseJSON?.reason ?? "Failed to vote on forum post.";
-      ToastManager.alert(message);
-    });
+  private async createVote (score: number): Promise<void> {
+    const body = new URLSearchParams({ "forum_post_vote[score]": String(score) });
+    const response = await HTTP.post(`/forum_posts/${this.postId}/votes.json`, body);
+    if (!response.ok) throw new Error(await HTTP.errorMessage(response, "Failed to vote on forum post."));
+    this.addVoteToDOM(await response.json() as VoteResponse);
   }
 
-  private deleteVote (): JQuery.jqXHR {
-    return $.ajax({
-      url: `/forum_posts/${this.postId}/votes.json`,
-      type: "DELETE",
-      dataType: "json",
-    }).done(() => {
-      this.removeVoteFromDOM();
-    }).fail((xhr) => {
-      const message: string = xhr?.responseJSON?.reason ?? "Failed to remove vote.";
-      ToastManager.alert(message);
-    });
+  private async deleteVote (): Promise<void> {
+    const response = await HTTP.request(`/forum_posts/${this.postId}/votes.json`, { method: "DELETE" });
+    if (!response.ok) throw new Error(await HTTP.errorMessage(response, "Failed to remove vote."));
+    this.removeVoteFromDOM();
   }
 
 

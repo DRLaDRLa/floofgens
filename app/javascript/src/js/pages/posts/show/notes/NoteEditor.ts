@@ -4,7 +4,7 @@ import TaskQueue from "@/utility/TaskQueue";
 import ToastManager from "@/utility/Toast";
 import Note from "@/pages/posts/show/notes/Note";
 import NoteUtilities from "@/pages/posts/show/notes/NoteUtilities";
-import { DTextPreviewResponse, NoteErrorResponse, NoteSaveResponse, NoteServerAttributes } from "@/pages/posts/show/notes/Types";
+import { DTextPreviewResponse, NoteSaveResponse, NoteServerAttributes } from "@/pages/posts/show/notes/Types";
 
 /**
  * The note editing dialog: edits the body of a single note, previews it as
@@ -219,7 +219,7 @@ export default class NoteEditor {
 
     if (!response.ok) {
       this.saving = false;
-      ToastManager.alert("Error saving note: " + await NoteEditor.errorMessage(response));
+      ToastManager.alert("Error saving note: " + await HTTP.errorMessage(response, "Unknown error"));
       return;
     }
 
@@ -260,22 +260,13 @@ export default class NoteEditor {
 
     if (!response.ok) {
       this.saving = false;
-      ToastManager.alert("Error deleting note: " + await NoteEditor.errorMessage(response));
+      ToastManager.alert("Error deleting note: " + await HTTP.errorMessage(response, "Unknown error"));
       return;
     }
 
     note.destroy();
     this.saving = false;
     this.close();
-  }
-
-  private static async errorMessage (response: Response): Promise<string> {
-    try {
-      const json = await response.json() as NoteErrorResponse;
-      return json.reasons?.join("; ") || json.reason || "Unknown error";
-    } catch {
-      return "Unknown error";
-    }
   }
 
 
