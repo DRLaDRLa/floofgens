@@ -304,8 +304,8 @@ class Takedown < ApplicationRecord
   end
 
   module APIMethods
-    def hidden_attributes
-      super + [:source, :vericode, :email, :reason, :instructions, :post_ids, :del_post_ids, :creator_id, :notes]
+    def serializable_hash(*)
+      TakedownBlueprint.render_as_hash(self).as_json
     end
   end
 

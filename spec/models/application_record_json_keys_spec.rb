@@ -76,20 +76,10 @@ RSpec.describe ApplicationRecord do
         has_sample has_visible_children children_ids pool_ids is_favorited vote_by file_url
         sample_url preview_file_url
       ] + TagCategory::REVERSE_MAPPING.values.map { |category| "tag_count_#{category}" },
-      "PostApproval" => %w[id user_id post_id created_at updated_at],
-      "PostDeletion" => %w[
-        id post_id deleter_id undeleter_id reason is_undeleted source_post_flag_id created_at
-        undeleted_at
-      ],
-      "PostDisapproval" => %w[id user_id post_id reason message created_at updated_at],
       "PostEvent" => %w[id creator_id post_id action extra_data created_at],
       "PostFlagReason" => %w[
         id name reason text needs_explanation needs_parent_id needs_staff_reason index target_date
         target_date_kind target_tag created_at updated_at
-      ],
-      "PostReplacement" => %w[
-        id created_at updated_at post_id creator_id approver_id file_ext file_size image_height
-        image_width md5 source file_name status reason sequence_number
       ],
       "PostReportReason" => %w[id created_at updated_at reason creator_id description],
       "PostSetMaintainer" => %w[id post_set_id user_id status created_at updated_at],
@@ -112,7 +102,6 @@ RSpec.describe ApplicationRecord do
       "StaffWikiVersion" => %w[id staff_wiki_id updater_id claimant_id title body created_at updated_at],
       "TagRelUndo" => %w[id tag_rel_type tag_rel_id undo_data applied created_at updated_at],
       "TagSubscription" => %w[id user_id tag_id created_at],
-      "Takedown" => %w[id created_at updated_at approver_id status reason_hidden post_count],
       "UploadKarmaEvent" => %w[id user_id creator_id post_id reason delta balance extra_data created_at],
       "UploadUrlRule" => %w[
         id label pattern replacement message handling enabled creator_id updater_id created_at
