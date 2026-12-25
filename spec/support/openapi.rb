@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+require "openapi_first"
+
+# Checks every request that specs make to a documented endpoint against openapi/openapi.yaml.
+module OpenapiValidation
+  # Sent by the frontend or by specs, and deliberately left out of the documentation
+  UNDOCUMENTED_PARAMS = %w[ref v2].freeze
+  # Documented as security schemes instead of parameters
+  AUTH_PARAMS = %w[login api_key].freeze
+
+  # Unexpected errors, and routing errors, which specs can only cause on a documented path by stubbing
+  IGNORED_STATUSES = [405, 500].freeze
+
+  class UndocumentedParameterError < StandardError; end
+
+  # The published document allows unlisted keys so that adding one doesn't break clients.
+  # Specs forbid them instead, so that new keys can't go undocumented.
+  def self.strict(node)
+    case node
+    when Hash
+      node = node.transform_values { |value| strict(value) }
+      node["additionalProperties"] = false if node["type"] == "object" && node.key?("properties")
+      node
+    when Array
+      node.map { |value| strict(value) }
+    else
+      node
+    end
+  end
+
+  DEFINITION = OpenapiFirst.parse(strict(YAML.load_file(OpenapiSchema::OUTPUT_PATH)))
+
+  # OpenapiFirst::Test.observe does the same, but doesn't close the response when it raises.
+  # That skips the end of Rails' request cycle, which then breaks the next example.
+  def call(env)
+    request = Rack::Request.new(env)
+    validated = DEFINITION.validate_request(request)
+    return super unless validated.known?
+
+    # Keys that `strict` forbids fail against a schema of `false`
+    undocumented_search = (validated.error&.errors || []).select { |error| error.schema == false }.map(&:data_pointer)
+    undocumented = (validated.unknown_query_parameters || {}).keys - UNDOCUMENTED_PARAMS - AUTH_PARAMS + undocumented_search
+    raise UndocumentedParameterError, "#{request.path} has undocumented parameters: #{undocumented.join(', ')}" if undocumented.any?
+
+    status, headers, body = response = super
+    begin
+      DEFINITION.validate_response(request, Rack::Response[status, headers, body], raise_error: true) unless status.in?(IGNORED_STATUSES)
+    rescue StandardError
+      body.close if body.respond_to?(:close)
+      raise
+    end
+    response
+  end
+end
+
+Rails.application.singleton_class.prepend(OpenapiValidation)
