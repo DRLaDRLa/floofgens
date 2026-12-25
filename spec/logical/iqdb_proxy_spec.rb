@@ -111,7 +111,7 @@ RSpec.describe IqdbProxy do
 
       described_class.query_url("https://example.com/image.jpg", 60)
       expect(downloader).to have_received(:download!).with(retries: 0)
-      expect(described_class).to have_received(:query_file).with(file, 60, v2_format: false)
+      expect(described_class).to have_received(:query_file).with(file, 60)
     end
   end
 
