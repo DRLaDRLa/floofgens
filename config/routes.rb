@@ -280,7 +280,6 @@ Rails.application.routes.draw do
     collection do
       post :mark_all_as_read
     end
-    resource :visit, controller: "forum_topic_visits"
   end
   get "forum_topics/:id/posts/:post_id", to: "forum_topics#show_post", as: :forum_topic_post, constraints: { id: /\d+/, post_id: /\d+/ }
   resources :forum_categories
