@@ -1999,20 +1999,9 @@ class Post < ApplicationRecord
   end
 
   module ApiMethods
-    def hidden_attributes
-      list = super + [:pool_ids]
-      if !visible?
-        list += [:md5, :file_ext]
-      end
-      list
-    end
-
-    def method_attributes
-      list = super + %i[has_sample has_visible_children children_ids pool_ids is_favorited? vote_by]
-      if visible?
-        list += %i[file_url sample_url preview_file_url]
-      end
-      list
+    def serializable_hash(*)
+      view = visible? ? :with_file : :default
+      PostRawBlueprint.render_as_hash(self, view: view).as_json
     end
 
     def thumbnail_attributes
