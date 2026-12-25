@@ -55,12 +55,15 @@ RSpec.describe CommentVotesController do
         expect(CommentVote.where(comment: comment_rec, user: voter)).to be_empty
       end
 
-      it "keeps the vote when no_unvote is set and returns our_score 0" do
-        create(:comment_vote, comment: comment_rec, user: voter, score: 1)
-        post comment_votes_path(comment_id: comment_rec.id, format: :json), params: { score: 1, no_unvote: "1" }
-        expect(response).to have_http_status(:ok)
-        expect(response.parsed_body["our_score"]).to eq(0)
-        expect(CommentVote.where(comment: comment_rec, user: voter)).to be_present
+      [1, -1].each do |score|
+        it "keeps a vote of #{score} when no_unvote is set and returns it as our_score" do
+          voter.update_columns(created_at: 4.days.ago)
+          create(:comment_vote, comment: comment_rec, user: voter, score: score)
+          post comment_votes_path(comment_id: comment_rec.id, format: :json), params: { score: score, no_unvote: "1" }
+          expect(response).to have_http_status(:ok)
+          expect(response.parsed_body["our_score"]).to eq(score)
+          expect(CommentVote.where(comment: comment_rec, user: voter).pluck(:score)).to eq([score])
+        end
       end
 
       it "replaces an opposite vote" do
