@@ -1,0 +1,198 @@
+# Hand-written half of the API documentation. The model schemas come from the blueprints, see OpenapiSchema.
+# After editing, run `docker compose run --rm rails_dev openapi:generate` and commit both files.
+openapi: "3.1.0"
+info:
+  title: e621
+  version: "1"
+  description: |
+    Every request needs a `User-Agent` header that names your project and you, such as
+    `MyProject/1.0 (by username on e621)`. Generic ones may be blocked.
+
+    Requests are rate limited. If you get a `429` response, slow down before retrying.
+
+    Reading public data does not need an account, but some content is only visible when logged in.
+servers:
+  - url: https://e621.net
+  - url: https://e926.net
+    description: Safe-rated posts only
+security:
+  - {}
+  - basic: []
+  - login: []
+    api_key: []
+  - oauth: []
+tags:
+  - name: Posts
+  - name: Tags
+paths:
+  /posts.json:
+    get:
+      tags: [Posts]
+      operationId: listPosts
+      summary: Search posts
+      description: |
+        Returns an array of posts, in the format picked by `mode`.
+
+        With `md5`, returns that one post instead of an array, or a `404` if there is none.
+      parameters:
+        - name: tags
+          in: query
+          description: The same search syntax as on the site. Leave it out to list the newest posts.
+          schema: { type: string }
+          example: fox order:score
+        - name: md5
+          in: query
+          description: Look up a single post by the MD5 of its file. All other filters are ignored.
+          schema: { type: string }
+        - name: mode
+          in: query
+          description: |
+            - `basic`: `Post`, with a flat list of tags
+            - `extended`: `PostExtended`, with the tags grouped by category
+            - `thumbnail`: `PostThumbnail`, a flat object with what is needed to show a thumbnail
+          schema: { type: string, enum: [basic, extended, thumbnail], default: basic }
+        - name: random
+          in: query
+          description: Any value returns the matching posts in a random order.
+          schema: { type: string }
+        - name: v1
+          in: query
+          deprecated: true
+          description: |
+            `true` returns the old format: `PostLegacy` objects, wrapped in `posts` (or in `post`, with `md5`).
+            Overrides `mode`. It will be removed, so don't use it in new projects.
+          schema: { type: string }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matching posts
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - type: array
+                    items: { $ref: "#/components/schemas/Post" }
+                  - type: array
+                    items: { $ref: "#/components/schemas/PostExtended" }
+                  - type: array
+                    items: { $ref: "#/components/schemas/PostThumbnail" }
+                  - $ref: "#/components/schemas/Post"
+                  - $ref: "#/components/schemas/PostExtended"
+                  - $ref: "#/components/schemas/PostThumbnail"
+                  - type: object
+                    title: Legacy list
+                    required: [posts]
+                    properties:
+                      posts:
+                        type: array
+                        items: { $ref: "#/components/schemas/PostLegacy" }
+                  - type: object
+                    title: Legacy single post
+                    required: [post]
+                    properties:
+                      post: { $ref: "#/components/schemas/PostLegacy" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "410": { $ref: "#/components/responses/InvalidPage" }
+        "422": { $ref: "#/components/responses/InvalidSearch" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /tags.json:
+    get:
+      tags: [Tags]
+      operationId: listTags
+      summary: Search tags
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[name_matches]=fox*`.
+          schema:
+            type: object
+            properties:
+              id: { type: string, description: "An ID, a comma-separated list, or a range such as `>5` or `5..10`" }
+              created_at: { type: string, description: "A date, or a range such as `>2026-01-01`" }
+              updated_at: { type: string, description: "A date, or a range such as `>2026-01-01`" }
+              name: { type: string, description: "Exact tag names, comma-separated" }
+              name_matches: { type: string, description: "Tag name, with `*` as a wildcard" }
+              fuzzy_name_matches: { type: string, description: Finds tags with a similar name }
+              category: { type: string, description: "Category IDs, comma-separated" }
+              hide_empty: { type: string, enum: ["yes", "no"], default: "yes", description: Leave out tags without posts }
+              has_wiki: { type: string, enum: ["yes", "no"] }
+              has_artist: { type: string, enum: ["yes", "no"] }
+              is_locked: { type: string, enum: ["yes", "no"] }
+              order:
+                type: string
+                enum: [count, count_asc, name, name_desc, id_desc, id_asc, similarity]
+                default: count
+                description: "`similarity` only works with `fuzzy_name_matches`"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matching tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Tag" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "410": { $ref: "#/components/responses/InvalidPage" }
+        "422": { $ref: "#/components/responses/InvalidSearch" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+components:
+  securitySchemes:
+    basic:
+      type: http
+      scheme: basic
+      description: Your username, with your API key as the password
+    login: { type: apiKey, in: query, name: login, description: Your username }
+    api_key: { type: apiKey, in: query, name: api_key }
+    oauth:
+      type: http
+      scheme: bearer
+      description: An OAuth access token with the `full` scope
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: Results per page
+      schema: { type: integer, minimum: 0, maximum: 320 }
+    Page:
+      name: page
+      in: query
+      description: |
+        A page number up to 750, or `b<id>` / `a<id>` for the results before or after that ID.
+        The ID form sorts results by ID. Use it to go through many results: it is faster and has no page limit.
+      schema: { type: string, pattern: "^[ab]?\\d+$", default: "1" }
+  responses:
+    BadRequest:
+      description: Malformed request
+      content: &error
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized: { description: Wrong credentials or a banned account, content: *error }
+    Forbidden: { description: "Not allowed, or blocked (check your `User-Agent`)", content: *error }
+    NotFound: { description: Not found, content: *error }
+    InvalidPage: { description: "Invalid `page` or `limit`", content: *error }
+    InvalidSearch: { description: "The search is invalid, too complex, or timed out", content: *error }
+    RateLimited: { description: Too many requests, content: *error }
+    Unavailable: { description: Down for maintenance or overloaded, content: *error }
+  schemas:
+    Error:
+      type: object
+      description: The explanation is in either `message` or `reason`.
+      required: [success]
+      properties:
+        success: { type: boolean, const: false }
+        message: { type: string }
+        reason: { type: string }
+        code: { type: [string, "null"] }
+        request_id: { type: string }

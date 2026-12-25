@@ -85,6 +85,7 @@ group :development, :test do
 
   ### Testing
   gem "factory_bot_rails", "6.5.1", require: false
+  gem "openapi_first", "4.6.0", require: false
   gem "parallel_tests", "5.9.0"
   gem "rspec-rails", "8.1.0", require: false
   gem "rspec-sidekiq", "5.3.0", require: false
