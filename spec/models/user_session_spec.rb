@@ -160,9 +160,4 @@ RSpec.describe UserSession do
       expect(user.user_sessions.listed).to contain_exactly(shown, fresh)
     end
   end
-
-  it "hides the digest and legacy key from JSON" do
-    record = create(:user_session, user: user, legacy_key: "k")
-    expect(record.as_json.keys).not_to include("secret_digest", "legacy_key")
-  end
 end

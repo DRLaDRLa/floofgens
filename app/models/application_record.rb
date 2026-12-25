@@ -224,30 +224,9 @@ class ApplicationRecord < ActiveRecord::Base
   module ApiMethods
     extend ActiveSupport::Concern
 
-    def as_json(options = {})
-      options = options.dup
-      options[:except] ||= []
-      options[:except] += hidden_attributes
-
-      options[:methods] ||= []
-      options[:methods] += method_attributes
-
-      super(options)
-    end
-
-    def serializable_hash(*args)
-      hash = super(*args)
-      hash.transform_keys { |key| key.delete("?") }
-    end
-
-    protected
-
-    def hidden_attributes
-      %i[uploader_ip_addr updater_ip_addr creator_ip_addr user_ip_addr ip_addr]
-    end
-
-    def method_attributes
-      []
+    # Models returned as JSON override this with their blueprint, so that a new column is never public by default
+    def serializable_hash(*)
+      raise NotImplementedError, "#{self.class.name} has no blueprint to render it as JSON"
     end
   end
 

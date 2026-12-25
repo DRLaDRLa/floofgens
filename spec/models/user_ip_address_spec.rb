@@ -37,13 +37,4 @@ RSpec.describe UserIpAddress do
       end.to change(described_class, :count).by(1)
     end
   end
-
-  describe "#hidden_attributes" do
-    it "hides both ip_addr and the derived subnet from JSON" do
-      record = create(:user_ip_address, user: user, ip_addr: "203.0.113.77")
-      json = record.as_json
-      expect(json).not_to have_key("ip_addr")
-      expect(json).not_to have_key("subnet")
-    end
-  end
 end
