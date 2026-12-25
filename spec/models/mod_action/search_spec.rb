@@ -214,15 +214,21 @@ RSpec.describe ModAction do
         end
       end
 
-      context "upload_whitelist (hidden flag only for non-admins)" do
+      context "upload_whitelist (hidden flag only for non-staff)" do
         let!(:hidden_row) { make_action(:upload_whitelist_create, { domain: "evil.com", path: "/", note: "known badness", hidden: true }) }
         let!(:shown_row) { make_action(:upload_whitelist_create, { domain: "ok.com", path: "/", note: "fine", hidden: false }) }
 
-        it "ignores the note filter for a non-admin" do
+        it "ignores the note filter for a member" do
           expect(search_as(member, { action: "upload_whitelist_create", note: "*badness*" })).to include(hidden_row, shown_row)
         end
 
-        it "still allows a non-admin to filter on the hidden flag" do
+        it "lets staff filter on the note" do
+          result = search_as(moderator, { action: "upload_whitelist_create", note: "*badness*" })
+          expect(result).to include(hidden_row)
+          expect(result).not_to include(shown_row)
+        end
+
+        it "still allows a member to filter on the hidden flag" do
           result = search_as(member, { action: "upload_whitelist_create", hidden: "true" })
           expect(result).to include(hidden_row)
           expect(result).not_to include(shown_row)

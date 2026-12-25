@@ -64,18 +64,24 @@ RSpec.describe ModAction do
       expect(result).to eq({})
     end
 
-    it "returns only hidden and note for a non-admin on upload_whitelist_create when not hidden" do
+    it "returns only hidden and note for a non-staff user on upload_whitelist_create when not hidden" do
       record = ModAction.log(:upload_whitelist_create, { domain: "example.com", path: "/", note: "allowed", hidden: false })
       member = create(:user)
       result = CurrentUser.scoped(member, "127.0.0.1") { record.values }
       expect(result.keys).to contain_exactly("hidden", "note")
     end
 
-    it "returns only hidden for a non-admin on upload_whitelist_create when hidden is true" do
+    it "returns only hidden for a non-staff user on upload_whitelist_create when hidden is true" do
       record = ModAction.log(:upload_whitelist_create, { domain: "example.com", path: "/", note: "secret", hidden: true })
       member = create(:user)
       result = CurrentUser.scoped(member, "127.0.0.1") { record.values }
       expect(result.keys).to contain_exactly("hidden")
+    end
+
+    it "returns full values for staff on upload_whitelist_create when hidden is true" do
+      record = ModAction.log(:upload_whitelist_create, { domain: "example.com", path: "/", note: "secret", hidden: true })
+      result = CurrentUser.scoped(create(:janitor_user), "127.0.0.1") { record.values }
+      expect(result.keys).to contain_exactly("domain", "path", "note", "hidden")
     end
 
     it "returns only ticket_id for a non-moderator on ticket_update" do

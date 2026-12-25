@@ -212,7 +212,7 @@ class ModAction < ApplicationRecord
       when :ip_ban_create, :ip_ban_delete
         []
       when :upload_whitelist_create, :upload_whitelist_update, :upload_whitelist_delete
-        keys & %w[hidden]
+        user.is_staff? ? keys : keys & %w[hidden]
       when :ticket_update
         user.is_moderator? ? keys : keys & %w[ticket_id]
       when :appeal_update
@@ -285,7 +285,10 @@ class ModAction < ApplicationRecord
       end
 
       if %i[upload_whitelist_create upload_whitelist_update upload_whitelist_delete].include?(action.to_sym)
-        if sanitized_values["hidden"]
+        if CurrentUser.is_staff?
+          # Entries logged before domain and path were split only have a pattern.
+          sanitized_values = original_values.slice(*valid_keys, "pattern", "old_pattern")
+        elsif sanitized_values["hidden"]
           sanitized_values = sanitized_values.slice("hidden")
         else
           sanitized_values = sanitized_values.slice("hidden", "note")
