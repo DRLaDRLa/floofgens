@@ -357,10 +357,6 @@ class Comment < ApplicationRecord
     true
   end
 
-  def method_attributes
-    super + %i[creator_name updater_name]
-  end
-
   def hide!
     update(is_hidden: true)
   end
