@@ -1,6 +1,7 @@
 import ToastManager from "@/utility/Toast";
 import TimestampSwitch from "@/components/TimestampSwitch";
 import DTextFormatter from "@/components/DTextFormatter";
+import HTTP from "@/utility/HTTP";
 import TextUtils from "@/utility/TextUtils";
 
 let Comment = {};
@@ -174,15 +175,12 @@ Comment.vote_down = function (e) {
   Comment.vote(id, -1);
 };
 
-Comment.vote = function (id, score) {
-  $.ajax({
-    method: "POST",
-    url: `/comments/${id}/votes.json`,
-    data: {
-      score: score,
-    },
-    dataType: "json",
-  }).done(function (data) {
+Comment.vote = async function (id, score) {
+  try {
+    const response = await HTTP.post(`/comments/${id}/votes.json`, new URLSearchParams({ score }));
+    if (!response.ok) throw new Error(await HTTP.errorMessage(response, "Failed to vote on comment."));
+
+    const data = await response.json();
     const scoreClasses = "score-neutral score-positive score-negative";
     const commentID = id;
     const commentScore = data.score;
@@ -199,9 +197,9 @@ Comment.vote = function (id, score) {
     $("#comment-vote-up-" + commentID).addClass(ourScore > 0 ? "score-positive" : "score-neutral");
     $("#comment-vote-down-" + commentID).addClass(ourScore < 0 ? "score-negative" : "score-neutral");
     ToastManager.notice("Vote saved");
-  }).fail(function (data) {
-    ToastManager.alert(data.responseJSON.message);
-  });
+  } catch (error) {
+    ToastManager.alert(error.message);
+  }
 };
 
 $(document).ready(function () {
