@@ -41,6 +41,19 @@ RSpec.describe WikiPagesController do
       expect(response.parsed_body).to be_an(Array)
     end
 
+    it "loads the tags of all JSON results in one query" do
+      create(:tag, name: "tagged_page", category: 1)
+      %w[tagged_page untagged_page other_untagged_page].each { |title| create(:wiki_page, title: title) }
+
+      tag_loads = 0
+      counter = ->(*, payload) { tag_loads += 1 if payload[:name] == "Tag Load" }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get wiki_pages_path(format: :json) }
+
+      expect(tag_loads).to eq(1)
+      expect(response.parsed_body.to_h { |page| page.values_at("title", "category_id") })
+        .to eq("tagged_page" => 1, "untagged_page" => nil, "other_untagged_page" => nil)
+    end
+
     it "redirects to the single matching page when the search has exactly one result" do
       get wiki_pages_path, params: { search: { title: wiki_page.title } }
       expect(response).to redirect_to(wiki_page_path(wiki_page))
