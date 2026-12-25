@@ -51,7 +51,8 @@ class SitemapGeneratorJob < ApplicationJob
     # Queued first, so a failure here doesn't cost the other sites their sitemap
     CurrentSite.profiles.each { |profile| self.class.perform_async(profile.id) } if site_id.nil?
 
-    CurrentSite.with(site_id) { generate }
+    # Anonymous, so visibility checks match what search engines are allowed to see
+    CurrentSite.with(site_id) { CurrentUser.scoped(User.anonymous) { generate } }
   end
 
   private
@@ -100,14 +101,11 @@ class SitemapGeneratorJob < ApplicationJob
 
         ##### CONTENT #####
 
-        included_posts = []
-
         ### Popular Posts
         # Aggregate the (reasonably) fresh popular posts. This should keep the results fresh but not too volatile.
-        PostSets::Popular.new(nil, "day").posts.find_each { |post| included_posts << post }
-        PostSets::Popular.new(nil, "week").posts.find_each { |post| included_posts << post }
-        PostSets::Popular.new(nil, "month").posts.find_each { |post| included_posts << post }
-        included_posts = included_posts.uniq(&:id).first(100)
+        # Not find_each: it would drop the score order.
+        included_posts = %w[day week month].flat_map { |scale| PostSets::Popular.new(nil, scale).posts.to_a }
+        included_posts = included_posts.uniq(&:id).select { |post| post.visible? && !post.hide_from_search_engines? }.first(100)
 
         tag_array = included_posts.flat_map(&:tag_array).uniq
         types = Tag.categories_for(tag_array)
