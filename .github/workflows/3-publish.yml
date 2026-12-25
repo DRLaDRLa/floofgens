@@ -63,3 +63,44 @@ jobs:
 
       - name: Push image to GHCR
         run: docker push "$IMAGE"
+
+  # Published to https://docs.e621.net
+  docs:
+    if: github.repository == 'e621ng/glutamate'
+    needs: push-to-ghcr
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the API documentation
+        env:
+          REDOC_VERSION: "3.4.2"
+          REDOC_SHA256: 436cf99223d021681e8b1f2bb5ce12e8e0f9c4767dcc0bcfc05e7826d37ea3c2
+        run: |
+          curl -fsSL -o redoc.tgz "https://registry.npmjs.org/redoc/-/redoc-$REDOC_VERSION.tgz"
+          echo "$REDOC_SHA256  redoc.tgz" | sha256sum --check
+          tar -xzf redoc.tgz -C openapi/site --strip-components=2 package/bundles/redoc.standalone.js
+          sed "0,/^  version: .*/s//  version: $GITHUB_REF_NAME/" openapi/openapi.yaml > openapi/site/openapi.yaml
+          grep -qxF "  version: $GITHUB_REF_NAME" openapi/site/openapi.yaml
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: openapi/site
+
+  # A separate job, so that a failed deployment can be re-run: uploading twice in one run breaks it
+  deploy-docs:
+    needs: docs
+    runs-on: ubuntu-22.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy
