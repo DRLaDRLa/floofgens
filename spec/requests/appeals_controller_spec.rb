@@ -247,6 +247,13 @@ RSpec.describe AppealsController do
           expect(flash[:notice]).to eq("Appeal has already been claimed by somebody else, submit again to force")
         end
 
+        it "returns 409 as JSON when force_claim is absent" do
+          patch appeal_path(appeal, format: :json), params: update_params
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body["message"]).to match(/already been claimed/)
+          expect(appeal.reload.status).to eq("pending")
+        end
+
         it "updates when force_claim is set" do
           patch appeal_path(appeal), params: update_params.merge(force_claim: "true")
           expect(appeal.reload.status).to eq("approved")
@@ -270,6 +277,12 @@ RSpec.describe AppealsController do
           expect(flash[:notice]).to match(/Error:/)
           expect(appeal.reload.status).to eq("pending")
           expect(appeal.reload.response).to eq("Old response.")
+        end
+
+        it "returns 422 with the errors as JSON" do
+          patch appeal_path(appeal, format: :json), params: { appeal: { status: "approved", response: "", send_update_dmail: "1" } }
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body["errors"]).to include("response")
         end
 
         it "sets a flash notice if the status is empty" do
@@ -323,6 +336,13 @@ RSpec.describe AppealsController do
           expect(flash[:notice]).to eq("Appeal already claimed")
         end
       end
+
+      it "returns 409 when claimed by another janitor" do
+        appeal.update_columns(claimant_id: create(:janitor_user).id)
+        post claim_appeal_path(appeal, format: :json)
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body["message"]).to eq("Appeal already claimed")
+      end
     end
   end
 
@@ -356,8 +376,14 @@ RSpec.describe AppealsController do
 
         before { appeal.update_columns(claimant_id: other_janitor.id) }
 
-        it "sets a flash notice that the appeal is not claimed by the current user" do
+        it "returns 409 as JSON" do
           post unclaim_appeal_path(appeal, format: :json)
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body["message"]).to eq("Appeal not claimed by you")
+        end
+
+        it "sets a flash notice that the appeal is not claimed by the current user" do
+          post unclaim_appeal_path(appeal)
           expect(flash[:notice]).to eq("Appeal not claimed by you")
         end
       end
@@ -365,8 +391,14 @@ RSpec.describe AppealsController do
       context "when the appeal is approved and claimed by the janitor" do
         before { appeal.update_columns(claimant_id: janitor.id, status: Appeal.statuses[:approved]) }
 
-        it "sets a flash notice that approved appeals cannot be unclaimed" do
+        it "returns 409 as JSON" do
           post unclaim_appeal_path(appeal, format: :json)
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body["message"]).to eq("Cannot unclaim approved appeal")
+        end
+
+        it "sets a flash notice that approved appeals cannot be unclaimed" do
+          post unclaim_appeal_path(appeal)
           expect(flash[:notice]).to eq("Cannot unclaim approved appeal")
         end
       end

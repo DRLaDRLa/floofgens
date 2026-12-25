@@ -92,7 +92,11 @@ export default class BulkActions {
         BulkActions.removeFlag($thumbnails, "pending");
         ToastManager.notice("Approved post #" + post_id);
       })
-      .catch(reported);
+      .catch((error) => {
+        // Already approved elsewhere: the thumbnail is stale
+        if (error instanceof ApiError && error.status === 409)
+          BulkActions.removeFlag(BulkActions.thumbnails(post_id), "pending");
+      });
   }
 
   static disapprove (post_id: number, reason: string, message?: string, { reload = false } = {}): Promise<void> {

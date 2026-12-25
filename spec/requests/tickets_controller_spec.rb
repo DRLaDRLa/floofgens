@@ -220,6 +220,13 @@ RSpec.describe TicketsController do
           expect(flash[:notice]).to match(/already been claimed/)
         end
 
+        it "returns 409 as JSON when force_claim is absent" do
+          patch ticket_path(ticket, format: :json), params: update_params
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body["message"]).to match(/already been claimed/)
+          expect(ticket.reload.status).to eq("pending")
+        end
+
         it "proceeds with the update when force_claim is present" do
           patch ticket_path(ticket), params: update_params.merge(force_claim: "true")
           expect(ticket.reload.status).to eq("approved")
@@ -241,6 +248,12 @@ RSpec.describe TicketsController do
         it "sets a flash notice about the error" do
           patch ticket_path(ticket), params: { ticket: { response: "", status: "approved", send_update_dmail: "true" } }
           expect(flash[:notice]).to match(/Error:/)
+        end
+
+        it "returns 422 with the errors as JSON" do
+          patch ticket_path(ticket, format: :json), params: { ticket: { response: "", status: "approved", send_update_dmail: "true" } }
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body["errors"]).to include("response")
         end
       end
     end
@@ -284,6 +297,12 @@ RSpec.describe TicketsController do
           expect(ticket.reload.claimant_id).to eq(other_moderator.id)
           expect(flash[:notice]).to eq("Ticket already claimed")
         end
+
+        it "returns 409 as JSON" do
+          post claim_ticket_path(ticket, format: :json)
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body["message"]).to eq("Ticket already claimed")
+        end
       end
     end
   end
@@ -325,6 +344,12 @@ RSpec.describe TicketsController do
           post unclaim_ticket_path(ticket)
           expect(flash[:notice]).to eq("Ticket not claimed by you")
         end
+
+        it "returns 409 as JSON" do
+          post unclaim_ticket_path(ticket, format: :json)
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body["message"]).to eq("Ticket not claimed by you")
+        end
       end
 
       context "when the ticket is approved and claimed" do
@@ -333,6 +358,12 @@ RSpec.describe TicketsController do
         it "sets a flash notice about the approved status" do
           post unclaim_ticket_path(ticket)
           expect(flash[:notice]).to eq("Cannot unclaim approved ticket")
+        end
+
+        it "returns 409 as JSON" do
+          post unclaim_ticket_path(ticket, format: :json)
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body["message"]).to eq("Cannot unclaim approved ticket")
         end
       end
 

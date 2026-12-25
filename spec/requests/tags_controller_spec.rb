@@ -419,6 +419,13 @@ RSpec.describe TagsController do
           expect(Tag.find_by(id: tag.id)).not_to be_nil
           expect(flash[:notice]).to include("Cannot delete tags with active aliases")
         end
+
+        it "returns 422 with the error as JSON" do
+          delete tag_path(tag, format: :json)
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body["message"]).to eq("Cannot delete tags with active aliases")
+          expect(Tag.find_by(id: tag.id)).not_to be_nil
+        end
       end
 
       context "when the tag has an active implication" do

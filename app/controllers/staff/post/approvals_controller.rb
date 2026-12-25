@@ -17,9 +17,9 @@ module Staff
             end
           end
         elsif post.approver.present?
-          flash[:notice] = "Post is already approved"
+          render_expected_error(409, "Post is already approved")
         else
-          flash[:notice] = "You can't approve this post"
+          render_expected_error(422, "You can't approve this post")
         end
       end
 
@@ -29,7 +29,7 @@ module Staff
           post.unapprove!
           respond_with(nil)
         else
-          flash[:notice] = "You can't unapprove this post"
+          render_expected_error(422, "You can't unapprove this post")
         end
       end
     end

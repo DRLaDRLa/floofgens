@@ -3,12 +3,18 @@ import CurrentUser from "@/models/CurrentUser";
 import Post from "@/models/Post";
 import PostApproval from "@/models/PostApproval";
 import PostFlag from "@/models/PostFlag";
+import { ApiError } from "@/utility/ApiRequest";
 import ToastManager from "@/utility/Toast";
 
 const pid = (event: JQuery.TriggeredEvent): number => Number($(event.currentTarget).data("pid"));
 
 // Request failures are already reported through `ToastManager.error` by the models.
 const reported = () => { /* Reported through ToastManager.error */ };
+
+// Approved by someone else in the meantime: the page is stale, so carry on as if the approval went through.
+const alreadyApproved = (error: unknown) => {
+  if (!(error instanceof ApiError && error.status === 409)) throw error;
+};
 
 /**
  * The moderation and option links in the posts#show sidebar and notices:
@@ -50,6 +56,7 @@ export default class PostActions {
     $(".approve-post-link").on("click.danbooru", (event) => {
       event.preventDefault();
       PostApproval.create(pid(event))
+        .catch(alreadyApproved)
         .then(() => PostActions.reload())
         .catch(reported);
     });
@@ -58,6 +65,7 @@ export default class PostActions {
       event.preventDefault();
       const location = String($(event.currentTarget).data("location"));
       PostApproval.create(pid(event))
+        .catch(alreadyApproved)
         .then(() => PostActions.navigate(location))
         .catch(reported);
     });

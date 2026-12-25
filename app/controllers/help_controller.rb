@@ -23,6 +23,7 @@ class HelpController < ApplicationController
       @help = HelpPage.find(params[:id])
     else
       @help = HelpPage.find_by(name: params[:id])
+      raise ActiveRecord::RecordNotFound if @help.nil? && request.format.json?
     end
     respond_with(@help) do |format|
       format.html do
