@@ -23,6 +23,10 @@ class UserFeedback < ApplicationRecord
   scope :active, -> { where(is_deleted: false) }
   scope :deleted, -> { where(is_deleted: true) }
 
+  def serializable_hash(*)
+    UserFeedbackBlueprint.render_as_hash(self).as_json
+  end
+
   module LogMethods
     def log_create
       ModAction.log(:user_feedback_create, { user_id: user_id, reason: body, type: category, record_id: id })

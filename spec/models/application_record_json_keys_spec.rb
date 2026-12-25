@@ -31,13 +31,7 @@ RSpec.describe ApplicationRecord do
         id post_id md5 destroyer_id destroyer_ip_addr uploader_id upload_date post_data created_at
         updated_at reason notify
       ],
-      "Dmail" => %w[
-        id owner_id from_id to_id title body is_read is_deleted created_at updated_at to_name from_name
-      ],
       "DmailFilter" => %w[id user_id words created_at updated_at],
-      "EditHistory" => %w[
-        id created_at updated_at body subject versionable_type versionable_id version user_id
-      ],
       "EmailBlacklist" => %w[id created_at updated_at domain creator_id reason],
       "Favorite" => %w[id user_id post_id created_at],
       "ForumCategory" => %w[
@@ -93,12 +87,7 @@ RSpec.describe ApplicationRecord do
         updated_at
       ],
       "UploadWhitelist" => %w[id note reason allowed hidden created_at updated_at domain path],
-      "UserFeedback" => %w[id user_id creator_id category body created_at updated_at updater_id is_deleted],
       "UserIpAddress" => %w[id user_id first_seen_at last_seen_at hit_count],
-      "UserNameChangeRequest" => %w[
-        id status user_id approver_id original_name desired_name change_reason rejection_reason
-        created_at updated_at
-      ],
       "UserPasswordResetNonce" => %w[id key created_at updated_at user_id],
       "UserSession" => %w[
         id user_id site remember user_agent created_ip last_ip last_seen_at expires_at revoked_at
