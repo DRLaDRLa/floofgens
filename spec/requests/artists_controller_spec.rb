@@ -231,6 +231,13 @@ RSpec.describe ArtistsController do
       expect(artist).not_to be_nil
     end
 
+    it "returns the urls of the created artist" do
+      sign_in_as user
+      post artists_path(format: :json), params: { artist: { name: "artist_with_urls", url_string: "http://example.com/a" } }
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body["urls"].pluck("url")).to eq(["http://example.com/a"])
+    end
+
     it "correctly redirects to the created artist's page" do
       attributes = attributes_for(:artist)
       attributes.delete(:is_active)

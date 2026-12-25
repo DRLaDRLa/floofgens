@@ -23,7 +23,7 @@ RSpec.describe ArtistBlueprint do
     expect(render(view: :with_domains).keys).to match_array(model_keys + %w[urls domains])
   end
 
-  it "leaves out the urls when the model is serialized directly" do
-    expect(artist.as_json.keys).to match_array(model_keys)
+  it "includes the urls when the model is serialized directly" do
+    expect(artist.as_json).to eq(render)
   end
 end
