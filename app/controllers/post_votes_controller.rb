@@ -33,10 +33,12 @@ class PostVotesController < ApplicationController
   def create
     @post = Post.find(params[:post_id])
     @post_vote = VoteManager.vote!(post: @post, user: CurrentUser.user, score: params[:score])
+    our_score = params[:score].to_i
     if @post_vote == :need_unvote && !params[:no_unvote].to_s.truthy?
       VoteManager.unvote!(post: @post, user: CurrentUser.user)
+      our_score = 0
     end
-    render json: { score: @post.score, up: @post.up_score, down: @post.down_score, our_score: @post_vote == :need_unvote ? 0 : @post_vote.score }
+    render json: { score: @post.score, up: @post.up_score, down: @post.down_score, our_score: our_score }
   rescue UserVote::Error, ActiveRecord::RecordInvalid => e
     render_expected_error(422, e)
   end

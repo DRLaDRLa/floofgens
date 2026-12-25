@@ -33,11 +33,13 @@ class CommentVotesController < ApplicationController
   def create
     @comment = Comment.find(params[:comment_id])
     @comment_vote = VoteManager.comment_vote!(comment: @comment, user: CurrentUser.user, score: params[:score])
+    our_score = params[:score].to_i
     if @comment_vote == :need_unvote && !params[:no_unvote].to_s.truthy?
       VoteManager.comment_unvote!(comment: @comment, user: CurrentUser.user)
+      our_score = 0
     end
     @comment.reload
-    render json: { score: @comment.score, our_score: @comment_vote == :need_unvote ? 0 : @comment_vote.score }
+    render json: { score: @comment.score, our_score: our_score }
   rescue UserVote::Error, ActiveRecord::RecordInvalid => e
     render_expected_error(422, e)
   end
