@@ -53,7 +53,12 @@ class PostsController < ApplicationController
         format.json do
           pick_json_format(@post_set.api_posts, mode: params[:mode])
         end
-        format.atom { @post_set.fill_tag_types(@posts) }
+        format.atom do
+          @post_set.fill_tag_types(@posts)
+          species = @posts.flat_map { |post| post.typed_tags(TagCategory::MAPPING["species"]) }.uniq
+          implied_tags = TagImplication.descendants_with_originals(species)
+          @posts.each { |post| post.presenter.implied_tags = implied_tags }
+        end
       end
     end
   end

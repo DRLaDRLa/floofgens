@@ -104,6 +104,12 @@ class TagCategory
   }.freeze
 
   HUMANIZED_MAPPING = {
+    "species" => {
+      "slice" => 3,
+      "exclusion" => %w[species_request],
+      "regexmap" => /^(.+?)(?:_\(.+\))?$/,
+      "formatstr" => "%s",
+    },
     "artist" => {
       "slice" => 0,
       "exclusion" => %w[avoid_posting conditional_dnp epilepsy_warning sound_warning],
@@ -128,7 +134,7 @@ class TagCategory
   CATEGORY_IDS = CANONICAL_MAPPING.values.freeze
 
   SHORT_NAME_LIST = SHORT_NAME_MAPPING.keys.freeze
-  HUMANIZED_LIST = %w[character copyright artist].freeze
+  HUMANIZED_LIST = %w[species character copyright artist].freeze
   SPLIT_HEADER_LIST = %w[invalid artist contributor copyright character species general meta lore].freeze
   CATEGORIZED_LIST = %w[invalid artist contributor copyright character species meta general lore].freeze
 
