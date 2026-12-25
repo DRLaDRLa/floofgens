@@ -46,10 +46,4 @@ export interface DTextPreviewResponse {
   posts?: DeferredPosts;
 }
 
-export interface NoteErrorResponse {
-  success?: boolean;
-  reasons?: string[];
-  reason?: string;
-}
-
 export type ResizeHandle = "nw" | "se";

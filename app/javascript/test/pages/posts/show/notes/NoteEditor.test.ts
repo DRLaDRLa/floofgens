@@ -197,7 +197,7 @@ describe("NoteEditor", () => {
     });
 
     it("reports validation errors and keeps the editor open", async () => {
-      vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ success: false, reasons: ["Body is too long", "X is invalid"] }, { status: 422 }));
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ success: false, message: "Body is too long; X is invalid" }, { status: 422 }));
       const { editor, note } = await loadEditing();
       editor.open("7");
 
@@ -226,6 +226,18 @@ describe("NoteEditor", () => {
   });
 
   describe("delete", () => {
+    it("reports why the server refused and keeps the note", async () => {
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ success: false, message: "Throttled: Too many requests" }, { status: 429 }));
+      vi.stubGlobal("confirm", vi.fn(() => true));
+      const { editor, Note } = await loadEditing();
+      editor.open("7");
+
+      $("button[name='note-delete']").trigger("click");
+      await vi.waitFor(() => expect(alertSpy).toHaveBeenCalledWith("Error deleting note: Throttled: Too many requests"));
+      expect(Note.getByID("7")).not.toBeNull();
+      expect(editor.saving).toBe(false);
+    });
+
     it("deletes the note after confirmation", async () => {
       const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
       vi.stubGlobal("confirm", vi.fn(() => true));
