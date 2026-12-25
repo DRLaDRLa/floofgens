@@ -55,9 +55,10 @@ RSpec.configure do |config|
   # rails-settings-cached caches all settings in Rails.cache. With transactional fixtures,
   # after_commit never fires, so the cache is never cleared after a test that writes a setting.
   # Stale cached values (e.g. takedowns_disabled=true) would then bleed into later tests.
+  # The same goes for everything else in the test memory_store, such as tag categories (tc:*).
   config.after do
     Setting.clear_cache
-    UploadUrlRule.clear_cache
+    Rails.cache.clear
   end
 
   # The resolved site (doc 38) and safe mode live in RequestStore; only requests clear them.
