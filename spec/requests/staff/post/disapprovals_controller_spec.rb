@@ -104,7 +104,7 @@ RSpec.describe Staff::Post::DisapprovalsController do
           post staff_post_disapprovals_path(format: :json), params: { post_disapproval: { post_id: the_post.id, reason: "bogus" } }
         end.not_to change(PostDisapproval, :count)
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["errors"]).to include("reason")
+        expect(response.parsed_body).to include("success" => false, "message" => /Reason/, "errors" => include("reason"))
       end
 
       it "is idempotent — a second POST for the same user and post does not create a duplicate" do

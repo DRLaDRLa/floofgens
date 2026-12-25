@@ -109,7 +109,7 @@ RSpec.describe NotesController do
         params = { note: { post_id: post_for_note.id, x: 10, y: 10, width: 100, height: 50, body: "" } }
         expect { post notes_path(format: :json), params: params }.not_to change(Note, :count)
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body).to include("success" => false, "reasons" => be_present)
+        expect(response.parsed_body).to include("success" => false, "message" => /Body can't be blank/, "reasons" => include("Body can't be blank"), "errors" => { "body" => include("can't be blank") })
       end
 
       it "returns 422 when the coordinates are missing" do
@@ -158,7 +158,7 @@ RSpec.describe NotesController do
       it "returns 422 with errors when the body is blank" do
         patch note_path(note, format: :json), params: { note: { body: "" } }
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body).to include("success" => false, "reasons" => be_present)
+        expect(response.parsed_body).to include("success" => false, "message" => /Body can't be blank/, "reasons" => include("Body can't be blank"), "errors" => { "body" => include("can't be blank") })
       end
     end
   end

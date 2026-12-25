@@ -213,6 +213,14 @@ RSpec.describe Staff::Post::PostsController do
         expect(TransferFavoritesJob).not_to have_enqueued_sidekiq_job
       end
 
+      it "returns 422 with the errors as JSON when the post is status-locked" do
+        post_record.update_columns(is_status_locked: true)
+        post delete_staff_post_post_path(post_record, format: :json), params: { commit: "Delete", reason: "rule violation" }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to include("success" => false, "message" => /cannot delete post/, "errors" => include("is_status_locked"))
+        expect(response.parsed_body["reason"]).to eq(response.parsed_body["message"])
+      end
+
       context "when the post is already deleted" do
         let(:post_record) { create(:deleted_post) }
 
@@ -225,6 +233,8 @@ RSpec.describe Staff::Post::PostsController do
         it "returns 409 for JSON" do
           post delete_staff_post_post_path(post_record, format: :json), params: { commit: "Delete", reason: "rule violation" }
           expect(response).to have_http_status(:conflict)
+          message = "Post ##{post_record.id} is already deleted"
+          expect(response.parsed_body).to eq("success" => false, "message" => message, "code" => nil, "reason" => message)
         end
       end
     end

@@ -41,6 +41,8 @@ class ApplicationController < ActionController::Base
     self.oauth_scope_allowlist = oauth_scope_allowlist + entries
   end
 
+  self.responder = ApplicationResponder
+
   before_action :reset_current_user
   before_action :sanitize_params
   before_action :sanitize_cookies
@@ -205,7 +207,7 @@ class ApplicationController < ActionController::Base
         render "static/404", formats: %i[html atom], status: 404
       end
       fmt.json do
-        render json: { success: false, reason: "not found" }, status: 404
+        render_json_error(404, "Not found", reason: "not found")
       end
       fmt.any do
         render_unsupported_format
@@ -214,13 +216,22 @@ class ApplicationController < ActionController::Base
   end
 
   def render_unsupported_format
-    render_expected_error(406, "#{request.format} is not a supported format for this page", format: :html)
+    render_expected_error(406, "#{request.format} is not a supported format for this page", format: request.format.json? ? :json : :html)
   end
 
   def render_expected_error(status, message, format: request.format.symbol)
     format = :html unless format.in?(%i[html json atom])
     @message = message
     render "static/error", status: status, formats: format
+  end
+
+  # `extra` holds additional keys, including the ones older API clients still read (`reason`, `reasons`, `error`).
+  def render_json_error(status, message, code: nil, **extra)
+    render json: { success: false, message: message, code: code, **extra }, status: status
+  end
+
+  def render_validation_error(record, status: 422, **)
+    render_json_error(status, record.errors.full_messages.join("; "), errors: record.errors, **)
   end
 
   def render_error_page(status, exception, message: exception.message, format: request.format.symbol)
@@ -258,7 +269,7 @@ class ApplicationController < ActionController::Base
         end
       end
       fmt.json do
-        render json: { success: false, reason: @message }.to_json, status: 403
+        render_json_error(403, @message, reason: @message)
       end
     end
   end

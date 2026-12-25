@@ -42,7 +42,7 @@ class PostReplacementsController < ApplicationController
       if @post_replacement.errors.any?
         respond_to do |format|
           format.json do
-            return render json: { success: false, message: @post_replacement.errors.full_messages.join("; ") }, status: 412
+            return render_validation_error(@post_replacement, status: 412)
           end
         end
       end
@@ -52,7 +52,7 @@ class PostReplacementsController < ApplicationController
 
     respond_to do |format|
       format.json do
-        return render json: { success: false, message: @post_replacement.errors.full_messages.join("; ") }, status: 412 if @post_replacement.errors.any?
+        return render_validation_error(@post_replacement, status: 412) if @post_replacement.errors.any?
 
         render json: { success: true, location: post_path(@post) }
       end
@@ -67,6 +67,7 @@ class PostReplacementsController < ApplicationController
       # Both Approve and Reset To submit to this endpoint; reset-to passes penalize_current_uploader=false.
       action_name = is_reset_to ? "reset to" : "approve"
       flash.now[:notice] = "Error: Cannot #{action_name} replacement for deleted target post"
+      return render_json_error(422, flash[:notice]) if request.format.json?
       render plain: flash[:notice], status: 422
       return
     end
@@ -74,6 +75,7 @@ class PostReplacementsController < ApplicationController
     @post_replacement.approve!(penalize_current_uploader: params[:penalize_current_uploader])
 
     if @post_replacement.errors.any?
+      return render_validation_error(@post_replacement, status: 400) if request.format.json?
       render plain: "Replacement approval failed: #{@post_replacement.errors.full_messages.join('; ')}", status: 400
       return
     end
@@ -112,7 +114,7 @@ class PostReplacementsController < ApplicationController
       message = @post_replacement.errors.full_messages.join("; ")
       respond_to do |format|
         format.html { render plain: message, status: 412 }
-        format.json { render json: { success: false, message: message }, status: 412 }
+        format.json { render_validation_error(@post_replacement, status: 412) }
       end
       return
     end

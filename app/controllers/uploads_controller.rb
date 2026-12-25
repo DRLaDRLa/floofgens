@@ -56,7 +56,7 @@ class UploadsController < ApplicationController
 
     if @upload.invalid?
       flash[:notice] = @upload.errors.full_messages.join("; ")
-      return render json: {success: false, reason: 'invalid', message: @upload.errors.full_messages.join("; ")}, status: 412
+      return render_validation_error(@upload, status: 412, code: "invalid", reason: "invalid")
     end
     # Only when the post was created in this request; asynchronous uploads carry their warnings in the poll response.
     if @upload.is_completed? && @upload.warning_messages.any?
@@ -70,8 +70,8 @@ class UploadsController < ApplicationController
 
     respond_to do |format|
       format.json do
-        return render json: {success: false, reason: 'duplicate', location: post_path(@upload.duplicate_post_id), post_id: @upload.duplicate_post_id}, status: 412 if @upload.is_duplicate?
-        return render json: {success: false, reason: 'invalid', message: @upload.error_message}, status: 412 if @upload.is_failed?
+        return render_json_error(412, "Duplicate of post ##{@upload.duplicate_post_id}", code: "duplicate", reason: "duplicate", location: post_path(@upload.duplicate_post_id), post_id: @upload.duplicate_post_id) if @upload.is_duplicate?
+        return render_json_error(412, @upload.error_message, code: "invalid", reason: "invalid") if @upload.is_failed?
 
         if @upload.is_completed?
           render json: {success: true, location: post_path(@upload.post_id), post_id: @upload.post_id, upload_id: @upload.id}

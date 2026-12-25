@@ -617,8 +617,9 @@
     }
 
     const jsonData = outcome.json as UploadErrorBody;
-    if (jsonData.reason === 'duplicate') duplicateId.value = jsonData.post_id ?? 0;
-    if (['duplicate', 'invalid'].indexOf(jsonData.reason) !== -1) {
+    if (jsonData.reason === 'duplicate') {
+      duplicateId.value = jsonData.post_id ?? 0;
+    } else if (jsonData.reason === 'invalid') {
       error.value = jsonData.message;
     } else if (jsonData.message) {
       error.value = 'Error: ' + jsonData.message;

@@ -102,7 +102,8 @@ RSpec.describe SessionsController do
       it "returns 429 with an error message (JSON)" do
         post session_path(format: :json), params: { session: { name: member.name, password: "hexerade" } }
         expect(response).to have_http_status(:too_many_requests)
-        expect(response.parsed_body["error"]).to match(/Too many login attempts/)
+        message = "Too many login attempts. Try again later."
+        expect(response.parsed_body).to eq("success" => false, "message" => message, "code" => nil, "error" => message)
       end
     end
 
@@ -150,7 +151,7 @@ RSpec.describe SessionsController do
         it "returns 429 with captcha_required and the full-page url (JSON)" do
           post session_path(format: :json), params: { session: { name: member.name, password: "hexerade" } }
           expect(response).to have_http_status(:too_many_requests)
-          expect(response.parsed_body["code"]).to eq("captcha_required")
+          expect(response.parsed_body).to include("success" => false, "message" => /captcha/, "code" => "captcha_required")
           expect(response.parsed_body["url"]).to eq(new_session_path(captcha: 1))
         end
 

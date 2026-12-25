@@ -344,7 +344,8 @@ describe("uploads/uploader — submit outcomes", () => {
       jsonResponse({ reason: "duplicate", post_id: 42, message: "Already uploaded." }, { status: 409 }),
     );
     expect(wrapper.find("a[href='/posts/42']").exists()).toBe(true);
-    expect(errorBox(wrapper, "Already uploaded.")?.isVisible()).toBe(true);
+    // The banner already says it; the server's message would only repeat it.
+    expect(errorBox(wrapper, "Already uploaded.")).toBeUndefined();
   });
 
   it("clears a stale duplicate banner on the next submit", async () => {

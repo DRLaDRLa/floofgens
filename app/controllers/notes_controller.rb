@@ -26,7 +26,7 @@ class NotesController < ApplicationController
     respond_with(@note) do |fmt|
       fmt.json do
         if @note.errors.any?
-          render json: { success: false, reasons: @note.errors.full_messages }.to_json, status: 422
+          render_validation_error(@note, reasons: @note.errors.full_messages)
         else
           render json: { note: @note.to_json, dtext: helpers.format_text(@note.body) }.to_json
         end
@@ -40,7 +40,7 @@ class NotesController < ApplicationController
     respond_with(@note) do |format|
       format.json do
         if @note.errors.any?
-          render json: { success: false, reasons: @note.errors.full_messages }.to_json, status: 422
+          render_validation_error(@note, reasons: @note.errors.full_messages)
         else
           render json: { note: @note.to_json, dtext: helpers.format_text(@note.body), posts: deferred_posts }.to_json
         end

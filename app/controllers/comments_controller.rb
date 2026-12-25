@@ -180,7 +180,7 @@ class CommentsController < ApplicationController
       # A custom JSON block bypasses the responder's own error and status handling
       format.json do
         if record.errors.any?
-          render json: { errors: record.errors }, status: 422
+          render_validation_error(record)
         else
           render json: CommentBlueprint.render_as_hash(record), status: action_name == "create" ? 201 : 200
         end

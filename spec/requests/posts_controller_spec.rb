@@ -723,7 +723,7 @@ RSpec.describe PostsController do
       it "returns 422 with the errors as JSON when the update is rejected" do
         put post_path(post, format: :json), params: { post: { rating: "x" } }
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["errors"]).to include("rating")
+        expect(response.parsed_body).to include("success" => false, "message" => "Rating must be s, q, or e", "errors" => { "rating" => ["must be s, q, or e"] })
         expect(post.reload.rating).not_to eq("x")
       end
 
@@ -898,7 +898,8 @@ RSpec.describe PostsController do
         it "returns 400 with an error body" do
           put copy_notes_post_path(source_post), params: { other_post_id: target_post.id }
           expect(response).to have_http_status(:bad_request)
-          expect(response.parsed_body).to include("success" => false)
+          expect(response.parsed_body).to include("success" => false, "message" => be_present, "errors" => be_present)
+          expect(response.parsed_body["reason"]).to eq(response.parsed_body["message"])
         end
       end
 

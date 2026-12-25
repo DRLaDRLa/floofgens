@@ -166,8 +166,7 @@ class PostsController < ApplicationController
     @post.copy_notes_to(@other_post)
 
     if @post.errors.any?
-      @error_message = @post.errors.full_messages.join("; ")
-      render json: { success: false, reason: @error_message }.to_json, status: 400
+      render_validation_error(@post, status: 400, reason: @post.errors.full_messages.join("; "))
     else
       head 204
     end
@@ -245,7 +244,7 @@ class PostsController < ApplicationController
       end
 
       format.json do
-        next render json: { errors: post.errors }, status: 422 unless saved
+        next render_validation_error(post) unless saved
         pick_json_format(post, mode: params[:mode], collection: false)
       end
     end

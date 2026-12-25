@@ -35,6 +35,7 @@ class StaticController < ApplicationController
   end
 
   def not_found
+    return render_json_error(404, "Not found") if request.format.json?
     render "static/404", formats: [:html], status: 404
   end
 

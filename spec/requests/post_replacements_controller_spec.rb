@@ -226,7 +226,16 @@ RSpec.describe PostReplacementsController do
       it "returns 400 for JSON as well" do
         put approve_post_replacement_path(replacement, format: :json)
         expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to include("success" => false, "message" => "Post is locked", "errors" => { "post" => ["is locked"] })
       end
+    end
+
+    it "returns a JSON error when the target post is deleted" do
+      post_record.update_columns(is_deleted: true)
+      sign_in_as approver
+      put approve_post_replacement_path(replacement, format: :json)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to include("success" => false, "message" => /deleted target post/)
     end
 
     it "names the reset-to action when the target post is deleted" do
@@ -507,6 +516,12 @@ RSpec.describe PostReplacementsController do
       it "returns 412 when the destination is the same post" do
         put transfer_post_replacement_path(replacement), params: { new_post_id: post_record.id }
         expect(response).to have_http_status(:precondition_failed)
+      end
+
+      it "returns the errors as JSON when the destination is the same post" do
+        put transfer_post_replacement_path(replacement, format: :json), params: { new_post_id: post_record.id }
+        expect(response).to have_http_status(:precondition_failed)
+        expect(response.parsed_body).to include("success" => false, "message" => be_present, "errors" => be_present)
       end
 
       it "returns 412 when the destination is deleted" do
