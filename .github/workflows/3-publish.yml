@@ -83,6 +83,7 @@ jobs:
           curl -fsSL -o redoc.tgz "https://registry.npmjs.org/redoc/-/redoc-$REDOC_VERSION.tgz"
           echo "$REDOC_SHA256  redoc.tgz" | sha256sum --check
           tar -xzf redoc.tgz -C openapi/site --strip-components=2 package/bundles/redoc.standalone.js
+          cp public/favicon.svg openapi/site/
           sed "0,/^  version: .*/s//  version: $GITHUB_REF_NAME/" openapi/openapi.yaml > openapi/site/openapi.yaml
           grep -qxF "  version: $GITHUB_REF_NAME" openapi/site/openapi.yaml
 

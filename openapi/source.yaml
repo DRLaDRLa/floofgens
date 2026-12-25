@@ -2,7 +2,7 @@
 # After editing, run `docker compose run --rm rails_dev openapi:generate` and commit both files.
 openapi: "3.1.0"
 info:
-  title: e621
+  title: e621 API
   version: "1"
   description: |
     **This documentation is incomplete.** More endpoints will be added over time.
@@ -74,14 +74,20 @@ paths:
               schema:
                 anyOf:
                   - type: array
+                    title: Basic list
                     items: { $ref: "#/components/schemas/Post" }
                   - type: array
+                    title: Extended list
                     items: { $ref: "#/components/schemas/PostExtended" }
                   - type: array
+                    title: Thumbnail list
                     items: { $ref: "#/components/schemas/PostThumbnail" }
                   - $ref: "#/components/schemas/Post"
+                    title: Basic single post
                   - $ref: "#/components/schemas/PostExtended"
+                    title: Extended single post
                   - $ref: "#/components/schemas/PostThumbnail"
+                    title: Thumbnail single post
                   - type: object
                     title: Legacy list
                     required: [posts]
