@@ -318,7 +318,7 @@ class ForumTopic < ApplicationRecord
     end
   end
 
-  def method_attributes
-    super + %i[creator_name updater_name]
+  def serializable_hash(*)
+    ForumTopicBlueprint.render_as_hash(self).as_json
   end
 end

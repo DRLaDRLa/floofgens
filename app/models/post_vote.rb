@@ -7,6 +7,10 @@ class PostVote < UserVote
     :uploader
   end
 
+  def serializable_hash(*)
+    PostVoteBlueprint.render_as_hash(self).as_json
+  end
+
   def validate_user_can_vote
     if user.younger_than(3.days) && score == -1
       errors.add(:user, "must be 3 days old to downvote posts")
