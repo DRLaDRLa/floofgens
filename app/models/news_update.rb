@@ -7,6 +7,10 @@ class NewsUpdate < ApplicationRecord
   after_save :invalidate_cache
   after_destroy :invalidate_cache
 
+  def serializable_hash(*)
+    NewsUpdateBlueprint.render_as_hash(self).as_json
+  end
+
   def self.recent
     Cache.fetch("recent_news_v2", expires_in: 1.day) do
       order("id desc").first

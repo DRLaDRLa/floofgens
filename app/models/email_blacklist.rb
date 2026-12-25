@@ -21,6 +21,10 @@ class EmailBlacklist < ApplicationRecord
   after_create :unverify_accounts
   after_commit :invalidate_cache, on: %i[create destroy]
 
+  def serializable_hash(*)
+    EmailBlacklistBlueprint.render_as_hash(self).as_json
+  end
+
   def self.is_banned?(email)
     return false if email.blank? || email.exclude?("@")
     parts = email.split("@")

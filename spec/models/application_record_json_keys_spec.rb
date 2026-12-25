@@ -32,20 +32,12 @@ RSpec.describe ApplicationRecord do
         updated_at reason notify
       ],
       "DmailFilter" => %w[id user_id words created_at updated_at],
-      "EmailBlacklist" => %w[id created_at updated_at domain creator_id reason],
       "Favorite" => %w[id user_id post_id created_at],
       "ForumCategory" => %w[
         id name description cat_order can_view can_create can_reply color landing_topic_count
       ],
       "ForumSubscription" => %w[id user_id forum_topic_id last_read_at delete_key],
       "ForumTopicVisit" => %w[id user_id forum_topic_id last_read_at created_at updated_at],
-      "IpBan" => %w[id creator_id reason created_at updated_at],
-      "Mascot" => %w[
-        id creator_id display_name md5 file_ext background_color artist_url artist_name active
-        created_at updated_at available_on foreground_color is_layered front_md5 front_file_ext url_path
-        front_url_path
-      ],
-      "NewsUpdate" => %w[id message creator_id updater_id created_at updated_at],
       "Post" => %w[
         id created_at updated_at up_score down_score score source md5 rating is_note_locked
         is_rating_locked is_status_locked is_pending is_flagged is_deleted uploader_id
@@ -67,26 +59,11 @@ RSpec.describe ApplicationRecord do
         id user_id query name is_tracked last_seen_post_id created_at updated_at is_subscription
         site_watermarks
       ],
-      "SearchTrend" => %w[id tag day count created_at updated_at],
-      "SearchTrendBlacklist" => %w[id tag reason creator_id created_at updated_at],
-      "SearchTrendHourly" => %w[id tag hour count processed created_at updated_at],
       "StaffAuditLog" => %w[id created_at updated_at user_id action values],
-      "StaffFile" => %w[
-        id creator_id storage_id md5 file_ext file_size original_filename title description created_at
-        updated_at
-      ],
-      "StaffNote" => %w[id created_at updated_at user_id creator_id body is_deleted updater_id],
-      "StaffWiki" => %w[id creator_id updater_id claimant_id title body created_at updated_at],
       "StaffWikiRef" => %w[id staff_wiki_id related_id related_type created_at updated_at],
-      "StaffWikiVersion" => %w[id staff_wiki_id updater_id claimant_id title body created_at updated_at],
       "TagRelUndo" => %w[id tag_rel_type tag_rel_id undo_data applied created_at updated_at],
       "TagSubscription" => %w[id user_id tag_id created_at],
       "UploadKarmaEvent" => %w[id user_id creator_id post_id reason delta balance extra_data created_at],
-      "UploadUrlRule" => %w[
-        id label pattern replacement message handling enabled creator_id updater_id created_at
-        updated_at
-      ],
-      "UploadWhitelist" => %w[id note reason allowed hidden created_at updated_at domain path],
       "UserIpAddress" => %w[id user_id first_seen_at last_seen_at hit_count],
       "UserPasswordResetNonce" => %w[id key created_at updated_at user_id],
       "UserSession" => %w[

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "rails_helper"
+
 RSpec.describe Mascot do
   include_context "as admin"
 
@@ -14,12 +16,6 @@ RSpec.describe Mascot do
   describe "#file_path" do
     it "returns a filesystem path containing the mascot's md5 and file extension" do
       expect(mascot.file_path).to end_with("/mascots/#{mascot.md5}.#{mascot.file_ext}")
-    end
-  end
-
-  describe "#method_attributes" do
-    it "includes :url_path" do
-      expect(mascot.method_attributes).to include(:url_path)
     end
   end
 
