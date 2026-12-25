@@ -5,6 +5,8 @@ info:
   title: e621
   version: '1'
   description: |
+    **This documentation is incomplete.** More endpoints will be added over time.
+
     Every request needs a `User-Agent` header that names your project and you, such as
     `MyProject/1.0 (by username on e621)`. Generic ones may be blocked.
 
