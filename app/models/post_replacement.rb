@@ -228,8 +228,8 @@ class PostReplacement < ApplicationRecord
   end
 
   module ApiMethods
-    def hidden_attributes
-      super + %i[storage_id protected uploader_id_on_approve penalize_uploader_on_approve]
+    def serializable_hash(*)
+      PostReplacementBlueprint.render_as_hash(self).as_json
     end
   end
 
