@@ -17,6 +17,10 @@ class UserNameChangeRequest < ApplicationRecord
     self.original_name ||= CurrentUser.user.name
   end
 
+  def serializable_hash(*)
+    UserNameChangeRequestBlueprint.render_as_hash(self).as_json
+  end
+
   def self.search(params)
     q = super
 

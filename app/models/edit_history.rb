@@ -11,6 +11,10 @@ class EditHistory < ApplicationRecord
     blip: "Blip",
   }.freeze
 
+  def serializable_hash(*)
+    EditHistoryBlueprint.render_as_hash(self).as_json
+  end
+
   module SearchMethods
     def search(params)
       q = super

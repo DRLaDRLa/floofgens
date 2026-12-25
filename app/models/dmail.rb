@@ -139,8 +139,8 @@ class Dmail < ApplicationRecord
       from&.pretty_name
     end
 
-    def method_attributes
-      super + %i[to_name from_name]
+    def serializable_hash(*)
+      DmailBlueprint.render_as_hash(self).as_json
     end
   end
 
