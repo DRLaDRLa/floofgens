@@ -5,12 +5,12 @@ class EditHistoriesController < ApplicationController
   before_action :moderator_only
 
   def index
-    @edit_history = EditHistory.includes(:user).search(search_params).paginate(params[:page], limit: params[:limit])
+    @edit_history = EditHistory.visible(CurrentUser.user).includes(:user).search(search_params).paginate(params[:page], limit: params[:limit])
     respond_with(@edit_history)
   end
 
   def show
-    @edits = EditHistory.includes(:user).where("versionable_id = ? AND versionable_type = ?", params[:id], params[:type]).order(:id)
+    @edits = EditHistory.visible(CurrentUser.user).includes(:user).where("versionable_id = ? AND versionable_type = ?", params[:id], params[:type]).order(:id)
     respond_with(@edits)
   end
 

@@ -134,4 +134,41 @@ RSpec.describe EditHistoriesController do
       expect(response.parsed_body).to be_empty
     end
   end
+
+  describe "forum post edits" do
+    def forum_edit(can_view)
+      topic = create(:forum_topic, category_id: create(:forum_category, can_view: can_view).id)
+      create(:edit_history, body: "forum text", versionable: create(:forum_post, topic_id: topic.id))
+    end
+
+    let!(:open_edit)       { forum_edit(UserLevel::MODERATOR) }
+    let!(:restricted_edit) { forum_edit(UserLevel::ADMIN) }
+    let!(:destroyed_edit)  { forum_edit(UserLevel::MEMBER).tap { |edit| edit.versionable.destroy! } }
+
+    def index_ids(search = {})
+      get edit_histories_path(format: :json, search: search)
+      response.parsed_body.pluck("id")
+    end
+
+    def show_ids(edit)
+      get edit_history_path(edit.versionable_id, format: :json, type: "ForumPost")
+      response.parsed_body.pluck("id")
+    end
+
+    it "limits a moderator to existing posts in categories they can view" do
+      sign_in_as moderator
+      expect(index_ids).to contain_exactly(edit_record.id, open_edit.id)
+      expect(index_ids(body_matches: "forum*", versionable_type: "ForumPost")).to contain_exactly(open_edit.id)
+      expect(show_ids(open_edit)).to contain_exactly(open_edit.id)
+      expect(show_ids(restricted_edit)).to be_empty
+      expect(show_ids(destroyed_edit)).to be_empty
+    end
+
+    it "shows everything to an admin" do
+      sign_in_as admin
+      expect(index_ids).to contain_exactly(edit_record.id, open_edit.id, restricted_edit.id, destroyed_edit.id)
+      expect(show_ids(restricted_edit)).to contain_exactly(restricted_edit.id)
+      expect(show_ids(destroyed_edit)).to contain_exactly(destroyed_edit.id)
+    end
+  end
 end
