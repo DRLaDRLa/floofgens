@@ -11,7 +11,9 @@ class PostLegacyBlueprint < Blueprinter::Base
 
   fields :created_at, :updated_at
 
-  field :file do |post|
+  field :file, schema: OpenapiSchema.object(
+    width: "integer", height: "integer", ext: "string", size: "integer", md5: "string", url: %w[string null],
+  ) do |post|
     file_attributes = {
       width: post.image_width,
       height: post.image_height,
@@ -26,7 +28,7 @@ class PostLegacyBlueprint < Blueprinter::Base
     file_attributes
   end
 
-  field :preview do |post|
+  field :preview, schema: OpenapiSchema.object(width: "integer", height: "integer", url: %w[string null], alt: %w[string null]) do |post|
     preview_attributes = {
       width: post.preview_width,
       height: post.preview_height,
@@ -40,7 +42,10 @@ class PostLegacyBlueprint < Blueprinter::Base
     preview_attributes
   end
 
-  field :sample do |post|
+  field :sample, schema: OpenapiSchema.object(
+    has: "boolean", width: "integer", height: "integer", url: %w[string null], alt: %w[string null],
+    alternates: PostBlueprint::VIDEO.except(:required).merge(description: "Empty unless the post is a video")
+  ) do |post|
     sample_attributes = {
       has: post.has_sample?,
       width: post.sample_width,
@@ -56,7 +61,7 @@ class PostLegacyBlueprint < Blueprinter::Base
     sample_attributes
   end
 
-  field :score do |post|
+  field :score, schema: OpenapiSchema.object(up: "integer", down: "integer", total: "integer") do |post|
     {
       up: post.up_score,
       down: post.down_score,
@@ -64,7 +69,7 @@ class PostLegacyBlueprint < Blueprinter::Base
     }
   end
 
-  field :tags do |post|
+  field :tags, schema: PostBlueprint::TAGS_BY_CATEGORY do |post|
     tags = {}
     TagCategory::REVERSE_MAPPING.each do |category_id, category_name|
       tags[category_name] = post.typed_tags(category_id)
@@ -72,13 +77,13 @@ class PostLegacyBlueprint < Blueprinter::Base
     tags
   end
 
-  field :locked_tags do |post|
+  field :locked_tags, schema: OpenapiSchema.array("string") do |post|
     post.locked_tags&.split || []
   end
 
   fields :change_seq
 
-  field :flags do |post|
+  field :flags, schema: PostBlueprint::FLAGS do |post|
     {
       pending: post.is_pending,
       flagged: post.is_flagged,
@@ -89,17 +94,20 @@ class PostLegacyBlueprint < Blueprinter::Base
     }
   end
 
-  fields :rating, :fav_count
+  field :rating, schema: PostBlueprint::RATING
+  field :fav_count
 
-  field :sources do |post|
+  field :sources, schema: OpenapiSchema.array("string") do |post|
     post.source.split("\n")
   end
 
-  field :pools do |post|
+  field :pools, schema: OpenapiSchema.array("integer") do |post|
     post.pool_ids
   end
 
-  field :relationships do |post|
+  field :relationships, schema: OpenapiSchema.object(
+    parent_id: %w[integer null], has_children: "boolean", has_active_children: "boolean", children: OpenapiSchema.array("integer"),
+  ) do |post|
     {
       parent_id: post.parent_id,
       has_children: post.has_children,
@@ -108,25 +116,27 @@ class PostLegacyBlueprint < Blueprinter::Base
     }
   end
 
-  fields :approver_id, :uploader_id, :uploader_name, :description
+  fields :approver_id, :uploader_id
+  field :uploader_name, schema: { type: "string" }
+  field :description
 
-  field :comment_count do |post|
+  field :comment_count, schema: { type: "integer" } do |post|
     post.visible_comment_count(CurrentUser.user)
   end
 
-  field :is_favorited do |post|
+  field :is_favorited, schema: { type: "boolean" } do |post|
     post.is_favorited?
   end
 
-  field :vote do |post|
+  field :vote, schema: PostBlueprint::VOTE do |post|
     post.vote_by
   end
 
-  field :has_notes do |post|
+  field :has_notes, schema: { type: "boolean" } do |post|
     post.has_notes?
   end
 
-  field :duration do |post|
+  field :duration, schema: { type: %w[number null] } do |post|
     post.duration&.to_f
   end
 end
