@@ -103,8 +103,8 @@ class Blip < ApplicationRecord
   end
 
   module ApiMethods
-    def method_attributes
-      super + [:creator_name]
+    def serializable_hash(*)
+      BlipBlueprint.render_as_hash(self).as_json
     end
   end
 

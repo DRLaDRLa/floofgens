@@ -8,6 +8,10 @@ class CommentVote < UserVote
     :creator
   end
 
+  def serializable_hash(*)
+    CommentVoteBlueprint.render_as_hash(self).as_json
+  end
+
   def validate_user_can_vote
     allowed = user.can_comment_vote_with_reason
     if allowed != true

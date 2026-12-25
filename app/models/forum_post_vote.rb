@@ -12,8 +12,8 @@ class ForumPostVote < ApplicationRecord
   scope :excluding_user, ->(user_id) { where.not(creator_id: user_id) }
   after_commit :update_vote_score
 
-  def method_attributes
-    super + [:creator_name]
+  def serializable_hash(*)
+    ForumPostVoteBlueprint.render_as_hash(self).as_json
   end
 
   def validate_creator_is_not_limited
