@@ -25,7 +25,7 @@ class SearchTrendHourliesController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.json { render json: @hourlies.as_json(only: %i[tag count hour processed]) }
+      format.json { render json: @hourlies }
     end
   end
 

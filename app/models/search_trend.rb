@@ -48,6 +48,10 @@ class SearchTrend < ApplicationRecord
       .order(:tag, day: :asc)
   }
 
+  def serializable_hash(*)
+    SearchTrendBlueprint.render_as_hash(self).as_json
+  end
+
   # Like for_graph, but fills in zero-count rows for days with no data so every
   # tag has a complete 30-day series. Returns a hash keyed by tag name.
   def self.for_graph(tags)

@@ -12,6 +12,10 @@ class IpBan < ApplicationRecord
     ModAction.log(:ip_ban_delete, { ip_addr: rec.subnetted_ip, reason: rec.reason })
   end
 
+  def serializable_hash(*)
+    IpBanBlueprint.render_as_hash(self).as_json
+  end
+
   def self.is_banned?(ip_addr)
     where("ip_addr >>= ?", ip_addr).exists?
   end

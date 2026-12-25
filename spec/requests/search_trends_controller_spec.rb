@@ -131,6 +131,16 @@ RSpec.describe SearchTrendsController do
         expect(response).to have_http_status(:gone)
       end
     end
+
+    describe "GET /search_trends/track.json" do
+      it "returns only the day and count of each row, grouped by tag" do
+        create(:search_trend, tag: "wolf", count: 5)
+        get track_search_trends_path(format: :json, tag: "wolf")
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body.keys).to eq(["wolf"])
+        expect(response.parsed_body["wolf"].last).to eq({ "day" => Time.now.utc.to_date.to_s, "count" => 5 })
+      end
+    end
   end
 
   describe "settings page" do
