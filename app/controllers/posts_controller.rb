@@ -137,8 +137,9 @@ class PostsController < ApplicationController
     pparams = post_params
     pparams.delete(:tag_string) if pparams[:tag_string_diff].present?
     pparams.delete(:source) if pparams[:source_diff].present?
-    @post.queue_tag_vandalism_check if @post.update(pparams)
-    respond_with_post_after_update(@post)
+    saved = @post.update(pparams)
+    @post.queue_tag_vandalism_check if saved
+    respond_with_post_after_update(@post, saved: saved)
   end
 
   def revert
@@ -182,8 +183,8 @@ class PostsController < ApplicationController
   def mark_as_translated
     @post = Post.find(params[:id])
     ensure_can_edit(@post)
-    @post.mark_as_translated(params[:post])
-    respond_with_post_after_update(@post)
+    saved = @post.mark_as_translated(params[:post])
+    respond_with_post_after_update(@post, saved: saved)
   end
 
   def update_iqdb
@@ -200,7 +201,8 @@ class PostsController < ApplicationController
     params[:post][:tags].presence || ""
   end
 
-  def respond_with_post_after_update(post)
+  # A saved post can still have errors, from pool and set metatags that failed after the save.
+  def respond_with_post_after_update(post, saved: true)
     respond_with(post) do |format| # rubocop:disable Metrics/BlockLength
       format.html do # rubocop:disable Metrics/BlockLength
         if post.warnings.any?
@@ -238,6 +240,7 @@ class PostsController < ApplicationController
       end
 
       format.json do
+        next render json: { errors: post.errors }, status: 422 unless saved
         pick_json_format(post, mode: params[:mode], collection: false)
       end
     end

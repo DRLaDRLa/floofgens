@@ -30,10 +30,14 @@ module Staff
           # NOTE: Kinda redundant, as it's checked in `Post.delete!`, but wouldn't surface the error to the user otherwise.
           if params[:reason].blank?
             if @post.pending_flag.nil? || params[:from_flag].blank?
-              flash[:notice] = "You must provide a reason for the deletion"
+              message = "You must provide a reason for the deletion"
+              return render_expected_error(422, message) if request.format.json?
+              flash[:notice] = message
               return redirect_to(confirm_delete_staff_post_post_path(@post, q: params[:q].presence))
             elsif @post.pending_flag.needs_staff_reason?
-              flash[:notice] = "You must explicitly provide a deletion reason for this flag"
+              message = "You must explicitly provide a deletion reason for this flag"
+              return render_expected_error(422, message) if request.format.json?
+              flash[:notice] = message
               return redirect_to(confirm_delete_staff_post_post_path(@post, q: params[:q].presence))
             end
             # Pre-replace the reason so it's not found later

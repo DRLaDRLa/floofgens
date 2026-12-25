@@ -20,7 +20,6 @@ export default class PostApproval {
     }).then(() => undefined);
   }
 
-  // The backend answers 200 with the record even when validation fails.
   static disapprove (post_id: number, reason: string, message?: string): Promise<PostDisapprovalJSON> {
     return ApiRequest.json("/staff/post/disapprovals.json", {
       method: "POST",

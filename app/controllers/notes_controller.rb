@@ -59,6 +59,8 @@ class NotesController < ApplicationController
     @version = @note.versions.find(params[:version_id])
     @note.revert_to!(@version)
     respond_with(@note)
+  rescue ActiveRecord::RecordInvalid => e
+    render_expected_error(422, e.record.errors.full_messages.join("; "))
   end
 
   private

@@ -112,6 +112,13 @@ RSpec.describe NotesController do
         expect(response.parsed_body).to include("success" => false, "reasons" => be_present)
       end
 
+      it "returns 422 when the coordinates are missing" do
+        params = { note: { post_id: post_for_note.id, body: "Hello world." } }
+        expect { post notes_path(format: :json), params: params }.not_to change(Note, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["reasons"]).to include("X can't be blank")
+      end
+
       it "returns 422 when the post is note-locked" do
         post_for_note.update_columns(is_note_locked: true)
         expect { post notes_path(format: :json), params: valid_create_params }.not_to change(Note, :count)
@@ -187,6 +194,15 @@ RSpec.describe NotesController do
       version = note.versions.first
       put revert_note_path(note), params: { version_id: version.id }
       expect(response).to have_http_status(:redirect).or have_http_status(:ok)
+    end
+
+    it "returns 422 when the post is note-locked" do
+      version = note.versions.first
+      note.post.update_columns(is_note_locked: true)
+      sign_in_as creator
+      put revert_note_path(note, format: :json), params: { version_id: version.id }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["message"]).to eq("Post is note locked")
     end
   end
 end

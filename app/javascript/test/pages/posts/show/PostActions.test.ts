@@ -95,6 +95,24 @@ describe("PostActions", () => {
     expect(navigate).toHaveBeenCalledWith("/staff/post/queues/next");
   });
 
+  it("moves on when the post is already approved, but not on other failures", async () => {
+    render();
+    const { ApiError } = await import("@/utility/ApiRequest");
+    const { reload, navigate } = await load();
+
+    approval.create.mockRejectedValue(new ApiError(422, "nope"));
+    await click(".approve-post-link");
+    await click(".approve-post-and-navigate-link");
+    expect(reload).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+
+    approval.create.mockRejectedValue(new ApiError(409, "Post is already approved"));
+    await click(".approve-post-link");
+    await click(".approve-post-and-navigate-link");
+    expect(reload).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith("/staff/post/queues/next");
+  });
+
   it("unapproves, disapproves and unflags with a reload", async () => {
     render();
     const { reload } = await load();

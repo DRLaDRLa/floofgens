@@ -58,6 +58,11 @@ RSpec.describe HelpController do
       expect(response).to redirect_to(help_pages_path)
     end
 
+    it "returns 404 as JSON when the name is not found" do
+      get help_page_path("nonexistent_help_page_name", format: :json)
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "returns 404 when the numeric ID is not found" do
       get help_page_path(0)
       expect(response).to have_http_status(:not_found)

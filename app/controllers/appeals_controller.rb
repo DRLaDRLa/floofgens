@@ -71,6 +71,7 @@ class AppealsController < ApplicationController
     raise User::PrivilegeError unless @appeal.can_view?(CurrentUser.user) && @appeal.can_handle?(CurrentUser.user)
 
     if @appeal.claimant_id.present? && @appeal.claimant_id != CurrentUser.id && !params[:force_claim].to_s.truthy?
+      return render_expected_error(409, "Appeal has already been claimed by somebody else, set force_claim to override") if request.format.json?
       flash[:notice] = "Appeal has already been claimed by somebody else, submit again to force"
       redirect_to appeal_path(@appeal, force_claim: "true")
       return
@@ -86,7 +87,7 @@ class AppealsController < ApplicationController
     if @appeal.valid?
       not_changed = appeal_params[:send_update_dmail].to_s.truthy? && (!@appeal.saved_change_to_response? && !@appeal.saved_change_to_status?)
       flash[:notice] = "Not sending update, no changes" if not_changed
-    else
+    elsif !request.format.json?
       flash[:notice] = "Error: #{@appeal.errors.full_messages.join(', ')}"
       return redirect_to(appeal_path(@appeal))
     end
@@ -103,6 +104,8 @@ class AppealsController < ApplicationController
       @appeal.claim!
       return respond_with(@appeal)
     end
+    # Claiming your own appeal again is a no-op, not a failure
+    return render_expected_error(409, "Appeal already claimed") if request.format.json? && @appeal.claimant_id != CurrentUser.id
     flash[:notice] = "Appeal already claimed"
     respond_with(@appeal)
   end
@@ -116,9 +119,11 @@ class AppealsController < ApplicationController
       flash[:notice] = "Appeal not claimed"
       return respond_with(@appeal)
     elsif @appeal.claimant.id != CurrentUser.id
+      return render_expected_error(409, "Appeal not claimed by you") if request.format.json?
       flash[:notice] = "Appeal not claimed by you"
       return respond_with(@appeal)
     elsif @appeal.approved?
+      return render_expected_error(409, "Cannot unclaim approved appeal") if request.format.json?
       flash[:notice] = "Cannot unclaim approved appeal"
       return respond_with(@appeal)
     end

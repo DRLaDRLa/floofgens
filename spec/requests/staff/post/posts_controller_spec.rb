@@ -89,6 +89,13 @@ RSpec.describe Staff::Post::PostsController do
         expect(flash[:notice]).to be_present
       end
 
+      it "returns 422 as JSON when reason is blank" do
+        post delete_staff_post_post_path(post_record, format: :json), params: { commit: "Delete", reason: "" }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["message"]).to eq("You must provide a reason for the deletion")
+        expect(post_record.reload.is_deleted?).to be false
+      end
+
       it "does not delete and redirects when commit is not Delete" do
         post delete_staff_post_post_path(post_record), params: { commit: "Cancel" }
         expect(response).to redirect_to(post_path(post_record))
@@ -130,6 +137,13 @@ RSpec.describe Staff::Post::PostsController do
           expect(response).to redirect_to(confirm_delete_staff_post_post_path(post_record))
           expect(flash[:notice]).to eq("You must explicitly provide a deletion reason for this flag")
           expect(post_record.reload.is_deleted?).to be false
+        end
+
+        it "returns 422 as JSON when the flag reason needs an explicit staff reason" do
+          create(:needs_staff_reason_post_flag, post: post_record)
+          post delete_staff_post_post_path(post_record, format: :json), params: { commit: "Delete", reason: "", from_flag: "1" }
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body["message"]).to eq("You must explicitly provide a deletion reason for this flag")
         end
       end
 

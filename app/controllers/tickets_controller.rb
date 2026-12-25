@@ -54,6 +54,7 @@ class TicketsController < ApplicationController
     raise User::PrivilegeError unless @ticket.can_view?(CurrentUser.user) && @ticket.can_handle?(CurrentUser.user)
 
     if @ticket.claimant_id.present? && @ticket.claimant_id != CurrentUser.id && !params[:force_claim].to_s.truthy?
+      return render_expected_error(409, "Ticket has already been claimed by somebody else, set force_claim to override") if request.format.json?
       flash[:notice] = "Ticket has already been claimed by somebody else, submit again to force"
       redirect_to ticket_path(@ticket, force_claim: "true")
       return
@@ -73,7 +74,7 @@ class TicketsController < ApplicationController
     if @ticket.valid?
       not_changed = ticket_params[:send_update_dmail].to_s.truthy? && (!@ticket.saved_change_to_response? && !@ticket.saved_change_to_status?)
       flash[:notice] = "Not sending update, no changes" if not_changed
-    else
+    elsif !request.format.json?
       flash[:notice] = "Error: #{@ticket.errors.full_messages.join(', ')}"
       return redirect_to(ticket_path(@ticket))
     end
@@ -90,6 +91,8 @@ class TicketsController < ApplicationController
       @ticket.claim!
       return respond_with(@ticket)
     end
+    # Claiming your own ticket again is a no-op, not a failure
+    return render_expected_error(409, "Ticket already claimed") if request.format.json? && @ticket.claimant_id != CurrentUser.id
     flash[:notice] = "Ticket already claimed"
     respond_with(@ticket)
   end
@@ -103,9 +106,11 @@ class TicketsController < ApplicationController
       flash[:notice] = "Ticket not claimed"
       return respond_with(@ticket)
     elsif @ticket.claimant.id != CurrentUser.id
+      return render_expected_error(409, "Ticket not claimed by you") if request.format.json?
       flash[:notice] = "Ticket not claimed by you"
       return respond_with(@ticket)
     elsif @ticket.approved?
+      return render_expected_error(409, "Cannot unclaim approved ticket") if request.format.json?
       flash[:notice] = "Cannot unclaim approved ticket"
       return respond_with(@ticket)
     end
