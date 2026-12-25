@@ -109,19 +109,39 @@ RSpec.describe IqdbQueriesController do
       expect(IqdbProxy).to have_received(:query_hash)
     end
 
-    it "requests the new post format for JSON by default" do
-      get iqdb_queries_path(format: :json), params: { hash: "deadbeef" }
-      expect(IqdbProxy).to have_received(:query_hash).with("deadbeef", anything, v2_format: true)
-    end
+    context "with a match" do
+      let(:matched_post) { create(:post) }
 
-    it "requests the legacy post format for JSON when v1 is requested" do
-      get iqdb_queries_path(format: :json), params: { hash: "deadbeef", v1: "true" }
-      expect(IqdbProxy).to have_received(:query_hash).with("deadbeef", anything, v2_format: false)
-    end
+      # Loads the post during the request like the proxy does, so that it uses the viewer's time zone
+      before do
+        allow(IqdbProxy).to receive(:query_hash) do
+          [{ "post_id" => matched_post.id, "score" => 90.0, "post" => Post.find(matched_post.id) }]
+        end
+      end
 
-    it "requests the legacy post format for HTML" do
-      get iqdb_queries_path, params: { hash: "deadbeef" }
-      expect(IqdbProxy).to have_received(:query_hash).with("deadbeef", anything, v2_format: false)
+      it "renders the post in the same format as the posts API" do
+        get iqdb_queries_path(format: :json), params: { hash: "deadbeef" }
+        expect(response.parsed_body.sole).to include("post_id" => matched_post.id, "score" => 90.0)
+
+        rendered = response.parsed_body.sole["post"]
+        get post_path(matched_post, format: :json)
+        expect(rendered).to eq(response.parsed_body)
+      end
+
+      it "renders the post in the same format as the legacy posts API when v1 is requested" do
+        get iqdb_queries_path(format: :json), params: { hash: "deadbeef", v1: "true" }
+        expect(response.parsed_body.sole).to include("post_id" => matched_post.id, "score" => 90.0)
+
+        rendered = response.parsed_body.sole["post"]
+        get post_path(matched_post, format: :json), params: { v1: "true" }
+        expect(rendered).to eq(response.parsed_body["post"])
+      end
+
+      it "renders the matches as HTML" do
+        get iqdb_queries_path, params: { hash: "deadbeef" }
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(post_path(matched_post))
+      end
     end
   end
 

@@ -240,6 +240,17 @@ RSpec.describe Staff::Post::PostsController do
       expect(response).to redirect_to(post_path(deleted_post))
       expect(deleted_post.reload.is_deleted?).to be false
     end
+
+    it "returns the post in the posts API format" do
+      sign_in_as approver
+      post undelete_staff_post_post_path(deleted_post, format: :json)
+      expect(response).to have_http_status(:created)
+
+      rendered = response.parsed_body
+      get post_path(deleted_post, format: :json)
+      expect(rendered.keys).to eq(response.parsed_body.keys)
+      expect(rendered["flags"]).to include("deleted" => false)
+    end
   end
 
   # ---------------------------------------------------------------------------

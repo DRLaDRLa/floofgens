@@ -58,7 +58,7 @@ module IqdbProxy
     raise Error, "iqdb request failed" if response.status != 200
   end
 
-  def query_post(post_id, score_cutoff, v2_format: false)
+  def query_post(post_id, score_cutoff)
     post_id = post_id.to_i
     return [] if post_id <= 0
 
@@ -67,17 +67,17 @@ module IqdbProxy
       response = record_circuit_outcome { make_request("/query", :post, { post_id: post_id }) }
       return [] if response.status != 200
 
-      process_iqdb_result(JSON.parse(response.body), score_cutoff, v2_format: v2_format)
+      process_iqdb_result(JSON.parse(response.body), score_cutoff)
     end
   end
 
-  def query_url(image_url, score_cutoff, v2_format: false)
+  def query_url(image_url, score_cutoff)
     # No retries: a dead host should cost one timeout, not three, while the user holds a throttle slot.
     file = Downloads::File.new(image_url).download!(retries: 0)
-    query_file(file, score_cutoff, v2_format: v2_format)
+    query_file(file, score_cutoff)
   end
 
-  def query_file(file, score_cutoff, v2_format: false)
+  def query_file(file, score_cutoff)
     check_dimensions!(file.path)
     check_circuit!
     with_query_semaphore do
@@ -87,21 +87,21 @@ module IqdbProxy
       response = record_circuit_outcome { make_request("/query", :post, get_channels_data(thumb)) }
       return [] if response.status != 200
 
-      process_iqdb_result(JSON.parse(response.body), score_cutoff, v2_format: v2_format)
+      process_iqdb_result(JSON.parse(response.body), score_cutoff)
     end
   end
 
-  def query_hash(hash, score_cutoff, v2_format: false)
+  def query_hash(hash, score_cutoff)
     check_circuit!
     with_query_semaphore do
       response = record_circuit_outcome { make_request("/query", :post, { hash: hash }) }
       return [] if response.status != 200
 
-      process_iqdb_result(JSON.parse(response.body), score_cutoff, v2_format: v2_format)
+      process_iqdb_result(JSON.parse(response.body), score_cutoff)
     end
   end
 
-  def process_iqdb_result(json, score_cutoff, v2_format: false)
+  def process_iqdb_result(json, score_cutoff)
     raise Error, "Server returned an error. Most likely the url is not found." unless json.is_a?(Array)
 
     json.filter! { |entry| (entry["score"] || 0) >= (score_cutoff.presence || 60).to_i }
@@ -113,7 +113,7 @@ module IqdbProxy
     json.map do |x|
       post = posts[x["post_id"]]
       next if post.blank? # Skip deleted or missing posts
-      x["post"] = v2_format ? PostBlueprint.render_as_hash(post, view: :basic) : post
+      x["post"] = post
       x
     end.compact
   end

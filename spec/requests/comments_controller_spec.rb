@@ -369,6 +369,16 @@ RSpec.describe CommentsController do
       get comments_path(group_by: "post")
       expect(response).to have_http_status(:ok)
     end
+
+    it "renders posts in the posts API format, without counting hidden comments" do
+      comment.post.update_columns(comment_count: 5, public_comment_count: 3)
+      get comments_path(group_by: "post", format: :json)
+
+      rendered = response.parsed_body.sole
+      expect(rendered["stats"]["comment_count"]).to eq(3)
+      get post_path(comment.post, format: :json)
+      expect(rendered).to eq(response.parsed_body)
+    end
   end
 
   # ---------------------------------------------------------------------------
