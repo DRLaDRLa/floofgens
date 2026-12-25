@@ -39,6 +39,10 @@ class PostDisapproval < ApplicationRecord
     self.user_id ||= CurrentUser.user.id
   end
 
+  def serializable_hash(*)
+    PostDisapprovalBlueprint.render_as_hash(self).as_json
+  end
+
   concerning :SearchMethods do
     class_methods do
       def post_tags_match(query)

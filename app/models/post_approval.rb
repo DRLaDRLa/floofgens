@@ -18,6 +18,9 @@ class PostApproval < ApplicationRecord
     end
   end
 
+  def serializable_hash(*)
+    PostApprovalBlueprint.render_as_hash(self).as_json
+  end
 
   concerning :SearchMethods do
     class_methods do

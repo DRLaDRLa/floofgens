@@ -12,6 +12,10 @@ class PostDeletion < ApplicationRecord
   scope :active, -> { where(is_undeleted: false) }
   scope :undeleted, -> { where(is_undeleted: true) }
 
+  def serializable_hash(*)
+    PostDeletionBlueprint.render_as_hash(self).as_json
+  end
+
   module SearchMethods
     def post_tags_match(query)
       where(post_id: Post.tag_match_sql(query))
