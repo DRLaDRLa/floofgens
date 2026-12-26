@@ -41,10 +41,10 @@ RSpec.describe ElasticPostVersionQueryBuilder do
       expect(builder.must).to include({ term: { updater_id: 42 } })
     end
 
-    it "adds no clause when the user is not found" do
+    it "matches nothing when the user is not found" do
       allow(User).to receive(:name_to_id).with("nobody").and_return(nil)
       builder = make_builder(updater_name: "nobody")
-      expect(builder.must).to be_empty
+      expect(builder.must).to include({ term: { updater_id: 0 } })
     end
   end
 
@@ -85,18 +85,22 @@ RSpec.describe ElasticPostVersionQueryBuilder do
 
     it "takes the first character of the rating value, lowercased" do
       builder = make_builder(rating: "safe")
-      expect(builder.must).to include({ term: { rating: "s" } })
+      expect(builder.must).to include({ terms: { rating: ["s"] } })
     end
 
     it "downcases the rating value before taking the first character" do
       builder = make_builder(rating: "Explicit")
-      expect(builder.must).to include({ term: { rating: "e" } })
+      expect(builder.must).to include({ terms: { rating: ["e"] } })
     end
 
-    it "adds one term clause per comma-separated rating" do
-      builder = make_builder(rating: "safe,explicit")
-      expect(builder.must).to include({ term: { rating: "s" } })
-      expect(builder.must).to include({ term: { rating: "e" } })
+    it "matches any of the comma-separated ratings" do
+      builder = make_builder(rating: "safe, explicit")
+      expect(builder.must).to eq([{ terms: { rating: %w[s e] } }])
+    end
+
+    it "matches nothing when the list has no ratings" do
+      builder = make_builder(rating: ",")
+      expect(builder.must).to eq([{ terms: { rating: [] } }])
     end
   end
 

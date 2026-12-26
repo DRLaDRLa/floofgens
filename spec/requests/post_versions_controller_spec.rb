@@ -47,6 +47,17 @@ RSpec.describe PostVersionsController do
         expect(ids).not_to include(own_version.id)
       end
 
+      it "returns nothing for an unknown updater_name" do
+        get post_versions_path(format: :json, params: { search: { updater_name: "no_such_user" } })
+        expect(response.parsed_body).to eq([])
+      end
+
+      it "finds versions with any of the comma-separated ratings" do
+        versions = %w[s q e].index_with { |rating| create(:post_version, post: post_record, rating: rating) }
+        get post_versions_path(format: :json, params: { search: { rating: "s,q", id: versions.values.map(&:id).join(",") } })
+        expect(response.parsed_body.pluck("id")).to contain_exactly(versions["s"].id, versions["q"].id)
+      end
+
       it "filters by post_id" do
         get post_versions_path(format: :json, params: { search: { post_id: post_record.id } })
         ids = response.parsed_body.pluck("id")
