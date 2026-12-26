@@ -35,6 +35,13 @@ tags:
 - name: Comments
 - name: Notes
 - name: Users
+- name: Uploads
+- name: Reverse image search
+- name: Sets
+- name: Post flags
+- name: Post replacements
+- name: History
+- name: Database exports
 paths:
   "/posts.json":
     get:
@@ -4228,6 +4235,1962 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+  "/uploads.json":
+    post:
+      tags:
+      - Uploads
+      operationId: createUpload
+      summary: Upload a post
+      description: |
+        If the response has no `post_id`, the file is still being processed. Request `/uploads/{id}.json` until its `status` is no longer `pending`, `queued` or `processing`.
+
+        Needs an account that is at least 7 days old. Up to 30 per hour, and a limit that depends on your earlier uploads. Reaching a limit gives a `412`.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            encoding:
+              upload:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - upload
+              properties:
+                upload:
+                  type: object
+                  required:
+                  - tag_string
+                  - rating
+                  properties:
+                    file:
+                      type: string
+                      format: binary
+                      description: The file. Needs `multipart/form-data`.
+                    direct_url:
+                      type: string
+                      description: The URL of the file, instead of `file`. The site
+                        has to be on the upload whitelist.
+                    tag_string:
+                      type: string
+                      description: Tags, separated by spaces
+                    rating:
+                      type: string
+                      enum:
+                      - s
+                      - q
+                      - e
+                    source:
+                      type: string
+                      description: Sources, one per line
+                    description:
+                      type: string
+                      description: The text as DText
+                    parent_id:
+                      type:
+                      - integer
+                      - string
+                    as_pending:
+                      type: boolean
+                      default: false
+                      description: Wait for approval even if you could skip it
+                    locked_rating:
+                      type: boolean
+                      description: Needs a Privileged account or higher
+          application/x-www-form-urlencoded:
+            encoding:
+              upload:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - upload
+              properties:
+                upload:
+                  type: object
+                  required:
+                  - tag_string
+                  - rating
+                  properties:
+                    file:
+                      type: string
+                      format: binary
+                      description: The file. Needs `multipart/form-data`.
+                    direct_url:
+                      type: string
+                      description: The URL of the file, instead of `file`. The site
+                        has to be on the upload whitelist.
+                    tag_string:
+                      type: string
+                      description: Tags, separated by spaces
+                    rating:
+                      type: string
+                      enum:
+                      - s
+                      - q
+                      - e
+                    source:
+                      type: string
+                      description: Sources, one per line
+                    description:
+                      type: string
+                      description: The text as DText
+                    parent_id:
+                      type:
+                      - integer
+                      - string
+                    as_pending:
+                      type: boolean
+                      default: false
+                      description: Wait for approval even if you could skip it
+                    locked_rating:
+                      type: boolean
+                      description: Needs a Privileged account or higher
+          application/json:
+            schema:
+              type: object
+              required:
+              - upload
+              properties:
+                upload:
+                  type: object
+                  required:
+                  - tag_string
+                  - rating
+                  properties:
+                    file:
+                      type: string
+                      format: binary
+                      description: The file. Needs `multipart/form-data`.
+                    direct_url:
+                      type: string
+                      description: The URL of the file, instead of `file`. The site
+                        has to be on the upload whitelist.
+                    tag_string:
+                      type: string
+                      description: Tags, separated by spaces
+                    rating:
+                      type: string
+                      enum:
+                      - s
+                      - q
+                      - e
+                    source:
+                      type: string
+                      description: Sources, one per line
+                    description:
+                      type: string
+                      description: The text as DText
+                    parent_id:
+                      type:
+                      - integer
+                      - string
+                    as_pending:
+                      type: boolean
+                      default: false
+                      description: Wait for approval even if you could skip it
+                    locked_rating:
+                      type: boolean
+                      description: Needs a Privileged account or higher
+      responses:
+        '200':
+          description: The post was created, or is being processed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - location
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  location:
+                    type: string
+                    description: The path of the page to go to
+                  upload_id:
+                    type: integer
+                  post_id:
+                    type: integer
+                    description: Missing while the upload is being processed
+        '412':
+          description: The upload was refused, or is a duplicate
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - message
+                - code
+                - reason
+                properties:
+                  success:
+                    type: boolean
+                    const: false
+                  message:
+                    type: string
+                  code:
+                    type: string
+                    enum:
+                    - invalid
+                    - duplicate
+                  reason:
+                    type: string
+                    deprecated: true
+                    description: The same as `code`
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                  post_id:
+                    type: integer
+                    description: With `duplicate`, the post that already has this
+                      file
+                  location:
+                    type: string
+                    description: The path of that post
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/uploads/{id}.json":
+    get:
+      tags:
+      - Uploads
+      operationId: getUpload
+      summary: Get one of your uploads
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Upload"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/iqdb_queries.json":
+    get:
+      tags:
+      - Reverse image search
+      operationId: searchByImage
+      summary: Find posts by image
+      description: |
+        Use one of `url`, `post_id` and `hash`.
+
+        `url` allows 6 requests per 10 seconds, or 1 per minute if you aren't logged in. The others allow 10 per 10 seconds.
+      parameters:
+      - name: url
+        in: query
+        schema:
+          type: string
+        description: The URL of an image. The site has to be on the upload whitelist.
+      - name: post_id
+        in: query
+        schema:
+          type: integer
+        description: Finds posts that look like this one
+      - name: hash
+        in: query
+        schema:
+          type: string
+        description: The `hash` of an earlier result
+      - name: score_cutoff
+        in: query
+        schema:
+          type: integer
+          default: 60
+        description: The lowest similarity to include
+      - name: v1
+        in: query
+        schema:
+          type: boolean
+        description: Returns each `post` as `PostLegacy`
+      responses:
+        '200':
+          description: The most similar posts. Empty if nothing was found.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ImageMatch"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Reverse image search
+      operationId: searchByImageFile
+      summary: Find posts by an image file
+      description: Has the same limits as `url` in the `GET` version.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                score_cutoff:
+                  type: integer
+                  default: 60
+                  description: The lowest similarity to include
+      responses:
+        '200':
+          description: The most similar posts. Empty if nothing was found.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ImageMatch"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_sets.json":
+    get:
+      tags:
+      - Sets
+      operationId: listSets
+      summary: Search sets
+      description: Lists public sets, and your own private ones.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            name:
+              type: string
+              description: Finds names that contain this. With `*` as a wildcard,
+                the whole name has to match.
+            shortname:
+              type: string
+              description: The short name, with `*` as a wildcard
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - name
+              - name_desc
+              - shortname
+              - post_count
+              - post_count_asc
+              - created_at
+              - updated_at
+              - updated_at_asc
+              - id_asc
+              - id_desc
+              description: By default, the newest sets are first. `created_at` puts
+                the oldest first, `updated_at` the latest.
+      - name: post_id
+        in: query
+        description: Only sets with this post. Ignores `search` and `limit`.
+        schema:
+          type: integer
+      - name: maintainer_id
+        in: query
+        description: Only sets that you maintain, whatever the value. Ignores `search`
+          and `limit`.
+        schema:
+          type: integer
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PostSet"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Sets
+      operationId: createSet
+      summary: Create a set
+      description: Up to 6 per hour and 75 in total.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              post_set:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - post_set
+              properties:
+                post_set:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 3
+                      maxLength: 100
+                      description: Required for new sets
+                    shortname:
+                      type: string
+                      minLength: 3
+                      maxLength: 50
+                      description: Used in searches as `set:shortname`. Lowercase
+                        letters, numbers and underscores, but not only numbers. Required
+                        for new sets.
+                    description:
+                      type: string
+                      maxLength: 10000
+                    is_public:
+                      type: boolean
+                      default: false
+                      description: Needs an account that is at least 3 days old
+                    transfer_on_delete:
+                      type: boolean
+                      default: false
+                      description: If a post is deleted and its favorites move to
+                        the parent, the set gets the parent too
+          application/json:
+            schema:
+              type: object
+              required:
+              - post_set
+              properties:
+                post_set:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 3
+                      maxLength: 100
+                      description: Required for new sets
+                    shortname:
+                      type: string
+                      minLength: 3
+                      maxLength: 50
+                      description: Used in searches as `set:shortname`. Lowercase
+                        letters, numbers and underscores, but not only numbers. Required
+                        for new sets.
+                    description:
+                      type: string
+                      maxLength: 10000
+                    is_public:
+                      type: boolean
+                      default: false
+                      description: Needs an account that is at least 3 days old
+                    transfer_on_delete:
+                      type: boolean
+                      default: false
+                      description: If a post is deleted and its favorites move to
+                        the parent, the set gets the parent too
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PostSet"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/post_sets/{id}.json":
+    get:
+      tags:
+      - Sets
+      operationId: getSet
+      summary: Get a set
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PostSet"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Sets
+      operationId: updateSet
+      summary: Edit a set
+      description: Send only what you want to change. Only works on your own sets.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              post_set:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - post_set
+              properties:
+                post_set:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 3
+                      maxLength: 100
+                      description: Required for new sets
+                    shortname:
+                      type: string
+                      minLength: 3
+                      maxLength: 50
+                      description: Used in searches as `set:shortname`. Lowercase
+                        letters, numbers and underscores, but not only numbers. Required
+                        for new sets.
+                    description:
+                      type: string
+                      maxLength: 10000
+                    is_public:
+                      type: boolean
+                      default: false
+                      description: Needs an account that is at least 3 days old
+                    transfer_on_delete:
+                      type: boolean
+                      default: false
+                      description: If a post is deleted and its favorites move to
+                        the parent, the set gets the parent too
+          application/json:
+            schema:
+              type: object
+              required:
+              - post_set
+              properties:
+                post_set:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      minLength: 3
+                      maxLength: 100
+                      description: Required for new sets
+                    shortname:
+                      type: string
+                      minLength: 3
+                      maxLength: 50
+                      description: Used in searches as `set:shortname`. Lowercase
+                        letters, numbers and underscores, but not only numbers. Required
+                        for new sets.
+                    description:
+                      type: string
+                      maxLength: 10000
+                    is_public:
+                      type: boolean
+                      default: false
+                      description: Needs an account that is at least 3 days old
+                    transfer_on_delete:
+                      type: boolean
+                      default: false
+                      description: If a post is deleted and its favorites move to
+                        the parent, the set gets the parent too
+      responses:
+        '204':
+          description: Updated
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    delete:
+      tags:
+      - Sets
+      operationId: deleteSet
+      summary: Delete your set
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_sets/{id}/add_posts.json":
+    post:
+      tags:
+      - Sets
+      operationId: addSetPosts
+      summary: Add posts to a set
+      description: Works on your own sets, and on public sets that you maintain. Up
+        to 30 requests per minute, including removals. A set can have up to 10000
+        posts. Posts that don't exist or don't fit are skipped without an error.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - post_ids
+              properties:
+                post_ids:
+                  type: array
+                  maxItems: 320
+                  items:
+                    type: integer
+                  description: As form data, repeat `post_ids[]`
+          application/json:
+            schema:
+              type: object
+              required:
+              - post_ids
+              properties:
+                post_ids:
+                  type: array
+                  maxItems: 320
+                  items:
+                    type: integer
+                  description: As form data, repeat `post_ids[]`
+      responses:
+        '201':
+          description: The changed set
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PostSet"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/post_sets/{id}/remove_posts.json":
+    post:
+      tags:
+      - Sets
+      operationId: removeSetPosts
+      summary: Remove posts from a set
+      description: Works on your own sets, and on public sets that you maintain. Up
+        to 30 requests per minute, including additions.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - post_ids
+              properties:
+                post_ids:
+                  type: array
+                  maxItems: 320
+                  items:
+                    type: integer
+                  description: As form data, repeat `post_ids[]`
+          application/json:
+            schema:
+              type: object
+              required:
+              - post_ids
+              properties:
+                post_ids:
+                  type: array
+                  maxItems: 320
+                  items:
+                    type: integer
+                  description: As form data, repeat `post_ids[]`
+      responses:
+        '201':
+          description: The changed set
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PostSet"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/post_flags.json":
+    get:
+      tags:
+      - Post flags
+      operationId: listFlags
+      summary: Search flags
+      description: The newest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            post_id:
+              type: string
+              description: IDs, comma-separated
+            reason_matches:
+              type: string
+              description: Words in the reason. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            post_tags_match:
+              type: string
+              description: A search for posts. Needs an account.
+            is_resolved:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            creator_name:
+              type: string
+              description: Only finds your own flags
+            creator_id:
+              type: string
+              description: Only finds your own flags
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PostFlag"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Post flags
+      operationId: createFlag
+      summary: Flag a post
+      description: Up to 20 per hour. A post can be flagged once per day. Needs an
+        account that is at least 3 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              post_flag:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - post_flag
+              properties:
+                post_flag:
+                  type: object
+                  required:
+                  - post_id
+                  - reason_name
+                  properties:
+                    post_id:
+                      type: integer
+                    reason_name:
+                      type: string
+                      description: The name of one of the reasons on the flag page,
+                        as in the `reason_name` of other flags
+                    parent_id:
+                      type: integer
+                      description: The better or original version, if the reason needs
+                        it. It becomes the parent of the flagged post.
+                    note:
+                      type: string
+                      maxLength: 10000
+                      description: An explanation. Some reasons need it.
+          application/json:
+            schema:
+              type: object
+              required:
+              - post_flag
+              properties:
+                post_flag:
+                  type: object
+                  required:
+                  - post_id
+                  - reason_name
+                  properties:
+                    post_id:
+                      type: integer
+                    reason_name:
+                      type: string
+                      description: The name of one of the reasons on the flag page,
+                        as in the `reason_name` of other flags
+                    parent_id:
+                      type: integer
+                      description: The better or original version, if the reason needs
+                        it. It becomes the parent of the flagged post.
+                    note:
+                      type: string
+                      maxLength: 10000
+                      description: An explanation. Some reasons need it.
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PostFlag"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/post_flags/{id}.json":
+    get:
+      tags:
+      - Post flags
+      operationId: getFlag
+      summary: Get a flag
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PostFlag"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_replacements.json":
+    get:
+      tags:
+      - Post replacements
+      operationId: listReplacements
+      summary: Search replacements
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            post_id:
+              type: string
+              description: IDs, comma-separated
+            status:
+              type: string
+              enum:
+              - pending
+              - approved
+              - rejected
+              - promoted
+              - original
+              description: You only see your own `rejected` ones
+            md5:
+              type: string
+            file_ext:
+              type: string
+            file_name:
+              type: string
+              description: Words in the file name. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            reason:
+              type: string
+              description: Words in the reason. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            source:
+              type: string
+              description: A part of the source. With `*` as a wildcard, the whole
+                source has to match.
+            penalized:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+              description: Whether it counts against the upload limit of the replaced
+                file's uploader
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            approver_name:
+              type: string
+            approver_id:
+              type: string
+            uploader_name_on_approve:
+              type: string
+              description: The uploader before the replacement
+            uploader_id_on_approve:
+              type: string
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, the newest are first. With `post_id`, the latest
+                version is first.
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PostReplacement"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Post replacements
+      operationId: createReplacement
+      summary: Suggest a replacement for the file of a post
+      description: Only for members of the replacements beta. Up to 2 per post and
+        day, and 3 pending per post. The upload limits also apply.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            encoding:
+              post_replacement:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - post_id
+              - post_replacement
+              properties:
+                post_id:
+                  type: integer
+                post_replacement:
+                  type: object
+                  required:
+                  - reason
+                  properties:
+                    replacement_file:
+                      type: string
+                      format: binary
+                      description: The file. Needs `multipart/form-data`.
+                    replacement_url:
+                      type: string
+                      description: The URL of the file, instead of `replacement_file`.
+                        The site has to be on the upload whitelist.
+                    reason:
+                      type: string
+                      minLength: 5
+                      maxLength: 150
+                    source:
+                      type: string
+                      description: Sources, one per line
+                    as_pending:
+                      type: boolean
+                      default: false
+                      description: Wait for approval even if you could skip it
+          application/x-www-form-urlencoded:
+            encoding:
+              post_replacement:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - post_id
+              - post_replacement
+              properties:
+                post_id:
+                  type: integer
+                post_replacement:
+                  type: object
+                  required:
+                  - reason
+                  properties:
+                    replacement_file:
+                      type: string
+                      format: binary
+                      description: The file. Needs `multipart/form-data`.
+                    replacement_url:
+                      type: string
+                      description: The URL of the file, instead of `replacement_file`.
+                        The site has to be on the upload whitelist.
+                    reason:
+                      type: string
+                      minLength: 5
+                      maxLength: 150
+                    source:
+                      type: string
+                      description: Sources, one per line
+                    as_pending:
+                      type: boolean
+                      default: false
+                      description: Wait for approval even if you could skip it
+          application/json:
+            schema:
+              type: object
+              required:
+              - post_id
+              - post_replacement
+              properties:
+                post_id:
+                  type: integer
+                post_replacement:
+                  type: object
+                  required:
+                  - reason
+                  properties:
+                    replacement_file:
+                      type: string
+                      format: binary
+                      description: The file. Needs `multipart/form-data`.
+                    replacement_url:
+                      type: string
+                      description: The URL of the file, instead of `replacement_file`.
+                        The site has to be on the upload whitelist.
+                    reason:
+                      type: string
+                      minLength: 5
+                      maxLength: 150
+                    source:
+                      type: string
+                      description: Sources, one per line
+                    as_pending:
+                      type: boolean
+                      default: false
+                      description: Wait for approval even if you could skip it
+      responses:
+        '200':
+          description: Submitted
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - location
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  location:
+                    type: string
+                    description: The path of the page to go to
+        '412':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_events.json":
+    get:
+      tags:
+      - History
+      operationId: listPostEvents
+      summary: Search post events
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            post_id:
+              type: string
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            action:
+              type: string
+              enum:
+              - deleted
+              - undeleted
+              - approved
+              - unapproved
+              - flag_created
+              - flag_removed
+              - favorites_moved
+              - favorites_received
+              - rating_locked
+              - rating_unlocked
+              - status_locked
+              - status_unlocked
+              - note_locked
+              - note_unlocked
+              - replacement_accepted
+              - replacement_rejected
+              - replacement_promoted
+              - replacement_deleted
+              - replacement_penalty_changed
+              - replacement_moved
+              - expunged
+              - changed_bg_color
+              - owner_changed
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, the newest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      - name: v1
+        in: query
+        deprecated: true
+        description: "`true` wraps the list in `post_events`. It will be removed,
+          so don't use it in new projects."
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - title: Post events
+                  type: array
+                  items:
+                    "$ref": "#/components/schemas/PostEvent"
+                - title: Old format (`v1`)
+                  type: object
+                  required:
+                  - post_events
+                  properties:
+                    post_events:
+                      type: array
+                      items:
+                        "$ref": "#/components/schemas/PostEvent"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_versions.json":
+    get:
+      tags:
+      - History
+      operationId: listPostVersions
+      summary: Search post versions
+      description: |
+        The newest are first. Pages after the first 10000 results give a `410`, use `b<id>` for more.
+
+        Staff can hide a version. It is then a `PostVersionHidden`, and the next version has no `removed_tags`, `original_tags` and `removed_locked_tags`.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            post_id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            updater_name:
+              type: string
+            updater_id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            tags:
+              type: string
+              description: Tags, separated by spaces
+            tags_added:
+              type: string
+              description: Tags, separated by spaces
+            tags_removed:
+              type: string
+              description: Tags, separated by spaces
+            locked_tags:
+              type: string
+              description: Tags, separated by spaces
+            locked_tags_added:
+              type: string
+              description: Tags, separated by spaces
+            locked_tags_removed:
+              type: string
+              description: Tags, separated by spaces
+            rating:
+              type: string
+              enum:
+              - s
+              - q
+              - e
+            rating_changed:
+              type: string
+              enum:
+              - any
+              - s
+              - q
+              - e
+              description: Versions that changed the rating, to this one
+            parent_id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            description:
+              type: string
+              description: Any of these words in the description
+            description_changed:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            source_changed:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            reason:
+              type: string
+              description: Any of these words in the edit reason
+            uploads:
+              type: string
+              enum:
+              - only
+              - excluded
+              description: The first version of each post
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, the newest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  anyOf:
+                  - "$ref": "#/components/schemas/PostVersion"
+                  - "$ref": "#/components/schemas/PostVersionHidden"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_versions/{id}/undo.json":
+    put:
+      tags:
+      - History
+      operationId: undoPostVersion
+      summary: Undo one edit of a post
+      description: |
+        Reverses the tag changes of this version. If it changed the rating, parent, sources or description, that field goes back to its value before this version, even if it was edited again later.
+
+        Counts towards the hourly limit for post edits. Needs an account that is at least 7 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Undone
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/pool_versions.json":
+    get:
+      tags:
+      - History
+      operationId: listPoolVersions
+      summary: Search pool versions
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      description: The newest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            pool_id:
+              type: string
+              description: IDs, comma-separated
+            updater_name:
+              type: string
+            updater_id:
+              type: string
+              description: User IDs, comma-separated
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PoolVersion"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/artist_versions.json":
+    get:
+      tags:
+      - History
+      operationId: listArtistVersions
+      summary: Search artist versions
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            artist_id:
+              type: string
+              description: IDs, comma-separated
+            name:
+              type: string
+              description: The name, with `*` as a wildcard
+            is_active:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            updater_name:
+              type: string
+            updater_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - name
+              - id_asc
+              - id_desc
+              description: By default, the newest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ArtistVersion"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/wiki_page_versions.json":
+    get:
+      tags:
+      - History
+      operationId: listWikiPageVersions
+      summary: Search wiki page versions
+      description: The newest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            wiki_page_id:
+              type: string
+            title:
+              type: string
+              description: Words in the title, or the whole title with `*` as a wildcard
+            body:
+              type: string
+              description: Words in the text. With `*` as a wildcard, the whole text
+                has to match, so use `*part*`.
+            is_locked:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            is_deleted:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            updater_name:
+              type: string
+            updater_id:
+              type: string
+              description: User IDs, comma-separated
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/WikiPageVersion"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/wiki_page_versions/{id}.json":
+    get:
+      tags:
+      - History
+      operationId: getWikiPageVersion
+      summary: Get a wiki page version
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/WikiPageVersion"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/note_versions.json":
+    get:
+      tags:
+      - History
+      operationId: listNoteVersions
+      summary: Search note versions
+      description: The newest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            note_id:
+              type: string
+              description: IDs, comma-separated
+            post_id:
+              type: string
+              description: IDs, comma-separated
+            body_matches:
+              type: string
+              description: Words in the note. With `*` as a wildcard, the whole text
+                has to match, so use `*part*`.
+            is_active:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            updater_name:
+              type: string
+            updater_id:
+              type: string
+              description: User IDs, comma-separated
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/NoteVersion"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/tag_type_versions.json":
+    get:
+      tags:
+      - History
+      operationId: listTagTypeVersions
+      summary: Search tag category changes
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            tag:
+              type: string
+              description: The exact name of the tag
+            user_name:
+              type: string
+            user_id:
+              type: string
+              description: User IDs, comma-separated
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/TagTypeVersion"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/db_exports.json":
+    get:
+      tags:
+      - Database exports
+      operationId: listDbExports
+      summary: List the database exports
+      description: Daily exports as gzipped CSV files. Use these instead of requesting
+        every page of a list.
+      responses:
+        '200':
+          description: The files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/DbExport"
+        '404':
+          description: The exports are turned off
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
 components:
   securitySchemes:
     basic:
@@ -4399,6 +6362,25 @@ components:
               type: string
         request_id:
           type: string
+    ImageMatch:
+      type: object
+      required:
+      - post_id
+      - score
+      - hash
+      - post
+      properties:
+        post_id:
+          type: integer
+        score:
+          type: number
+          description: How similar it is, up to 100
+        hash:
+          type: string
+        post:
+          anyOf:
+          - "$ref": "#/components/schemas/Post"
+          - "$ref": "#/components/schemas/PostLegacy"
     SimilarPosts:
       type: object
       required:
@@ -6591,6 +8573,745 @@ components:
         flag_count:
           type: integer
           description: Only for yourself
+    Upload:
+      type: object
+      required:
+      - id
+      - uploader_id
+      - uploader_name
+      - post_id
+      - duplicate_post_id
+      - parent_id
+      - source
+      - rating
+      - description
+      - tag_string
+      - submitted_tag_string
+      - locked_tags
+      - locked_rating
+      - as_pending
+      - md5
+      - file_ext
+      - file_size
+      - image_width
+      - image_height
+      - is_animated
+      - has_sound
+      - duration
+      - status
+      - processing_step
+      - error_message
+      - warning_messages
+      - created_at
+      - updated_at
+      - processing_started_at
+      - processed_at
+      - requeued_at
+      properties:
+        id:
+          type: integer
+        uploader_id:
+          type: integer
+        uploader_name:
+          type: string
+        post_id:
+          type:
+          - integer
+          - 'null'
+          description: The new post, once the upload is `completed`
+        duplicate_post_id:
+          type:
+          - integer
+          - 'null'
+          description: The post that already has this file
+        parent_id:
+          type:
+          - integer
+          - 'null'
+        source:
+          type:
+          - string
+          - 'null'
+        rating:
+          type: string
+        description:
+          type: string
+        tag_string:
+          type: string
+        submitted_tag_string:
+          type:
+          - string
+          - 'null'
+        locked_tags:
+          type:
+          - string
+          - 'null'
+        locked_rating:
+          type: boolean
+        as_pending:
+          type: boolean
+        md5:
+          type:
+          - string
+          - 'null'
+        file_ext:
+          type:
+          - string
+          - 'null'
+        file_size:
+          type:
+          - integer
+          - 'null'
+        image_width:
+          type:
+          - integer
+          - 'null'
+        image_height:
+          type:
+          - integer
+          - 'null'
+        is_animated:
+          type: boolean
+        has_sound:
+          type: boolean
+        duration:
+          type:
+          - string
+          - 'null'
+          description: Seconds
+        status:
+          type: string
+          description: "`pending`, `queued`, `processing`, `completed`, `failed`,
+            or `duplicate: ` with the ID of the other post"
+        processing_step:
+          type:
+          - string
+          - 'null'
+        error_message:
+          type:
+          - string
+          - 'null'
+        warning_messages:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        processing_started_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        processed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        requeued_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        backtrace:
+          type:
+          - string
+          - 'null'
+        md5_confirmation:
+          type:
+          - string
+          - 'null'
+    PostSet:
+      type: object
+      required:
+      - id
+      - name
+      - shortname
+      - description
+      - is_public
+      - transfer_on_delete
+      - creator_id
+      - post_ids
+      - post_count
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        shortname:
+          type: string
+        description:
+          type: string
+        is_public:
+          type: boolean
+        transfer_on_delete:
+          type: boolean
+        creator_id:
+          type: integer
+        post_ids:
+          type: array
+          items:
+            type: integer
+        post_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    PostFlag:
+      type: object
+      required:
+      - id
+      - post_id
+      - reason
+      - reason_name
+      - is_resolved
+      - is_deletion
+      - needs_parent_id
+      - needs_staff_reason
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+        post_id:
+          type: integer
+        reason:
+          type:
+          - string
+          - 'null'
+        reason_name:
+          type:
+          - string
+          - 'null'
+        is_resolved:
+          type: boolean
+        is_deletion:
+          type: boolean
+        needs_parent_id:
+          type: boolean
+        needs_staff_reason:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        creator_id:
+          type: integer
+          description: Only for your own flags
+        note:
+          type:
+          - string
+          - 'null'
+          description: Only if you are allowed to see it
+    PostReplacement:
+      type: object
+      required:
+      - id
+      - created_at
+      - updated_at
+      - post_id
+      - creator_id
+      - approver_id
+      - file_ext
+      - file_size
+      - image_height
+      - image_width
+      - md5
+      - source
+      - file_name
+      - status
+      - reason
+      - sequence_number
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        post_id:
+          type: integer
+        creator_id:
+          type: integer
+        approver_id:
+          type:
+          - integer
+          - 'null'
+        file_ext:
+          type: string
+        file_size:
+          type: integer
+        image_height:
+          type: integer
+        image_width:
+          type: integer
+        md5:
+          type: string
+        source:
+          type:
+          - string
+          - 'null'
+        file_name:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          - promoted
+          - original
+        reason:
+          type: string
+        sequence_number:
+          type: integer
+    PostEvent:
+      type: object
+      required:
+      - id
+      - post_id
+      - action
+      - created_at
+      - creator_id
+      properties:
+        id:
+          type: integer
+        post_id:
+          type: integer
+        action:
+          type: string
+          enum:
+          - deleted
+          - undeleted
+          - approved
+          - unapproved
+          - flag_created
+          - flag_removed
+          - favorites_moved
+          - favorites_received
+          - rating_locked
+          - rating_unlocked
+          - status_locked
+          - status_unlocked
+          - note_locked
+          - note_unlocked
+          - comment_locked
+          - comment_unlocked
+          - comment_disabled
+          - comment_enabled
+          - replacement_accepted
+          - replacement_rejected
+          - replacement_promoted
+          - replacement_deleted
+          - expunged
+          - changed_bg_color
+          - replacement_penalty_changed
+          - owner_changed
+          - replacement_moved
+        created_at:
+          type: string
+          format: date-time
+        creator_id:
+          type:
+          - integer
+          - 'null'
+          description: "`null` if you can't see who flagged the post"
+    PostVersion:
+      type: object
+      required:
+      - id
+      - post_id
+      - version
+      - updated_at
+      - is_hidden
+      - tags
+      - added_tags
+      - locked_tags
+      - added_locked_tags
+      - rating
+      - rating_changed
+      - parent_id
+      - parent_changed
+      - source
+      - source_changed
+      - description
+      - description_changed
+      - reason
+      - updater_id
+      - updater_name
+      properties:
+        id:
+          type: integer
+        post_id:
+          type: integer
+        version:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+        is_hidden:
+          type: boolean
+        tags:
+          type: string
+        added_tags:
+          type: array
+          items:
+            type: string
+        removed_tags:
+          type: array
+          items:
+            type: string
+        original_tags:
+          type: array
+          items:
+            type: string
+          description: The changes as the user typed them
+        locked_tags:
+          type:
+          - string
+          - 'null'
+        added_locked_tags:
+          type: array
+          items:
+            type: string
+        removed_locked_tags:
+          type: array
+          items:
+            type: string
+        rating:
+          type:
+          - string
+          - 'null'
+        rating_changed:
+          type: boolean
+        parent_id:
+          type:
+          - integer
+          - 'null'
+        parent_changed:
+          type: boolean
+        source:
+          type:
+          - string
+          - 'null'
+        source_changed:
+          type: boolean
+        description:
+          type:
+          - string
+          - 'null'
+        description_changed:
+          type: boolean
+        reason:
+          type:
+          - string
+          - 'null'
+        updater_id:
+          type: integer
+        updater_name:
+          type: string
+    PostVersionHidden:
+      type: object
+      required:
+      - id
+      - post_id
+      - version
+      - updated_at
+      - is_hidden
+      properties:
+        id:
+          type: integer
+        post_id:
+          type: integer
+        version:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+        is_hidden:
+          type: boolean
+    PoolVersion:
+      type: object
+      required:
+      - id
+      - pool_id
+      - post_ids
+      - added_post_ids
+      - removed_post_ids
+      - updater_id
+      - description
+      - description_changed
+      - name
+      - name_changed
+      - created_at
+      - updated_at
+      - is_active
+      - category
+      - version
+      properties:
+        id:
+          type: integer
+        pool_id:
+          type: integer
+        post_ids:
+          type: array
+          items:
+            type: integer
+        added_post_ids:
+          type: array
+          items:
+            type: integer
+        removed_post_ids:
+          type: array
+          items:
+            type: integer
+        updater_id:
+          type:
+          - integer
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        description_changed:
+          type: boolean
+        name:
+          type:
+          - string
+          - 'null'
+        name_changed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        is_active:
+          type: boolean
+        category:
+          type:
+          - string
+          - 'null'
+        version:
+          type: integer
+    ArtistVersion:
+      type: object
+      required:
+      - id
+      - artist_id
+      - name
+      - updater_id
+      - is_active
+      - group_name
+      - created_at
+      - updated_at
+      - other_names
+      - urls
+      - notes_changed
+      properties:
+        id:
+          type: integer
+        artist_id:
+          type: integer
+        name:
+          type: string
+        updater_id:
+          type: integer
+        is_active:
+          type: boolean
+        group_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        other_names:
+          type: array
+          items:
+            type: string
+        urls:
+          type: array
+          items:
+            type: string
+        notes_changed:
+          type:
+          - boolean
+          - 'null'
+    WikiPageVersion:
+      type: object
+      required:
+      - id
+      - wiki_page_id
+      - updater_id
+      - title
+      - body
+      - is_locked
+      - created_at
+      - updated_at
+      - other_names
+      - is_deleted
+      - reason
+      - parent
+      - featured_posts
+      properties:
+        id:
+          type: integer
+        wiki_page_id:
+          type: integer
+        updater_id:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+        is_locked:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        other_names:
+          type: array
+          items:
+            type: string
+        is_deleted:
+          type: boolean
+        reason:
+          type:
+          - string
+          - 'null'
+        parent:
+          type:
+          - string
+          - 'null'
+        featured_posts:
+          type: array
+          items:
+            type: integer
+    NoteVersion:
+      type: object
+      required:
+      - id
+      - note_id
+      - post_id
+      - updater_id
+      - x
+      - "y"
+      - width
+      - height
+      - is_active
+      - body
+      - created_at
+      - updated_at
+      - version
+      properties:
+        id:
+          type: integer
+        note_id:
+          type: integer
+        post_id:
+          type: integer
+        updater_id:
+          type: integer
+        x:
+          type: integer
+        "y":
+          type: integer
+        width:
+          type: integer
+        height:
+          type: integer
+        is_active:
+          type: boolean
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+    TagTypeVersion:
+      type: object
+      required:
+      - id
+      - created_at
+      - updated_at
+      - old_type
+      - new_type
+      - is_locked
+      - tag_id
+      - creator_id
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        old_type:
+          type: integer
+          description: A category, as in `Tag`
+        new_type:
+          type: integer
+          description: A category, as in `Tag`
+        is_locked:
+          type: boolean
+        tag_id:
+          type: integer
+        creator_id:
+          type: integer
+    DbExport:
+      type: object
+      required:
+      - name
+      - file_name
+      - file_size
+      - checksum
+      - updated_at
+      - url
+      properties:
+        name:
+          type: string
+        file_name:
+          type: string
+        file_size:
+          type: integer
+        checksum:
+          type:
+          - string
+          - 'null'
+          description: The SHA-256 hash of the file
+        updated_at:
+          type: string
+          format: date-time
+        url:
+          type: string
     UserMinimal:
       type: object
       required:

@@ -115,7 +115,7 @@ RSpec.describe IqdbQueriesController do
       # Loads the post during the request like the proxy does, so that it uses the viewer's time zone
       before do
         allow(IqdbProxy).to receive(:query_hash) do
-          [{ "post_id" => matched_post.id, "score" => 90.0, "post" => Post.find(matched_post.id) }]
+          [{ "post_id" => matched_post.id, "score" => 90.0, "hash" => "deadbeef", "post" => Post.find(matched_post.id) }]
         end
       end
 

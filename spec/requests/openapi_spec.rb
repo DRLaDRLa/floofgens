@@ -72,6 +72,41 @@ RSpec.describe "OpenAPI documentation" do
     expect(note.reload.is_active).to be(true)
   end
 
+  it "describes creating, editing and deleting sets" do
+    sign_in_as create(:user)
+    post post_sets_path(format: :json), params: { post_set: { name: "OpenAPI", shortname: "openapi" } }
+    expect(response).to have_http_status(:created)
+    set = PostSet.last
+    patch post_set_path(set, format: :json), params: { post_set: { is_public: true } }
+    expect(set.reload.is_public).to be(true)
+    delete post_set_path(set, format: :json)
+    expect(response).to have_http_status(:no_content)
+  end
+
+  it "describes searches by image file" do
+    allow(IqdbProxy).to receive_messages(enabled?: true, query_file: [])
+    post iqdb_queries_path(format: :json), params: { file: fixture_file_upload("sample.jpg") }
+    expect(IqdbProxy).to have_received(:query_file)
+  end
+
+  # Filters that a controller doesn't permit are refused with a 403
+  it "only describes filters that are accepted" do
+    user = create(:user, created_at: 1.year.ago)
+    sign_in_as user
+    lists = YAML.load_file(OpenapiSchema::OUTPUT_PATH)["paths"].filter_map do |path, operations|
+      search = operations.dig("get", "parameters")&.find { |param| param["name"] == "search" }
+      [path, search["schema"]["properties"]] if search && path != "/tags/autocomplete.json" # a separate service
+    end
+
+    refused = lists.flat_map do |path, filters|
+      filters.filter_map do |name, schema|
+        get path, params: { search: { name => name.end_with?("_at") ? "2026-01-01" : schema["enum"]&.first || user.id.to_s } }
+        "#{path} #{name}: #{response.status}" unless response.successful?
+      end
+    end
+    expect(refused).to be_empty
+  end
+
   it "describes withdrawing alias and implication requests" do
     member = create(:user)
     records = CurrentUser.scoped(member) { [create(:tag_alias), create(:tag_implication)] }

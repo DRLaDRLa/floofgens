@@ -10,14 +10,17 @@ class PostVersionBlueprint < Blueprinter::Base
   fields :post_id, :version, :updated_at, :is_hidden
 
   view :details do
-    fields :tags, :added_tags
-    field :removed_tags, if: PREVIOUS_VISIBLE
-    field :original_tags, if: PREVIOUS_VISIBLE
+    field :tags
+    field :added_tags, schema: OpenapiSchema.array("string")
+    field :removed_tags, if: PREVIOUS_VISIBLE, schema: OpenapiSchema.array("string")
+    field :original_tags, if: PREVIOUS_VISIBLE, schema: { **OpenapiSchema.array("string"), description: "The changes as the user typed them" }
 
-    fields :locked_tags, :added_locked_tags
-    field :removed_locked_tags, if: PREVIOUS_VISIBLE
+    field :locked_tags
+    field :added_locked_tags, schema: OpenapiSchema.array("string")
+    field :removed_locked_tags, if: PREVIOUS_VISIBLE, schema: OpenapiSchema.array("string")
 
     fields :rating, :rating_changed, :parent_id, :parent_changed, :source, :source_changed,
-           :description, :description_changed, :reason, :updater_id, :updater_name
+           :description, :description_changed, :reason, :updater_id
+    field :updater_name, schema: { type: "string" }
   end
 end
