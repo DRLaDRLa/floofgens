@@ -34,6 +34,12 @@ RSpec.describe BansController do
       expect(response).to have_http_status(:ok)
     end
 
+    it "returns dates in the ISO 8601 format" do
+      create(:ban)
+      get bans_path(format: :json)
+      expect { Time.iso8601(response.parsed_body.first["created_at"]) }.not_to raise_error
+    end
+
     it "does not include ban_flags in the JSON response" do
       ban
       sign_in_as member
