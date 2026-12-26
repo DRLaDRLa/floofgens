@@ -5,6 +5,6 @@ class TagSubscriptionBlueprint < Blueprinter::Base
 
   fields :tag_id, :created_at
 
-  field(:tag_name) { |sub, _options| sub.tag.name }
-  field(:category) { |sub, _options| sub.tag.category }
+  field(:tag_name, schema: { type: "string" }) { |sub, _options| sub.tag.name }
+  field(:category, schema: { type: "integer" }) { |sub, _options| sub.tag.category }
 end

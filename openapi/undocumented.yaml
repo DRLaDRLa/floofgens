@@ -2,34 +2,8 @@
 
 # Not documented yet
 todo:
-  artist_urls: [index]
-  avoid_posting_versions: [index]
-  avoid_postings: [index, show]
-  bans: [index, show]
-  bulk_update_requests: [create, destroy, index, show, update]
-  dtext_previews: [create]
-  help: [index, list, show]
-  mascots: [index]
-  mod_actions: [index, show]
-  news_updates: [index]
-  pool_elements: [create, destroy]
-  post_approvals: [index]
   post_daily_views: [index]
-  post_deletions: [index, show]
   post_view_counts: [index]
-  related_tags: [bulk, show]
-  saved_searches: [create, destroy, index, mark_all_seen, show, update]
-  search_trends: [index, rising, track]
-  stats: [index]
-  tag_alias_requests: [check]
-  tag_corrections: [show]
-  tag_implication_requests: [check]
-  tag_subscriptions: [create, destroy, index]
-  upload_karma_events: [index]
-  upload_url_rules: [check, index]
-  upload_whitelists: [index, is_allowed]
-  user_feedbacks: [index, show]
-  user_name_change_requests: [show]
 
 # Left out on purpose: staff tools, logging in, monitoring, and helpers for our own pages
 site_only:

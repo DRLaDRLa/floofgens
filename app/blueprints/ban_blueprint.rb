@@ -7,7 +7,7 @@ class BanBlueprint < Blueprinter::Base
   field :banner_id
   field :reason
 
-  field :expires_at
+  field :expires_at, schema: { description: "`null` if permanent" }
   field :created_at
   field :updated_at
 end

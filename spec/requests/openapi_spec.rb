@@ -95,7 +95,8 @@ RSpec.describe "OpenAPI documentation" do
     sign_in_as user
     lists = YAML.load_file(OpenapiSchema::OUTPUT_PATH)["paths"].filter_map do |path, operations|
       search = operations.dig("get", "parameters")&.find { |param| param["name"] == "search" }
-      [path, search["schema"]["properties"]] if search && path != "/tags/autocomplete.json" # a separate service
+      # Autocomplete is a separate service, and related tags don't work without a query
+      [path, search["schema"]["properties"]] if search && ["/tags/autocomplete.json", "/related_tag.json"].exclude?(path)
     end
 
     refused = lists.flat_map do |path, filters|
@@ -127,6 +128,37 @@ RSpec.describe "OpenAPI documentation" do
     end
     post mark_all_as_read_forum_topics_path(format: :json)
     expect(response).to have_http_status(:no_content)
+  end
+
+  it "describes managing bulk update requests" do
+    sign_in_as create(:user, created_at: 1.year.ago)
+    create(:forum_category, id: Danbooru.config.alias_implication_forum_category) unless ForumCategory.exists?(Danbooru.config.alias_implication_forum_category)
+    post bulk_update_requests_path(format: :json), params: { bulk_update_request: { title: "OpenAPI", reason: "for testing", script: "alias openapi_a -> openapi_b" } }
+    expect(response).to have_http_status(:created)
+    request = BulkUpdateRequest.last
+    patch bulk_update_request_path(request, format: :json), params: { bulk_update_request: { script: "alias openapi_a -> openapi_c" } }
+    expect(response).to have_http_status(:no_content)
+    delete bulk_update_request_path(request, format: :json)
+    expect(response).to have_http_status(:no_content)
+  end
+
+  it "describes managing saved searches" do
+    sign_in_as create(:user)
+    post saved_searches_path(format: :json), params: { saved_search: { query: "openapi" } }
+    expect(response).to have_http_status(:ok)
+    saved_search = SavedSearch.last
+    patch saved_search_path(saved_search, format: :json), params: { saved_search: { name: "openapi", is_tracked: true } }
+    expect(response).to have_http_status(:ok)
+    post mark_all_seen_saved_searches_path(format: :json)
+    expect(response).to have_http_status(:no_content)
+    delete saved_search_path(saved_search, format: :json)
+    expect(response).to have_http_status(:no_content)
+  end
+
+  it "describes the rising tags" do
+    allow(SearchTrendHourly).to receive(:rising_tags_list).and_return([{ name: "a_b", pretty_name: "a b", post_count: 1, category: 0 }])
+    get rising_search_trends_path(format: :json)
+    expect(response).to have_http_status(:ok)
   end
 
   it "describes posting and editing blips" do

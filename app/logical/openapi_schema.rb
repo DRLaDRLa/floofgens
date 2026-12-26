@@ -16,6 +16,7 @@ module OpenapiSchema
     boolean: { type: "boolean" },
     string: { type: "string" },
     text: { type: "string" },
+    date: { type: "string", format: "date" },
     datetime: { type: "string", format: "date-time" },
   }.freeze
 
@@ -83,6 +84,27 @@ module OpenapiSchema
       "Ticket" => [TicketBlueprint, :full, Ticket],
       "Appeal" => [AppealBlueprint, :full, Appeal],
       "Takedown" => [TakedownBlueprint, :default, Takedown],
+      "ArtistNested" => [ArtistBlueprint, :nested, Artist],
+      "ArtistUrlWithArtist" => [ArtistUrlBlueprint, :with_artist, ArtistUrl],
+      "SearchTrendDay" => [SearchTrendBlueprint, :graph, SearchTrend],
+      "UserNameChange" => [UserNameChangeRequestBlueprint, :default, UserNameChangeRequest],
+      "AvoidPosting" => [AvoidPostingBlueprint, :default, AvoidPosting],
+      "AvoidPostingVersion" => [AvoidPostingVersionBlueprint, :default, AvoidPostingVersion],
+      "BulkUpdateRequest" => [BulkUpdateRequestBlueprint, :default, BulkUpdateRequest],
+      "SearchTrend" => [SearchTrendBlueprint, :default, SearchTrend],
+      "SavedSearch" => [SavedSearchBlueprint, :default, SavedSearch],
+      "TagSubscription" => [TagSubscriptionBlueprint, :default, TagSubscription],
+      "PostApproval" => [PostApprovalBlueprint, :default, PostApproval],
+      "PostDeletion" => [PostDeletionBlueprint, :default, PostDeletion],
+      "UserFeedback" => [UserFeedbackBlueprint, :default, UserFeedback],
+      "Ban" => [BanBlueprint, :default, Ban],
+      "UploadKarmaEvent" => [UploadKarmaEventBlueprint, :default, UploadKarmaEvent],
+      "UploadWhitelist" => [UploadWhitelistBlueprint, :default, UploadWhitelist],
+      "UploadUrlRule" => [UploadUrlRuleBlueprint, :default, UploadUrlRule],
+      "ModAction" => [ModActionBlueprint, :default, ModAction],
+      "NewsUpdate" => [NewsUpdateBlueprint, :default, NewsUpdate],
+      "Mascot" => [MascotBlueprint, :default, Mascot],
+      "HelpPage" => [HelpPageBlueprint, :default, HelpPage],
       "UserMinimal" => [UserMinimalBlueprint, :default, User],
     }
   end
@@ -107,7 +129,7 @@ module OpenapiSchema
   def for_field(blueprint, field, model)
     column = model.columns_hash[field.name.to_s] unless field.options[:block]
     schema = { **for_column(column), **field.options.fetch(:schema, {}) }
-    return schema if schema.key?(:type)
+    return schema if schema.key?(:type) || schema.key?(:$ref)
 
     raise MissingSchemaError, "#{blueprint}: `#{field.display_name}` needs a `schema:` option to be documented"
   end
