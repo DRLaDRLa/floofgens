@@ -41,6 +41,11 @@ tags:
 - name: Post flags
 - name: Post replacements
 - name: History
+- name: Forum
+- name: Messages
+- name: Blips
+- name: Tickets and appeals
+- name: Takedowns
 - name: Database exports
 paths:
   "/posts.json":
@@ -6191,6 +6196,1660 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+  "/forum_topics.json":
+    get:
+      tags:
+      - Forum
+      operationId: listForumTopics
+      summary: Search forum topics
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            title:
+              type: string
+              description: The exact title
+            title_matches:
+              type: string
+              description: Words in the title. With `*` as a wildcard, the whole text
+                has to match, so use `*part*`.
+            category_id:
+              type: string
+            is_sticky:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            is_locked:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            order:
+              type: string
+              enum:
+              - sticky
+              - bumped
+              - created_at
+              - created_at_asc
+              - updated_at
+              - updated_at_asc
+              - id_asc
+              - id_desc
+              description: "`sticky` puts sticky topics first. By default, the most
+                recently changed topics are first"
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ForumTopic"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Forum
+      operationId: createForumTopic
+      summary: Start a forum topic
+      description: Counts towards the limit for forum posts.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              forum_topic:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - forum_topic
+              properties:
+                forum_topic:
+                  type: object
+                  required:
+                  - title
+                  - category_id
+                  - original_post_attributes
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 250
+                    category_id:
+                      type: integer
+                      description: As in the `category_id` of other topics
+                    original_post_attributes:
+                      type: object
+                      required:
+                      - body
+                      properties:
+                        body:
+                          type: string
+                          maxLength: 50000
+                          description: The first post as DText
+          application/json:
+            schema:
+              type: object
+              required:
+              - forum_topic
+              properties:
+                forum_topic:
+                  type: object
+                  required:
+                  - title
+                  - category_id
+                  - original_post_attributes
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 250
+                    category_id:
+                      type: integer
+                      description: As in the `category_id` of other topics
+                    original_post_attributes:
+                      type: object
+                      required:
+                      - body
+                      properties:
+                        body:
+                          type: string
+                          maxLength: 50000
+                          description: The first post as DText
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumTopic"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/forum_topics/{id}.json":
+    get:
+      tags:
+      - Forum
+      operationId: getForumTopic
+      summary: Get a forum topic
+      description: To get its posts, search `/forum_posts.json` by `topic_id`.
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumTopic"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Forum
+      operationId: updateForumTopic
+      summary: Edit your forum topic
+      description: Send only what you want to change. To change the text, edit the
+        first post.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              forum_topic:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - forum_topic
+              properties:
+                forum_topic:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 250
+                    category_id:
+                      type: integer
+                    do_not_bump:
+                      type: boolean
+                      default: false
+                      description: Don't move the topic up in the forum
+          application/json:
+            schema:
+              type: object
+              required:
+              - forum_topic
+              properties:
+                forum_topic:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      maxLength: 250
+                    category_id:
+                      type: integer
+                    do_not_bump:
+                      type: boolean
+                      default: false
+                      description: Don't move the topic up in the forum
+      responses:
+        '204':
+          description: Updated
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/forum_topics/{id}/hide.json":
+    post:
+      tags:
+      - Forum
+      operationId: hideForumTopic
+      summary: Hide your forum topic
+      description: Only a moderator can make it visible again. Doesn't work if the
+        first post has a tag change request, or a warning from a moderator.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '201':
+          description: The hidden topic
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumTopic"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/forum_topics/{id}/subscribe.json":
+    post:
+      tags:
+      - Forum
+      operationId: subscribeToForumTopic
+      summary: Get emails about new posts in a topic
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '201':
+          description: The topic
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumTopic"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/forum_topics/{id}/unsubscribe.json":
+    post:
+      tags:
+      - Forum
+      operationId: unsubscribeFromForumTopic
+      summary: Stop getting emails about a topic
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '201':
+          description: The topic
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumTopic"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/forum_topics/mark_all_as_read.json":
+    post:
+      tags:
+      - Forum
+      operationId: markForumAsRead
+      summary: Mark all forum topics as read
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      responses:
+        '204':
+          description: Marked
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/forum_posts.json":
+    get:
+      tags:
+      - Forum
+      operationId: listForumPosts
+      summary: Search forum posts
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            topic_id:
+              type: string
+            topic_title_matches:
+              type: string
+              description: Words in the title of the topic. With `*` as a wildcard,
+                the whole text has to match, so use `*part*`.
+            topic_category_id:
+              type: string
+            body_matches:
+              type: string
+              description: Words in the post. With `*` as a wildcard, the whole text
+                has to match, so use `*part*`.
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, the newest posts are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ForumPost"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Forum
+      operationId: createForumPost
+      summary: Reply to a forum topic
+      description: Up to 15 per hour. Needs an account that is at least 3 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              forum_post:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - forum_post
+              properties:
+                forum_post:
+                  type: object
+                  required:
+                  - topic_id
+                  - body
+                  properties:
+                    topic_id:
+                      type: integer
+                    body:
+                      type: string
+                      maxLength: 50000
+                      description: The text as DText
+                    do_not_bump_topic:
+                      type: boolean
+                      default: false
+                      description: Don't move the topic up in the forum
+          application/json:
+            schema:
+              type: object
+              required:
+              - forum_post
+              properties:
+                forum_post:
+                  type: object
+                  required:
+                  - topic_id
+                  - body
+                  properties:
+                    topic_id:
+                      type: integer
+                    body:
+                      type: string
+                      maxLength: 50000
+                      description: The text as DText
+                    do_not_bump_topic:
+                      type: boolean
+                      default: false
+                      description: Don't move the topic up in the forum
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumPost"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/forum_posts/{id}.json":
+    get:
+      tags:
+      - Forum
+      operationId: getForumPost
+      summary: Get a forum post
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumPost"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Forum
+      operationId: updateForumPost
+      summary: Edit your forum post
+      description: Doesn't work after a moderator marked the post with a warning,
+        or if the topic is locked.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              forum_post:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - forum_post
+              properties:
+                forum_post:
+                  type: object
+                  required:
+                  - body
+                  properties:
+                    body:
+                      type: string
+                      maxLength: 50000
+          application/json:
+            schema:
+              type: object
+              required:
+              - forum_post
+              properties:
+                forum_post:
+                  type: object
+                  required:
+                  - body
+                  properties:
+                    body:
+                      type: string
+                      maxLength: 50000
+      responses:
+        '204':
+          description: Updated
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/forum_posts/{id}/hide.json":
+    post:
+      tags:
+      - Forum
+      operationId: hideForumPost
+      summary: Hide your forum post
+      description: Only a moderator can make it visible again. Hiding the first post
+        also hides the topic. Doesn't work for posts with a tag change request, or
+        after a moderator marked the post with a warning.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '201':
+          description: The hidden post
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumPost"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/forum_posts/{id}/votes.json":
+    get:
+      tags:
+      - Forum
+      operationId: listForumPostVotes
+      summary: List the votes on a tag change request
+      description: "`id` is the ID of the forum post with the request. Other posts
+        give a `403`."
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The votes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ForumPostVote"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Forum
+      operationId: voteForumPost
+      summary: Vote on a tag change request
+      description: To change your vote, remove it first. You can't vote on your own
+        requests. Up to 50 votes per hour. Needs an account that is at least 3 days
+        old. A refused vote gives a `403`.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              forum_post_vote:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - forum_post_vote
+              properties:
+                forum_post_vote:
+                  type: object
+                  required:
+                  - score
+                  properties:
+                    score:
+                      type: integer
+                      enum:
+                      - -1
+                      - 0
+                      - 1
+                      - 2
+                      description: '1: for it, 0: neutral, -1: against it, 2: the
+                        change should go the other way'
+          application/json:
+            schema:
+              type: object
+              required:
+              - forum_post_vote
+              properties:
+                forum_post_vote:
+                  type: object
+                  required:
+                  - score
+                  properties:
+                    score:
+                      type: integer
+                      enum:
+                      - -1
+                      - 0
+                      - 1
+                      - 2
+                      description: '1: for it, 0: neutral, -1: against it, 2: the
+                        change should go the other way'
+      responses:
+        '201':
+          description: Your vote
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ForumPostVote"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    delete:
+      tags:
+      - Forum
+      operationId: unvoteForumPost
+      summary: Remove your vote from a tag change request
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema:
+                type: object
+                maxProperties: 0
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/dmails.json":
+    get:
+      tags:
+      - Messages
+      operationId: listMessages
+      summary: Search your messages
+      description: Both received and sent messages, newest first. The API can't send
+        messages.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            title_matches:
+              type: string
+              description: Words in the title. With `*` as a wildcard, the whole text
+                has to match, so use `*part*`.
+            message_matches:
+              type: string
+              description: Words in the message. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            from_name:
+              type: string
+            from_id:
+              type: string
+              description: User IDs, comma-separated
+            to_name:
+              type: string
+            to_id:
+              type: string
+              description: User IDs, comma-separated
+            is_read:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Message"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/dmails/{id}.json":
+    get:
+      tags:
+      - Messages
+      operationId: getMessage
+      summary: Get one of your messages
+      description: Doesn't mark it as read.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Message"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    delete:
+      tags:
+      - Messages
+      operationId: deleteMessage
+      summary: Delete a message
+      description: Only deletes your copy. This can't be undone.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/dmails/{id}/mark_as_read.json":
+    put:
+      tags:
+      - Messages
+      operationId: markMessageAsRead
+      summary: Mark a message as read
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Marked
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/dmails/{id}/mark_as_unread.json":
+    put:
+      tags:
+      - Messages
+      operationId: markMessageAsUnread
+      summary: Mark a message as unread
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Marked
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/dmails/mark_all_as_read.json":
+    put:
+      tags:
+      - Messages
+      operationId: markAllMessagesAsRead
+      summary: Mark all messages as read
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      responses:
+        '204':
+          description: Marked
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/dmails/bulk_delete.json":
+    put:
+      tags:
+      - Messages
+      operationId: deleteMessages
+      summary: Delete several messages
+      description: Only deletes your copies. This can't be undone.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - ids
+              properties:
+                ids:
+                  type: string
+                  description: Message IDs, comma-separated. Only the first 320 are
+                    used.
+          application/json:
+            schema:
+              type: object
+              required:
+              - ids
+              properties:
+                ids:
+                  type: string
+                  description: Message IDs, comma-separated. Only the first 320 are
+                    used.
+      responses:
+        '200':
+          description: The number of deleted messages
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - deleted
+                properties:
+                  deleted:
+                    type: integer
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/blips.json":
+    get:
+      tags:
+      - Blips
+      operationId: listBlips
+      summary: Search blips
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            body_matches:
+              type: string
+              description: Words in the blip. With `*` as a wildcard, the whole text
+                has to match, so use `*part*`.
+            response_to:
+              type: string
+              description: Finds replies to the blip with this ID
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - updated_at
+              - id_asc
+              - id_desc
+              description: By default, the newest blips are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Blip"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Blips
+      operationId: createBlip
+      summary: Post a blip
+      description: Up to 25 per hour. Needs an account that is at least 3 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              blip:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - blip
+              properties:
+                blip:
+                  type: object
+                  required:
+                  - body
+                  properties:
+                    body:
+                      type: string
+                      minLength: 5
+                      maxLength: 1000
+                      description: The text as DText
+                    response_to:
+                      type: integer
+                      description: The ID of the blip to reply to
+          application/json:
+            schema:
+              type: object
+              required:
+              - blip
+              properties:
+                blip:
+                  type: object
+                  required:
+                  - body
+                  properties:
+                    body:
+                      type: string
+                      minLength: 5
+                      maxLength: 1000
+                      description: The text as DText
+                    response_to:
+                      type: integer
+                      description: The ID of the blip to reply to
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Blip"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/blips/{id}.json":
+    get:
+      tags:
+      - Blips
+      operationId: getBlip
+      summary: Get a blip
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Blip"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Blips
+      operationId: updateBlip
+      summary: Edit your blip
+      description: Only works within 5 minutes after posting it, and not after a moderator
+        marked it with a warning.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              blip:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - blip
+              properties:
+                blip:
+                  type: object
+                  required:
+                  - body
+                  properties:
+                    body:
+                      type: string
+                      minLength: 5
+                      maxLength: 1000
+          application/json:
+            schema:
+              type: object
+              required:
+              - blip
+              properties:
+                blip:
+                  type: object
+                  required:
+                  - body
+                  properties:
+                    body:
+                      type: string
+                      minLength: 5
+                      maxLength: 1000
+      responses:
+        '204':
+          description: Updated
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/tickets.json":
+    get:
+      tags:
+      - Tickets and appeals
+      operationId: listTickets
+      summary: Search your tickets
+      description: Lists reports that you made. Empty if you aren't logged in. The
+        API can't create them.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            qtype:
+              type: string
+              enum:
+              - blip
+              - comment
+              - dmail
+              - forum
+              - pool
+              - post
+              - set
+              - user
+              - wiki
+              - replacement
+              description: What it is about
+            status:
+              type: string
+              enum:
+              - pending
+              - partial
+              - approved
+              description: "`partial`: under investigation, `approved`: investigated"
+            creator_id:
+              type: string
+              description: Only your own ID is allowed
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, pending ones are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Ticket"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/tickets/{id}.json":
+    get:
+      tags:
+      - Tickets and appeals
+      operationId: getTicket
+      summary: Get one of your tickets
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Ticket"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/appeals.json":
+    get:
+      tags:
+      - Tickets and appeals
+      operationId: listAppeals
+      summary: Search your appeals
+      description: Lists appeals that you made. Empty if you aren't logged in. The
+        API can't create them.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            qtype:
+              type: string
+              enum:
+              - post_deletion
+              description: What it is about
+            status:
+              type: string
+              enum:
+              - pending
+              - partial
+              - approved
+              - rejected
+              description: "`partial`: under investigation"
+            creator_id:
+              type: string
+              description: Only your own ID is allowed
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, pending ones are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Appeal"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/appeals/{id}.json":
+    get:
+      tags:
+      - Tickets and appeals
+      operationId: getAppeal
+      summary: Get one of your appeals
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Appeal"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/takedowns.json":
+    get:
+      tags:
+      - Takedowns
+      operationId: listTakedowns
+      summary: Search takedown requests
+      description: The newest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            status:
+              type: string
+              enum:
+              - pending
+              - inactive
+              - approved
+              - denied
+              - partial
+              description: "`inactive`: pending, but without changes for 45 days"
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Takedown"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/takedowns/{id}.json":
+    get:
+      tags:
+      - Takedowns
+      operationId: getTakedown
+      summary: Get a takedown request
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Takedown"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
 components:
   securitySchemes:
     basic:
@@ -9312,6 +10971,379 @@ components:
           format: date-time
         url:
           type: string
+    ForumTopic:
+      type: object
+      required:
+      - id
+      - creator_id
+      - updater_id
+      - title
+      - response_count
+      - is_sticky
+      - is_locked
+      - is_hidden
+      - created_at
+      - updated_at
+      - category_id
+      - last_bumped_at
+      - creator_name
+      - updater_name
+      properties:
+        id:
+          type: integer
+        creator_id:
+          type: integer
+        updater_id:
+          type: integer
+        title:
+          type: string
+        response_count:
+          type: integer
+        is_sticky:
+          type: boolean
+        is_locked:
+          type: boolean
+        is_hidden:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        category_id:
+          type: integer
+        last_bumped_at:
+          type: string
+          format: date-time
+        creator_name:
+          type: string
+        updater_name:
+          type: string
+    ForumPost:
+      type: object
+      required:
+      - id
+      - topic_id
+      - creator_id
+      - updater_id
+      - body
+      - is_hidden
+      - created_at
+      - updated_at
+      - warning_type
+      - warning_user_id
+      - vote_score
+      - creator_name
+      - updater_name
+      properties:
+        id:
+          type: integer
+        topic_id:
+          type: integer
+        creator_id:
+          type: integer
+        updater_id:
+          type: integer
+        body:
+          type: string
+        is_hidden:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        warning_type:
+          type:
+          - string
+          - 'null'
+          enum:
+          - warning
+          - record
+          - ban
+          -
+        warning_user_id:
+          type:
+          - integer
+          - 'null'
+        vote_score:
+          type:
+          - string
+          - 'null'
+          description: 'For tag change requests: the average vote, from "-1.0" to
+            "1.0". Votes of 2 count as 0.'
+        creator_name:
+          type: string
+        updater_name:
+          type: string
+    ForumPostVote:
+      type: object
+      required:
+      - id
+      - forum_post_id
+      - creator_id
+      - score
+      - created_at
+      - updated_at
+      - creator_name
+      properties:
+        id:
+          type: integer
+        forum_post_id:
+          type: integer
+        creator_id:
+          type: integer
+        score:
+          type: integer
+          description: '1: for it, 0: neutral, -1: against it, 2: the change should
+            go the other way'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        creator_name:
+          type: string
+    Message:
+      type: object
+      required:
+      - id
+      - owner_id
+      - from_id
+      - to_id
+      - title
+      - body
+      - is_read
+      - is_deleted
+      - created_at
+      - updated_at
+      - to_name
+      - from_name
+      properties:
+        id:
+          type: integer
+        owner_id:
+          type: integer
+          description: Whose copy this is. The sender and the recipient each have
+            one.
+        from_id:
+          type: integer
+        to_id:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+        is_read:
+          type: boolean
+        is_deleted:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        to_name:
+          type:
+          - string
+          - 'null'
+          description: With spaces instead of underscores
+        from_name:
+          type:
+          - string
+          - 'null'
+          description: With spaces instead of underscores
+    Blip:
+      type: object
+      required:
+      - id
+      - creator_id
+      - body
+      - response_to
+      - is_deleted
+      - created_at
+      - updated_at
+      - warning_type
+      - warning_user_id
+      - updater_id
+      - creator_name
+      properties:
+        id:
+          type: integer
+        creator_id:
+          type: integer
+        body:
+          type: string
+        response_to:
+          type:
+          - integer
+          - 'null'
+        is_deleted:
+          type:
+          - boolean
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        warning_type:
+          type:
+          - string
+          - 'null'
+          enum:
+          - warning
+          - record
+          - ban
+          -
+        warning_user_id:
+          type:
+          - integer
+          - 'null'
+        updater_id:
+          type:
+          - integer
+          - 'null'
+        creator_name:
+          type: string
+    Ticket:
+      type: object
+      required:
+      - id
+      - disp_id
+      - qtype
+      - status
+      - handler_id
+      - created_at
+      - updated_at
+      - creator_id
+      - accused_id
+      - reason
+      - report_reason
+      - response
+      properties:
+        id:
+          type: integer
+        disp_id:
+          type: integer
+          description: The ID of what was reported. `qtype` says what it is.
+        qtype:
+          type: string
+        status:
+          type: string
+        handler_id:
+          type: integer
+          description: 0 if nobody has handled it yet
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        claimant_id:
+          type:
+          - integer
+          - 'null'
+        creator_id:
+          type: integer
+        accused_id:
+          type:
+          - integer
+          - 'null'
+        reason:
+          type:
+          - string
+          - 'null'
+        report_reason:
+          type:
+          - string
+          - 'null'
+        response:
+          type: string
+    Appeal:
+      type: object
+      required:
+      - id
+      - disp_id
+      - qtype
+      - status
+      - handler_id
+      - created_at
+      - updated_at
+      - creator_id
+      - accused_id
+      - reason
+      - response
+      properties:
+        id:
+          type: integer
+        disp_id:
+          type: integer
+          description: The ID of the post deletion, not of the post
+        qtype:
+          type: string
+        status:
+          type: string
+        handler_id:
+          type:
+          - integer
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        claimant_id:
+          type:
+          - integer
+          - 'null'
+        creator_id:
+          type: integer
+        accused_id:
+          type:
+          - integer
+          - 'null'
+        reason:
+          type: string
+        response:
+          type: string
+    Takedown:
+      type: object
+      required:
+      - id
+      - created_at
+      - updated_at
+      - approver_id
+      - status
+      - reason_hidden
+      - post_count
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        approver_id:
+          type:
+          - integer
+          - 'null'
+        status:
+          type:
+          - string
+          - 'null'
+        reason_hidden:
+          type: boolean
+        post_count:
+          type: integer
     UserMinimal:
       type: object
       required:

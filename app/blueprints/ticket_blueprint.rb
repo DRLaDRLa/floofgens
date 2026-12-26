@@ -5,7 +5,10 @@
 class TicketBlueprint < Blueprinter::Base
   identifier :id
 
-  fields :disp_id, :qtype, :status, :handler_id, :created_at, :updated_at
+  field :disp_id, schema: { description: "The ID of what was reported. `qtype` says what it is." }
+  fields :qtype, :status
+  field :handler_id, schema: { description: "0 if nobody has handled it yet" }
+  fields :created_at, :updated_at
 
   field :claimant_id, if: ->(_field, _ticket, _options) { CurrentUser.is_staff? }
 

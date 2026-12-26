@@ -107,6 +107,44 @@ RSpec.describe "OpenAPI documentation" do
     expect(refused).to be_empty
   end
 
+  it "describes writing in the forum" do
+    sign_in_as create(:user)
+    post forum_topics_path(format: :json), params: { forum_topic: { title: "OpenAPI", category_id: create(:forum_category).id, original_post_attributes: { body: "text" } } }
+    expect(response).to have_http_status(:created)
+    topic = ForumTopic.last
+
+    post forum_posts_path(format: :json), params: { forum_post: { topic_id: topic.id, body: "reply" } }
+    expect(response).to have_http_status(:created)
+    reply = ForumPost.last
+    patch forum_post_path(reply, format: :json), params: { forum_post: { body: "new" } }
+    expect(response).to have_http_status(:no_content)
+    patch forum_topic_path(topic, format: :json), params: { forum_topic: { title: "New" } }
+    expect(response).to have_http_status(:no_content)
+
+    [hide_forum_post_path(reply, format: :json), subscribe_forum_topic_path(topic, format: :json), unsubscribe_forum_topic_path(topic, format: :json), hide_forum_topic_path(topic, format: :json)].each do |path|
+      post path
+      expect(response).to have_http_status(:created)
+    end
+    post mark_all_as_read_forum_topics_path(format: :json)
+    expect(response).to have_http_status(:no_content)
+  end
+
+  it "describes posting and editing blips" do
+    sign_in_as create(:user)
+    post blips_path(format: :json), params: { blip: { body: "OpenAPI" } }
+    expect(response).to have_http_status(:created)
+    patch blip_path(Blip.last, format: :json), params: { blip: { body: "OpenAPI 3" } }
+    expect(response).to have_http_status(:no_content)
+    get blip_path(Blip.last, format: :json)
+    expect(response).to have_http_status(:ok)
+  end
+
+  it "describes marking all messages as read" do
+    sign_in_as create(:user)
+    put mark_all_as_read_dmails_path(format: :json)
+    expect(response).to have_http_status(:no_content)
+  end
+
   it "describes withdrawing alias and implication requests" do
     member = create(:user)
     records = CurrentUser.scoped(member) { [create(:tag_alias), create(:tag_implication)] }

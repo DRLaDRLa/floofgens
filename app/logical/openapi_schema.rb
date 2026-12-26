@@ -75,6 +75,14 @@ module OpenapiSchema
       "NoteVersion" => [NoteVersionBlueprint, :default, NoteVersion],
       "TagTypeVersion" => [TagTypeVersionBlueprint, :default, TagTypeVersion],
       "DbExport" => [DbExportBlueprint, :default, DbExport],
+      "ForumTopic" => [ForumTopicBlueprint, :default, ForumTopic],
+      "ForumPost" => [ForumPostBlueprint, :default, ForumPost],
+      "ForumPostVote" => [ForumPostVoteBlueprint, :default, ForumPostVote],
+      "Message" => [DmailBlueprint, :default, Dmail],
+      "Blip" => [BlipBlueprint, :default, Blip],
+      "Ticket" => [TicketBlueprint, :full, Ticket],
+      "Appeal" => [AppealBlueprint, :full, Appeal],
+      "Takedown" => [TakedownBlueprint, :default, Takedown],
       "UserMinimal" => [UserMinimalBlueprint, :default, User],
     }
   end
