@@ -332,7 +332,7 @@ class Artist < ApplicationRecord
     end
 
     def notes=(text)
-      return if wiki_page.blank? && text.empty?
+      return if wiki_page.blank? && text.blank?
       return if notes == text
 
       notes_will_change!

@@ -141,6 +141,8 @@ class PostFlag < ApplicationRecord
   end
 
   def validate_reason
+    return if post.nil?
+
     flag_reason = PostFlagReason.by_name(reason_name)
     unless flag_reason
       errors.add(:reason, "is not one of the available choices")
@@ -179,7 +181,7 @@ class PostFlag < ApplicationRecord
     self.needs_parent_id = flag_reason.needs_parent_id?
     self.needs_staff_reason = flag_reason.needs_staff_reason?
 
-    return unless flag_reason.needs_parent_id? && parent_post
+    return unless flag_reason.needs_parent_id? && parent_post && post
 
     old_parent_id = post.parent_id
     post.update_column(:parent_id, parent_post.id)

@@ -159,6 +159,8 @@ class PostsController < ApplicationController
     @post.queue_tag_vandalism_check
 
     respond_with(@post, &:js)
+  rescue ActiveRecord::RecordInvalid => e
+    render_expected_error(422, e.record.errors.full_messages.join("; "))
   end
 
   def copy_notes

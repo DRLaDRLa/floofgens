@@ -107,7 +107,7 @@ class ForumPost < ApplicationRecord
 
   module SearchMethods
     def topic_title_matches(title)
-      joins(:topic).merge(ForumTopic.search(title_matches: title))
+      joins(:topic).merge(ForumTopic.search(title_matches: title).except(:order))
     end
 
     def for_user(user_id)

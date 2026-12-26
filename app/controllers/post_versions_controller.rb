@@ -24,6 +24,8 @@ class PostVersionsController < ApplicationController
 
     @post_version.undo!
     @post_version.post.queue_tag_vandalism_check
+  rescue ActiveRecord::RecordInvalid => e
+    render_expected_error(422, e.record.errors.full_messages.join("; "))
   end
 
   def hide

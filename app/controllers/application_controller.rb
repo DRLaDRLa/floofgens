@@ -176,6 +176,9 @@ class ApplicationController < ActionController::Base
       # See TagQuery.group_depth_exceeded?
       # Show a cheap 422 for a malformed/abusive search that blows up a regex.
       render_expected_error(422, "Your query was too complex to process. Try simplifying it.")
+    # One level deeper if the query runs in a view
+    when ->(error) { [error.cause, error.cause&.cause].any?(PG::InvalidRegularExpression) }
+      render_expected_error(422, "Invalid regular expression")
     when FeatureUnavailable
       render_expected_error(400, "This feature isn't available")
     when PG::ConnectionBad

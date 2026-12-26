@@ -26,7 +26,7 @@ class AvoidPostingVersion < ApplicationRecord
 
   module SearchMethods
     def artist_search(params)
-      Artist.search(params.slice(:any_name_matches, :any_other_name_matches).merge({ id: params[:artist_id], name: params[:artist_name] }))
+      Artist.search(params.slice(:any_name_matches, :any_other_name_matches).merge({ id: params[:artist_id], name: params[:artist_name] })).except(:order)
     end
 
     def search(params)
