@@ -65,7 +65,7 @@ RSpec.describe TagSubscriptionsController do
 
     it "returns 422 when the anchor cannot be created" do
       create(:saved_search, user: owner, name: "taken").update_column(:name, "subscriptions")
-      post tag_subscriptions_path(format: :json), params: { tag_name: "fox" }
+      post tag_subscriptions_path(format: :json), params: { tag_names: "fox" }
       expect(response).to have_http_status(:unprocessable_content)
     end
   end

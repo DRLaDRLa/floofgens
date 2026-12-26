@@ -5,8 +5,6 @@ info:
   title: e621 API
   version: '1'
   description: |
-    **This documentation is incomplete.** More endpoints will be added over time.
-
     Every request needs a `User-Agent` header that names your project and you, such as
     `MyProject/1.0 (by username on e621)`. Generic ones may be blocked.
 
@@ -26,12 +24,16 @@ security:
 tags:
 - name: Posts
 - name: Favorites
+- name: Saved searches
 - name: Tags
 - name: Tag aliases
 - name: Tag implications
+- name: Bulk update requests
+- name: Search trends
 - name: Pools
 - name: Wiki pages
 - name: Artists
+- name: Do not post list
 - name: Comments
 - name: Notes
 - name: Users
@@ -46,6 +48,7 @@ tags:
 - name: Blips
 - name: Tickets and appeals
 - name: Takedowns
+- name: Site
 - name: Database exports
 paths:
   "/posts.json":
@@ -7850,6 +7853,2610 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+  "/artist_urls.json":
+    get:
+      tags:
+      - Artists
+      operationId: listArtistUrls
+      summary: Search artist links
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            artist_id:
+              type: string
+            artist_name:
+              type: string
+              description: The exact name
+            url_matches:
+              type: string
+              description: A part of the link. With `*` as a wildcard, the whole link
+                has to match.
+            normalized_url_matches:
+              type: string
+              description: The same for `normalized_url`
+            is_active:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            order:
+              type: string
+              enum:
+              - id
+              - id_asc
+              - id_desc
+              - artist_id
+              - artist_id_asc
+              - url
+              - url_asc
+              - normalized_url
+              - normalized_url_asc
+              - is_active
+              - is_active_asc
+              - created_at
+              - created_at_asc
+              - updated_at
+              - updated_at_asc
+              description: Descending unless it ends in `_asc`. By default, the newest
+                are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ArtistUrlWithArtist"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/avoid_postings.json":
+    get:
+      tags:
+      - Do not post list
+      operationId: listAvoidPostings
+      summary: Search the do not post list
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            artist_id:
+              type: string
+            artist_name:
+              type: string
+              description: Words in the name, or the whole name with `*` as a wildcard
+            any_name_matches:
+              type: string
+              description: A part of any name of the artist. With `*` as a wildcard,
+                the whole name has to match.
+            any_other_name_matches:
+              type: string
+              description: One of the other names of the artist, as a regular expression
+            is_active:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+              default: 'yes'
+            details:
+              type: string
+              description: Words in the details. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - artist_name
+              - artist_name_desc
+              - created_at
+              - updated_at
+              - id_asc
+              - id_desc
+              description: By default, the newest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/AvoidPosting"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/avoid_postings/{id}.json":
+    get:
+      tags:
+      - Do not post list
+      operationId: getAvoidPosting
+      summary: Get an entry of the do not post list
+      description: "`id` is the ID of the entry, or the name of the artist."
+      parameters:
+      - "$ref": "#/components/parameters/IdOrName"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AvoidPosting"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/avoid_posting_versions.json":
+    get:
+      tags:
+      - Do not post list
+      operationId: listAvoidPostingVersions
+      summary: Search changes to the do not post list
+      description: The newest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            artist_id:
+              type: string
+            artist_name:
+              type: string
+              description: Words in the name, or the whole name with `*` as a wildcard
+            any_name_matches:
+              type: string
+              description: A part of any name of the artist. With `*` as a wildcard,
+                the whole name has to match.
+            any_other_name_matches:
+              type: string
+              description: One of the other names of the artist, as a regular expression
+            is_active:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            updater_name:
+              type: string
+            updater_id:
+              type: string
+              description: User IDs, comma-separated
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/AvoidPostingVersion"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/bulk_update_requests.json":
+    get:
+      tags:
+      - Bulk update requests
+      operationId: listBulkUpdateRequests
+      summary: Search bulk update requests
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            title_matches:
+              type: string
+              description: Words in the title. With `*` as a wildcard, the whole text
+                has to match, so use `*part*`.
+            script_matches:
+              type: string
+              description: Words in the script. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            status:
+              type: string
+              description: "`pending`, `approved` or `rejected`. Separate several
+                with commas."
+            forum_topic_id:
+              type: string
+              description: IDs, comma-separated
+            forum_post_id:
+              type: string
+              description: IDs, comma-separated
+            user_name:
+              type: string
+            user_id:
+              type: string
+              description: User IDs, comma-separated
+            approver_name:
+              type: string
+            approver_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - updated_at_desc
+              - updated_at_asc
+              - score_desc
+              - score_asc
+              - id_asc
+              - id_desc
+              description: "`score` is the vote on the forum post. By default, pending
+                ones are first, then approved, then rejected"
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/BulkUpdateRequest"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Bulk update requests
+      operationId: createBulkUpdateRequest
+      summary: Request several tag changes at once
+      description: |
+        Up to 25 changes each, and 15 requests per hour, including tag aliases and implications. Also counts towards the hourly limit for forum posts.
+
+        Needs an account that is at least 7 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              bulk_update_request:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - bulk_update_request
+              properties:
+                bulk_update_request:
+                  type: object
+                  required:
+                  - script
+                  - reason
+                  properties:
+                    script:
+                      type: string
+                      description: 'One change per line: `alias a -> b`, `imply a
+                        -> b`, `unalias a -> b`, `unimply a -> b`, `update a -> b`
+                        or `category a -> general`. It is saved in lowercase, with
+                        comments added.'
+                    reason:
+                      type: string
+                      minLength: 5
+                    title:
+                      type: string
+                      description: The title of the new forum topic. Required without
+                        `forum_topic_id`.
+                    forum_topic_id:
+                      type: integer
+                      description: Adds the request to this topic instead of starting
+                        one
+          application/json:
+            schema:
+              type: object
+              required:
+              - bulk_update_request
+              properties:
+                bulk_update_request:
+                  type: object
+                  required:
+                  - script
+                  - reason
+                  properties:
+                    script:
+                      type: string
+                      description: 'One change per line: `alias a -> b`, `imply a
+                        -> b`, `unalias a -> b`, `unimply a -> b`, `update a -> b`
+                        or `category a -> general`. It is saved in lowercase, with
+                        comments added.'
+                    reason:
+                      type: string
+                      minLength: 5
+                    title:
+                      type: string
+                      description: The title of the new forum topic. Required without
+                        `forum_topic_id`.
+                    forum_topic_id:
+                      type: integer
+                      description: Adds the request to this topic instead of starting
+                        one
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BulkUpdateRequest"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/bulk_update_requests/{id}.json":
+    get:
+      tags:
+      - Bulk update requests
+      operationId: getBulkUpdateRequest
+      summary: Get a bulk update request
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BulkUpdateRequest"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Bulk update requests
+      operationId: updateBulkUpdateRequest
+      summary: Edit your pending request
+      description: The same limits as for new requests apply.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              bulk_update_request:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - bulk_update_request
+              properties:
+                bulk_update_request:
+                  type: object
+                  required:
+                  - script
+                  properties:
+                    script:
+                      type: string
+                      description: The whole new script
+          application/json:
+            schema:
+              type: object
+              required:
+              - bulk_update_request
+              properties:
+                bulk_update_request:
+                  type: object
+                  required:
+                  - script
+                  properties:
+                    script:
+                      type: string
+                      description: The whole new script
+      responses:
+        '204':
+          description: Updated
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    delete:
+      tags:
+      - Bulk update requests
+      operationId: withdrawBulkUpdateRequest
+      summary: Withdraw your pending request
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Withdrawn
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/tag_alias_request/check.json":
+    get:
+      tags:
+      - Tag aliases
+      operationId: checkTagAliasRequest
+      summary: Check whether a tag alias could be requested
+      description: Changes nothing.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - name: antecedent_name
+        in: query
+        required: true
+        schema:
+          type: string
+        description: The tag to be replaced
+      - name: consequent_name
+        in: query
+        required: true
+        schema:
+          type: string
+        description: The tag to use instead
+      responses:
+        '200':
+          description: Problems with the request. It could be made if `errors` is
+            empty.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TagRequestCheck"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/tag_implication_request/check.json":
+    get:
+      tags:
+      - Tag implications
+      operationId: checkTagImplicationRequest
+      summary: Check whether a tag implication could be requested
+      description: Changes nothing.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - name: antecedent_name
+        in: query
+        required: true
+        schema:
+          type: string
+        description: The more specific tag
+      - name: consequent_name
+        in: query
+        required: true
+        schema:
+          type: string
+        description: The more general tag
+      responses:
+        '200':
+          description: Problems with the request. It could be made if `errors` is
+            empty.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TagRequestCheck"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/tags/{id}/correction.json":
+    get:
+      tags:
+      - Tags
+      operationId: getTagCorrection
+      summary: Compare the post count of a tag with the search
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - post_count
+                - real_post_count
+                - category
+                - category_cache
+                - tag
+                properties:
+                  post_count:
+                    type: integer
+                  real_post_count:
+                    type: integer
+                    description: As found by the search
+                  category:
+                    type: integer
+                  category_cache:
+                    type:
+                    - integer
+                    - 'null'
+                  tag:
+                    "$ref": "#/components/schemas/Tag"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/related_tag.json":
+    get:
+      tags:
+      - Tags
+      operationId: listRelatedTags
+      summary: Find tags that are often used together
+      description: Up to 300 tags per minute, together with `/related_tag/bulk.json`.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - name: search
+        in: query
+        required: true
+        style: deepObject
+        explode: true
+        description: Sent as `search[query]=cat`.
+        schema:
+          type: object
+          required:
+          - query
+          properties:
+            query:
+              type: string
+              description: A tag. With `*` as a wildcard, finds up to 50 tags that
+                match instead, sorted by name, and `category_id` is ignored. With
+                `category_id`, any search for posts works.
+            category_id:
+              type: integer
+              description: Only finds tags in this category, as in `Tag`
+      responses:
+        '200':
+          description: The related tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - name
+                  - category_id
+                  properties:
+                    name:
+                      type: string
+                    category_id:
+                      type: integer
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/related_tag/bulk.json":
+    get:
+      tags:
+      - Tags
+      operationId: listRelatedTagsInBulk
+      summary: Find related tags for several tags
+      description: Uses the new name of aliased tags. Without `category_id`, tags
+        that don't exist are left out.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - name: query
+        in: query
+        required: true
+        schema:
+          type: string
+        description: Up to 25 tags, separated by spaces
+      - name: category_id
+        in: query
+        schema:
+          type: integer
+        description: Only finds tags in this category, as in `Tag`
+      responses:
+        '200':
+          description: The related tags for each tag
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                    - name
+                    - count
+                    - category_id
+                    properties:
+                      name:
+                        type: string
+                      count:
+                        type: integer
+                      category_id:
+                        type: integer
+                        description: "`-1` if the tag doesn't exist"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/search_trends.json":
+    get:
+      tags:
+      - Search trends
+      operationId: listSearchTrends
+      summary: List the most searched tags of a day
+      parameters:
+      - name: day
+        in: query
+        schema:
+          type: string
+        description: A date such as `2026-01-31`, in UTC. Today by default.
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[name_matches]=cat`.
+        schema:
+          type: object
+          properties:
+            name_matches:
+              type: string
+              description: A tag, with `*` as a wildcard
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/PageNumber"
+      responses:
+        '200':
+          description: The tags. The most searched are first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/SearchTrend"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/search_trends/rising.json":
+    get:
+      tags:
+      - Search trends
+      operationId: listRisingTags
+      summary: List tags that are searched more than usual
+      responses:
+        '200':
+          description: The tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - name
+                  - pretty_name
+                  - post_count
+                  - category
+                  properties:
+                    name:
+                      type: string
+                    pretty_name:
+                      type: string
+                      description: The name with spaces instead of underscores
+                    post_count:
+                      type: integer
+                    category:
+                      type: integer
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/search_trends/track.json":
+    get:
+      tags:
+      - Search trends
+      operationId: getSearchTrendHistory
+      summary: Get the number of searches for tags over time
+      parameters:
+      - name: tag
+        in: query
+        required: true
+        schema:
+          type: string
+        description: Up to 10 tags, comma-separated
+      responses:
+        '200':
+          description: The last 30 days and today for each tag
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    "$ref": "#/components/schemas/SearchTrendDay"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/saved_searches.json":
+    get:
+      tags:
+      - Saved searches
+      operationId: listSavedSearches
+      summary: List your saved searches
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      responses:
+        '200':
+          description: Your saved searches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/SavedSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Saved searches
+      operationId: createSavedSearch
+      summary: Save a search
+      description: Up to 250.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              saved_search:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - saved_search
+              properties:
+                saved_search:
+                  type: object
+                  required:
+                  - query
+                  properties:
+                    query:
+                      type: string
+                      maxLength: 500
+                    name:
+                      type: string
+                      minLength: 3
+                      maxLength: 100
+                      description: Lowercase letters, numbers and underscores, but
+                        not only numbers
+                    is_tracked:
+                      type: boolean
+                      default: false
+                      description: Counts new posts. Up to 50 searches.
+          application/json:
+            schema:
+              type: object
+              required:
+              - saved_search
+              properties:
+                saved_search:
+                  type: object
+                  required:
+                  - query
+                  properties:
+                    query:
+                      type: string
+                      maxLength: 500
+                    name:
+                      type: string
+                      minLength: 3
+                      maxLength: 100
+                      description: Lowercase letters, numbers and underscores, but
+                        not only numbers
+                    is_tracked:
+                      type: boolean
+                      default: false
+                      description: Counts new posts. Up to 50 searches.
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/saved_searches/{id}.json":
+    get:
+      tags:
+      - Saved searches
+      operationId: getSavedSearch
+      summary: Get one of your saved searches
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedSearch"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Saved searches
+      operationId: updateSavedSearch
+      summary: Edit a saved search
+      description: The one with `is_subscription` can't be edited.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              saved_search:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - saved_search
+              properties:
+                saved_search:
+                  type: object
+                  properties:
+                    query:
+                      type: string
+                      maxLength: 500
+                    name:
+                      type: string
+                      minLength: 3
+                      maxLength: 100
+                      description: Lowercase letters, numbers and underscores, but
+                        not only numbers
+                    is_tracked:
+                      type: boolean
+                      description: Counts new posts. Up to 50 searches.
+          application/json:
+            schema:
+              type: object
+              required:
+              - saved_search
+              properties:
+                saved_search:
+                  type: object
+                  properties:
+                    query:
+                      type: string
+                      maxLength: 500
+                    name:
+                      type: string
+                      minLength: 3
+                      maxLength: 100
+                      description: Lowercase letters, numbers and underscores, but
+                        not only numbers
+                    is_tracked:
+                      type: boolean
+                      description: Counts new posts. Up to 50 searches.
+      responses:
+        '200':
+          description: The changed search
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedSearch"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+    delete:
+      tags:
+      - Saved searches
+      operationId: deleteSavedSearch
+      summary: Delete a saved search
+      description: Deleting the one with `is_subscription` also deletes all your tag
+        subscriptions.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/saved_searches/mark_all_seen.json":
+    post:
+      tags:
+      - Saved searches
+      operationId: markSavedSearchesAsSeen
+      summary: Reset the counts of new posts
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      responses:
+        '204':
+          description: Reset
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/tag_subscriptions.json":
+    get:
+      tags:
+      - Saved searches
+      operationId: listTagSubscriptions
+      summary: List the tags you are subscribed to
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      responses:
+        '200':
+          description: Your subscriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/TagSubscription"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Saved searches
+      operationId: createTagSubscriptions
+      summary: Subscribe to tags
+      description: Up to 500 tags. New posts with any of them are counted in one saved
+        search.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - tag_names
+              properties:
+                tag_names:
+                  type: string
+                  description: Tags, separated by spaces
+          application/json:
+            schema:
+              type: object
+              required:
+              - tag_names
+              properties:
+                tag_names:
+                  type: string
+                  description: Tags, separated by spaces
+      responses:
+        '200':
+          description: The new subscriptions, and the tags that were skipped
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - added
+                - skipped
+                properties:
+                  added:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/TagSubscription"
+                  skipped:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - name
+                      - reason
+                      properties:
+                        name:
+                          type: string
+                        reason:
+                          type: string
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/tag_subscriptions/{id}.json":
+    delete:
+      tags:
+      - Saved searches
+      operationId: deleteTagSubscription
+      summary: Unsubscribe from a tag
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Unsubscribed
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/pool_element.json":
+    post:
+      tags:
+      - Pools
+      operationId: addPoolPost
+      summary: Add a post to the end of a pool
+      description: You can change the posts of 30 pools per hour. Needs an account
+        that is at least 7 days old. A pool can have up to 1000 posts.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - post_id
+              properties:
+                post_id:
+                  type: integer
+                pool_id:
+                  type: integer
+                pool_name:
+                  type: string
+                  description: The exact name, instead of `pool_id`
+          application/json:
+            schema:
+              type: object
+              required:
+              - post_id
+              properties:
+                post_id:
+                  type: integer
+                pool_id:
+                  type: integer
+                pool_name:
+                  type: string
+                  description: The exact name, instead of `pool_id`
+      responses:
+        '201':
+          description: The changed pool
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Pool"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+    delete:
+      tags:
+      - Pools
+      operationId: removePoolPost
+      summary: Remove a post from a pool
+      description: You can change the posts of 30 pools per hour. Does nothing if
+        your account is less than 7 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - name: post_id
+        in: query
+        required: true
+        schema:
+          type: integer
+        description: The post to remove
+      - name: pool_id
+        in: query
+        schema:
+          type: integer
+        description: The pool
+      - name: pool_name
+        in: query
+        schema:
+          type: string
+        description: The exact name, instead of `pool_id`
+      responses:
+        '204':
+          description: Removed
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_approvals.json":
+    get:
+      tags:
+      - History
+      operationId: listPostApprovals
+      summary: Search post approvals
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            post_id:
+              type: string
+            post_tags_match:
+              type: string
+              description: A search for posts. Needs an account.
+            user_name:
+              type: string
+            user_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, the newest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PostApproval"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_deletions.json":
+    get:
+      tags:
+      - History
+      operationId: listPostDeletions
+      summary: Search post deletions
+      description: The newest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            undeleted_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            post_id:
+              type: string
+              description: IDs, comma-separated
+            reason_matches:
+              type: string
+              description: Words in the reason. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            post_tags_match:
+              type: string
+              description: A search for posts. Needs an account.
+            is_undeleted:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+              - any
+              description: By default, `no`, or `any` with `id` or `post_id`. Ignored
+                with `undeleted_at`.
+            deleter_name:
+              type: string
+            deleter_id:
+              type: string
+              description: User IDs, comma-separated
+            uploader_name:
+              type: string
+            uploader_id:
+              type: string
+              description: User IDs, comma-separated
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PostDeletion"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/post_deletions/{id}.json":
+    get:
+      tags:
+      - History
+      operationId: getPostDeletion
+      summary: Get a post deletion
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PostDeletion"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/user_feedbacks.json":
+    get:
+      tags:
+      - Users
+      operationId: listUserFeedbacks
+      summary: Search user records
+      description: The newest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            body_matches:
+              type: string
+              description: Words in the record. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            category:
+              type: string
+              enum:
+              - positive
+              - negative
+              - neutral
+            user_name:
+              type: string
+            user_id:
+              type: string
+              description: User IDs, comma-separated
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/UserFeedback"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/user_feedbacks/{id}.json":
+    get:
+      tags:
+      - Users
+      operationId: getUserFeedback
+      summary: Get a user record
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UserFeedback"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/bans.json":
+    get:
+      tags:
+      - Users
+      operationId: listBans
+      summary: Search bans
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            reason_matches:
+              type: string
+              description: Words in the reason. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            expired:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            user_name:
+              type: string
+            user_id:
+              type: string
+              description: User IDs, comma-separated
+            banner_name:
+              type: string
+            banner_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - expires_at_desc
+              - id_asc
+              - id_desc
+              description: By default, the newest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Ban"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/bans/{id}.json":
+    get:
+      tags:
+      - Users
+      operationId: getBan
+      summary: Get a ban
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Ban"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/upload_karma_events.json":
+    get:
+      tags:
+      - Users
+      operationId: listUploadKarmaEvents
+      summary: Search changes of upload karma
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            post_id:
+              type: string
+            reason:
+              type: string
+              enum:
+              - approved
+              - unapproved
+              - deleted
+              - undeleted
+              - replacement_penalty
+              - replacement_penalty_reversed
+              - replacement_transfer
+              - owner_change
+              - staff_override
+              - queue_bypass
+            user_name:
+              type: string
+            user_id:
+              type: string
+              description: User IDs, comma-separated
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, the newest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/UploadKarmaEvent"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/user_name_change_requests/{id}.json":
+    get:
+      tags:
+      - Users
+      operationId: getUserNameChange
+      summary: Get one of your name changes
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UserNameChange"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/upload_whitelists.json":
+    get:
+      tags:
+      - Uploads
+      operationId: listUploadWhitelist
+      summary: List the rules for sites you can upload from
+      description: "`domain` and `path` are regular expressions. Rules with `allowed:
+        false` block a site."
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            note:
+              type: string
+              description: The note, with `*` as a wildcard
+            order:
+              type: string
+              enum:
+              - domain
+              - path
+              - created_at
+              - updated_at
+              - id_asc
+              - id_desc
+              description: By default, sorted by `note`
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/UploadWhitelist"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/upload_whitelists/is_allowed.json":
+    get:
+      tags:
+      - Uploads
+      operationId: checkUploadWhitelist
+      summary: Check whether you can upload from a URL
+      parameters:
+      - name: url
+        in: query
+        required: true
+        schema:
+          type: string
+        description: The URL of a file
+      responses:
+        '200':
+          description: The result
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - url
+                - domain
+                - is_allowed
+                - reason
+                properties:
+                  url:
+                    description: The URL from the request
+                  domain:
+                    type:
+                    - string
+                    - 'null'
+                  is_allowed:
+                    type: boolean
+                  reason:
+                    type:
+                    - string
+                    - 'null'
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/upload_url_rules.json":
+    get:
+      tags:
+      - Uploads
+      operationId: listUploadUrlRules
+      summary: List the rules for upload URLs
+      description: Rules that refuse a URL, or suggest a better one, such as the full-size
+        version.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            label:
+              type: string
+              description: The name, with `*` as a wildcard
+            pattern:
+              type: string
+              description: The pattern, with `*` as a wildcard
+            handling:
+              type: string
+              enum:
+              - recommend
+              - block
+            enabled:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            order:
+              type: string
+              enum:
+              - label
+              - updated_at
+              - id_asc
+              - id_desc
+              description: By default, the oldest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/UploadUrlRule"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/upload_url_rules/check.json":
+    get:
+      tags:
+      - Uploads
+      operationId: checkUploadUrl
+      summary: Check a URL against the rules
+      description: Up to 60 per minute.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - name: url
+        in: query
+        required: true
+        schema:
+          type: string
+        description: The URL of a file
+      responses:
+        '200':
+          description: The result
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - match
+                properties:
+                  match:
+                    type: boolean
+                    description: If `false`, the other keys are missing
+                  handling:
+                    type: string
+                    enum:
+                    - recommend
+                    - block
+                  label:
+                    type: string
+                  message:
+                    type: string
+                  suggested_url:
+                    type:
+                    - string
+                    - 'null'
+                  canonical_url:
+                    type: string
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          description: The URL could not be checked, or a rule failed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - message
+                - code
+                - error
+                properties:
+                  success:
+                    type: boolean
+                    const: false
+                  message:
+                    type: string
+                  code:
+                    type: string
+                    enum:
+                    - url_uncheckable
+                    - rule_failed
+                  error:
+                    type: string
+                    description: The same as `code`
+                  label:
+                    type: string
+                    description: The rule that failed
+  "/mod_actions.json":
+    get:
+      tags:
+      - Site
+      operationId: listModActions
+      summary: Search the log of staff actions
+      description: With `search[action]`, most keys in `values` work as filters too.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            action:
+              type: string
+              description: As in the `action` of other entries
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, the newest are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ModAction"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/mod_actions/{id}.json":
+    get:
+      tags:
+      - Site
+      operationId: getModAction
+      summary: Get a staff action
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ModAction"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/news_updates.json":
+    get:
+      tags:
+      - Site
+      operationId: listNewsUpdates
+      summary: List the news
+      parameters:
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The news. The newest are first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/NewsUpdate"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/mascots.json":
+    get:
+      tags:
+      - Site
+      operationId: listMascots
+      summary: List the mascots
+      description: The oldest are first.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Mascot"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/stats.json":
+    get:
+      tags:
+      - Site
+      operationId: getStats
+      summary: Get statistics about the site
+      responses:
+        '200':
+          description: The statistics, updated daily
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type:
+                  - number
+                  - string
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/help.json":
+    get:
+      tags:
+      - Site
+      operationId: getHelp
+      summary: Get the main help page
+      description: To get the text, request the wiki page named in `wiki_page`.
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HelpPage"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/help/list.json":
+    get:
+      tags:
+      - Site
+      operationId: listHelpPages
+      summary: List the help pages
+      responses:
+        '200':
+          description: The help pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/HelpPage"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/help/{id}.json":
+    get:
+      tags:
+      - Site
+      operationId: getHelpPage
+      summary: Get a help page
+      parameters:
+      - "$ref": "#/components/parameters/IdOrName"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HelpPage"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/dtext_preview.json":
+    post:
+      tags:
+      - Site
+      operationId: previewDText
+      summary: Turn DText into HTML
+      description: Up to 20 per minute.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - body
+              properties:
+                body:
+                  type: string
+                  maxLength: 250000
+                allow_color:
+                  type: boolean
+                  default: false
+                  description: Allows colored text
+                wiki_includes:
+                  type: boolean
+                  default: false
+                  description: Includes other wiki pages like a wiki page does
+          application/json:
+            schema:
+              type: object
+              required:
+              - body
+              properties:
+                body:
+                  type: string
+                  maxLength: 250000
+                allow_color:
+                  type: boolean
+                  default: false
+                  description: Allows colored text
+                wiki_includes:
+                  type: boolean
+                  default: false
+                  description: Includes other wiki pages like a wiki page does
+      responses:
+        '200':
+          description: The HTML
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - html
+                - posts
+                properties:
+                  html:
+                    type: string
+                  posts:
+                    type: object
+                    additionalProperties:
+                      type: object
+                    description: Data for the thumbnails in the text
+                    by post ID:
+        '413':
+          description: The text or its HTML is too long
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
 components:
   securitySchemes:
     basic:
@@ -7989,6 +10596,132 @@ components:
           schema:
             "$ref": "#/components/schemas/Error"
   schemas:
+    TagRequestCheck:
+      type: object
+      required:
+      - antecedent_name
+      - consequent_name
+      - antecedent
+      - consequent
+      - errors
+      - warnings
+      - related
+      properties:
+        antecedent_name:
+          type:
+          - string
+          - 'null'
+        consequent_name:
+          type:
+          - string
+          - 'null'
+        antecedent:
+          type:
+          - object
+          - 'null'
+          required:
+          - name
+          - exists
+          - post_count
+          - category
+          - category_name
+          properties:
+            name:
+              type: string
+            exists:
+              type: boolean
+            post_count:
+              type: integer
+            category:
+              type:
+              - integer
+              - 'null'
+            category_name:
+              type:
+              - string
+              - 'null'
+        consequent:
+          type:
+          - object
+          - 'null'
+          required:
+          - name
+          - exists
+          - post_count
+          - category
+          - category_name
+          properties:
+            name:
+              type: string
+            exists:
+              type: boolean
+            post_count:
+              type: integer
+            category:
+              type:
+              - integer
+              - 'null'
+            category_name:
+              type:
+              - string
+              - 'null'
+        errors:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: object
+            required:
+            - message
+            properties:
+              message:
+                type: string
+              action:
+                type: object
+                description: A request that fits better
+                required:
+                - label
+                - antecedent_name
+                - consequent_name
+                properties:
+                  label:
+                    type: string
+                  antecedent_name:
+                    type: string
+                  consequent_name:
+                    type: string
+        related:
+          type: array
+          description: Up to 10 similar requests
+          items:
+            type: object
+            required:
+            - type
+            - id
+            - status
+            - label
+            - url
+            - note
+            properties:
+              type:
+                type: string
+                enum:
+                - alias
+                - implication
+                - bulk_update_request
+              id:
+                type: integer
+              status:
+                type: string
+              label:
+                type: string
+              url:
+                type: string
+                description: The path of the page
+              note:
+                type: string
     Error:
       type: object
       description: The explanation is in either `message` or `reason`.
@@ -11344,6 +14077,716 @@ components:
           type: boolean
         post_count:
           type: integer
+    ArtistNested:
+      type: object
+      required:
+      - id
+      - name
+      - creator_id
+      - is_active
+      - group_name
+      - created_at
+      - updated_at
+      - other_names
+      - linked_user_id
+      - is_locked
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        creator_id:
+          type: integer
+        is_active:
+          type: boolean
+        group_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        other_names:
+          type: array
+          items:
+            type: string
+        linked_user_id:
+          type:
+          - integer
+          - 'null'
+        is_locked:
+          type:
+          - boolean
+          - 'null'
+    ArtistUrlWithArtist:
+      type: object
+      required:
+      - id
+      - artist_id
+      - url
+      - normalized_url
+      - created_at
+      - updated_at
+      - is_active
+      properties:
+        id:
+          type: integer
+        artist_id:
+          type: integer
+        url:
+          type: string
+        normalized_url:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        is_active:
+          type: boolean
+        artist:
+          "$ref": "#/components/schemas/ArtistNested"
+    SearchTrendDay:
+      type: object
+      required:
+      - count
+      - day
+      properties:
+        count:
+          type: integer
+        day:
+          type: string
+          format: date
+    UserNameChange:
+      type: object
+      required:
+      - id
+      - status
+      - user_id
+      - approver_id
+      - original_name
+      - desired_name
+      - change_reason
+      - rejection_reason
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        user_id:
+          type: integer
+        approver_id:
+          type:
+          - integer
+          - 'null'
+        original_name:
+          type:
+          - string
+          - 'null'
+        desired_name:
+          type:
+          - string
+          - 'null'
+        change_reason:
+          type:
+          - string
+          - 'null'
+        rejection_reason:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AvoidPosting:
+      type: object
+      required:
+      - id
+      - creator_id
+      - updater_id
+      - artist_id
+      - details
+      - is_active
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+        creator_id:
+          type: integer
+        updater_id:
+          type: integer
+        artist_id:
+          type: integer
+        details:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        staff_notes:
+          type: string
+          description: Only for staff
+    AvoidPostingVersion:
+      type: object
+      required:
+      - id
+      - updater_id
+      - avoid_posting_id
+      - details
+      - is_active
+      - updated_at
+      properties:
+        id:
+          type: integer
+        updater_id:
+          type: integer
+        avoid_posting_id:
+          type: integer
+        details:
+          type: string
+        is_active:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+        staff_notes:
+          type: string
+          description: Only for staff
+    BulkUpdateRequest:
+      type: object
+      required:
+      - id
+      - user_id
+      - forum_topic_id
+      - script
+      - status
+      - created_at
+      - updated_at
+      - approver_id
+      - forum_post_id
+      - title
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        forum_topic_id:
+          type:
+          - integer
+          - 'null'
+        script:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        approver_id:
+          type:
+          - integer
+          - 'null'
+        forum_post_id:
+          type:
+          - integer
+          - 'null'
+        title:
+          type:
+          - string
+          - 'null'
+    SearchTrend:
+      type: object
+      required:
+      - tag
+      - count
+      - day
+      properties:
+        tag:
+          type: string
+        count:
+          type: integer
+        day:
+          type: string
+          format: date
+    SavedSearch:
+      type: object
+      required:
+      - id
+      - query
+      - name
+      - is_tracked
+      - is_subscription
+      - created_at
+      - updated_at
+      - last_seen_post_id
+      - new_count
+      properties:
+        id:
+          type: integer
+        query:
+          type: string
+        name:
+          type:
+          - string
+          - 'null'
+        is_tracked:
+          type: boolean
+        is_subscription:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        last_seen_post_id:
+          type:
+          - integer
+          - 'null'
+          description: Newer posts count as new
+        tag_count:
+          type: integer
+          description: Only for the saved search of your tag subscriptions
+        new_count:
+          type:
+          - integer
+          - 'null'
+          description: The number of new posts, up to 100. `null` if it isn't tracked
+            or known.
+    TagSubscription:
+      type: object
+      required:
+      - id
+      - tag_id
+      - created_at
+      - tag_name
+      - category
+      properties:
+        id:
+          type: integer
+        tag_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        tag_name:
+          type: string
+        category:
+          type: integer
+    PostApproval:
+      type: object
+      required:
+      - id
+      - user_id
+      - post_id
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        post_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    PostDeletion:
+      type: object
+      required:
+      - id
+      - post_id
+      - deleter_id
+      - undeleter_id
+      - reason
+      - is_undeleted
+      - source_post_flag_id
+      - created_at
+      - undeleted_at
+      properties:
+        id:
+          type: integer
+        post_id:
+          type: integer
+        deleter_id:
+          type: integer
+        undeleter_id:
+          type:
+          - integer
+          - 'null'
+        reason:
+          type: string
+        is_undeleted:
+          type: boolean
+        source_post_flag_id:
+          type:
+          - integer
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+        undeleted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    UserFeedback:
+      type: object
+      required:
+      - id
+      - user_id
+      - creator_id
+      - category
+      - body
+      - created_at
+      - updated_at
+      - updater_id
+      - is_deleted
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        creator_id:
+          type: integer
+        category:
+          type: string
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        updater_id:
+          type:
+          - integer
+          - 'null'
+        is_deleted:
+          type: boolean
+    Ban:
+      type: object
+      required:
+      - id
+      - user_id
+      - banner_id
+      - reason
+      - expires_at
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        banner_id:
+          type: integer
+        reason:
+          type: string
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: "`null` if permanent"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    UploadKarmaEvent:
+      type: object
+      required:
+      - id
+      - user_id
+      - creator_id
+      - post_id
+      - reason
+      - delta
+      - balance
+      - extra_data
+      - created_at
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        creator_id:
+          type: integer
+        post_id:
+          type:
+          - integer
+          - 'null'
+        reason:
+          type: string
+          enum:
+          - approved
+          - unapproved
+          - deleted
+          - undeleted
+          - replacement_penalty
+          - replacement_penalty_reversed
+          - replacement_transfer
+          - owner_change
+          - staff_override
+          - queue_bypass
+        delta:
+          type: integer
+        balance:
+          type: integer
+        extra_data:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+    UploadWhitelist:
+      type: object
+      required:
+      - id
+      - note
+      - reason
+      - allowed
+      - hidden
+      - created_at
+      - updated_at
+      - domain
+      - path
+      properties:
+        id:
+          type: integer
+        note:
+          type:
+          - string
+          - 'null'
+        reason:
+          type:
+          - string
+          - 'null'
+        allowed:
+          type: boolean
+        hidden:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        domain:
+          type:
+          - string
+          - 'null'
+        path:
+          type:
+          - string
+          - 'null'
+    UploadUrlRule:
+      type: object
+      required:
+      - id
+      - label
+      - pattern
+      - replacement
+      - message
+      - handling
+      - enabled
+      - creator_id
+      - updater_id
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        pattern:
+          type: string
+        replacement:
+          type: string
+        message:
+          type: string
+        handling:
+          type: string
+        enabled:
+          type: boolean
+        creator_id:
+          type: integer
+        updater_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    ModAction:
+      type: object
+      required:
+      - id
+      - creator_id
+      - created_at
+      - updated_at
+      - action
+      - values
+      properties:
+        id:
+          type: integer
+        creator_id:
+          type:
+          - integer
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        action:
+          type:
+          - string
+          - 'null'
+        values:
+          type: object
+          description: Depends on `action`
+    NewsUpdate:
+      type: object
+      required:
+      - id
+      - message
+      - creator_id
+      - updater_id
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+        message:
+          type: string
+        creator_id:
+          type: integer
+        updater_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Mascot:
+      type: object
+      required:
+      - id
+      - creator_id
+      - display_name
+      - md5
+      - file_ext
+      - background_color
+      - artist_url
+      - artist_name
+      - active
+      - created_at
+      - updated_at
+      - foreground_color
+      - is_layered
+      - front_md5
+      - front_file_ext
+      - available_on
+      - url_path
+      - front_url_path
+      properties:
+        id:
+          type: integer
+        creator_id:
+          type: integer
+        display_name:
+          type: string
+        md5:
+          type: string
+        file_ext:
+          type: string
+        background_color:
+          type: string
+        artist_url:
+          type: string
+        artist_name:
+          type: string
+        active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        foreground_color:
+          type: string
+        is_layered:
+          type: boolean
+        front_md5:
+          type:
+          - string
+          - 'null'
+        front_file_ext:
+          type:
+          - string
+          - 'null'
+        available_on:
+          type: array
+          items:
+            type: string
+          description: The names of the sites that show it
+        url_path:
+          type: string
+        front_url_path:
+          type:
+          - string
+          - 'null'
+    HelpPage:
+      type: object
+      required:
+      - id
+      - created_at
+      - updated_at
+      - name
+      - wiki_page
+      - related
+      - title
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        name:
+          type: string
+        wiki_page:
+          type: string
+        related:
+          type: string
+        title:
+          type: string
     UserMinimal:
       type: object
       required:
