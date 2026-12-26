@@ -31,6 +31,10 @@ class UserDataImport < ApplicationRecord
     define_method(:"is_#{name}?") { status == name }
   end
 
+  def serializable_hash(*)
+    UserDataImportBlueprint.render_as_hash(self).as_json
+  end
+
   # Claims a queued import, or one whose worker's lease expired. Returns the new run token,
   # or nil when another worker owns it or it isn't claimable. Only one concurrent claimer
   # can match the single conditional UPDATE.
