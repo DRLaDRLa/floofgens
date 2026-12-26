@@ -122,7 +122,15 @@ module Staff
 
       def regenerate_thumbnails
         @post = ::Post.find(params[:id])
-        @post.regenerate_image_samples!
+
+        options = {}
+        if (value = parse_ffmpeg_style_timestamp(params[:still_timestamp]))
+          options[:still_timestamp] = value
+        end
+
+        # TODO: post event when still_timestamp
+
+        @post.regenerate_image_samples!(options)
         respond_with(@post)
       end
 
@@ -178,6 +186,31 @@ module Staff
         params.require(:reowner)
               .permit(%i[new_owner reowner_versions post_events karma])
               .with_defaults(reowner_versions: false, post_events: true, karma: true)
+      end
+
+      # Returns nil if the format doesn't match.
+      def parse_ffmpeg_style_timestamp(str)
+        str = str.to_s.strip
+        return nil if str.blank?
+
+        if (match = str.match(/\A(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)\z/))
+          # [H:]M:S[.m]
+          hours = match[1] ? Integer(match[1]) : 0
+          mins = Integer(match[2])
+          secs = Float(match[3])
+          (hours * 3600) + (mins * 60) + secs
+        elsif (match = str.match(/\A(\d+(?:\.\d*)?|(?:\d*\.\d+))(ms|us|s)?\z/))
+          # (S[.m]|[S].m)['s'|'ms'|'us']
+          count = Float(match[1])
+          scale = case match[2]
+                  when "ms" then 0.001
+                  when "us" then 0.000001
+                  else 1
+                  end
+          count * scale
+        end
+      rescue ArgumentError
+        nil
       end
     end
   end

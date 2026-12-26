@@ -30,14 +30,17 @@ class UploadProcessingJob < ApplicationJob
     jobs.filter_map { |job| job.args.first if job.klass == name && job.args.second.to_s.in?(["", "upload"]) }.to_set
   end
 
-  def perform(id, mode = "upload")
+  # Options:
+  #  - still_timestamp: Timestamp in second for the frame to use as the still image, for videos.
+  #                     First frame otherwise. Currently only for "post" mode.
+  def perform(id, mode = "upload", options = {})
     case mode
     when "upload"
       # Already pruned by DailyPruneJob, or never committed.
       process_upload(Upload.find_by(id: id), requeue: true, scope_user: true)
     when "post"
       post = Post.find_by(id: id)
-      ImageSampler.generate_post_images(post) if post
+      ImageSampler.generate_post_images(post, options.symbolize_keys) if post
     else
       raise ArgumentError, "unknown mode #{mode.inspect}"
     end

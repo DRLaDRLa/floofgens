@@ -306,13 +306,14 @@ class Post < ApplicationRecord
 
     # Always a job: the staff regenerate action and replacement approval must not decode in a
     # web worker. Deferred to commit so Replacer#process! never regenerates against the old file.
-    def generate_image_samples
+    # See UploadProcessingJob#perform for options documentation.
+    def generate_image_samples(options = {})
       post_id = id
-      ActiveRecord.after_all_transactions_commit { UploadProcessingJob.perform_async(post_id, "post") }
+      ActiveRecord.after_all_transactions_commit { UploadProcessingJob.perform_async(post_id, "post", options.stringify_keys) }
     end
 
-    def regenerate_image_samples!
-      generate_image_samples
+    def regenerate_image_samples!(...)
+      generate_image_samples(...)
     end
 
     def check_for_ai_content

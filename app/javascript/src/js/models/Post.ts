@@ -113,7 +113,12 @@ export default class Post {
   }
 
   static regenerateImageSamples (post_id: number): Promise<PostJSON> {
-    return ApiRequest.json(`/staff/post/posts/${post_id}/regenerate_thumbnails.json`, { method: "POST" });
+    return ApiRequest.json(`/staff/post/posts/${post_id}/regenerate_thumbnails.json`, {
+      method: "POST",
+      json: {
+        still_timestamp: "20s",
+      },
+    });
   }
 
   static regenerateVideoSamples (post_id: number): Promise<PostJSON> {
