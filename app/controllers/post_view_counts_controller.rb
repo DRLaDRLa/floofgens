@@ -23,7 +23,7 @@ class PostViewCountsController < ApplicationController
         @posts_by_id = Post.where(id: @views.map(&:post_id)).index_by(&:id)
         Post.preload_stats!(@posts_by_id.values)
       end
-      format.json { render json: @views.as_json(only: [*(:rank if @using_calculated_ranks), :post_id, :total_views, :index_dirty]) }
+      format.json { render json: PostViewCountBlueprint.render(@views, ranked: @using_calculated_ranks) }
     end
   end
 

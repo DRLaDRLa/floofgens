@@ -50,6 +50,10 @@ class PostViewCount < ApplicationRecord
     )
   }
 
+  def serializable_hash(*)
+    PostViewCountBlueprint.render_as_hash(self).as_json
+  end
+
   # [total, daily] views for one post
   def self.value_for(id)
     total, daily, on = PostViewCount.where(post_id: id).pick(:total_views, :daily_views, :daily_on)

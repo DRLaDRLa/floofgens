@@ -55,6 +55,10 @@ class PostDailyView < ApplicationRecord
     )
   }
 
+  def serializable_hash(*)
+    PostDailyViewBlueprint.render_as_hash(self).as_json
+  end
+
   # Delete historic data that is below the minimum threshold.
   # Runs daily through PostViewPruneJob.
   def self.prune!(min_count: PostView.daily_view_minimum_count)
