@@ -34,18 +34,23 @@ module OpenapiValidation
   # OpenapiFirst::Test.observe does the same, but doesn't close the response when it raises.
   # That skips the end of Rails' request cycle, which then breaks the next example.
   def call(env)
-    request = Rack::Request.new(env)
+    # A copy, since the parsed body is cached in it and Rails would then use that
+    request = Rack::Request.new(env.dup)
+    # Rails treats both the same for updates, so only PATCH is documented
+    request = Rack::Request.new(request.env.merge("REQUEST_METHOD" => "PATCH")) if request.put? && DEFINITION.validate_request(request).unknown?
     validated = DEFINITION.validate_request(request)
+    env["rack.input"]&.rewind
+    raise validated.error.exception(validated) if validated.error&.type == :unsupported_media_type
     return super unless validated.known?
 
     # Keys that `strict` forbids fail against a schema of `false`
-    undocumented_search = (validated.error&.errors || []).select { |error| error.schema == false }.map(&:data_pointer)
-    undocumented = (validated.unknown_query_parameters || {}).keys - UNDOCUMENTED_PARAMS - AUTH_PARAMS + undocumented_search
+    undocumented_keys = (validated.error&.errors || []).select { |error| error.schema == false }.map(&:data_pointer)
+    undocumented = (validated.unknown_query_parameters || {}).keys - UNDOCUMENTED_PARAMS - AUTH_PARAMS + undocumented_keys
 
     status, headers, body = response = super
     begin
       # Specs may send garbage on purpose, as long as it's refused
-      raise UndocumentedParameterError, "#{request.path} has undocumented parameters: #{undocumented.join(', ')}" if undocumented.any? && status != 400
+      raise UndocumentedParameterError, "#{request.request_method} #{request.path} has undocumented parameters: #{undocumented.join(', ')}" if undocumented.any? && status != 400
 
       DEFINITION.validate_response(request, Rack::Response[status, headers, body], raise_error: true) unless status.in?(IGNORED_STATUSES)
     rescue StandardError
