@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class ForumTopicsController < ApplicationController
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[latest show_post]
   before_action :member_only, except: %i[index show show_post latest]
   before_action :normalize_search_params, only: [:index]
   before_action :load_topic, only: %i[edit show show_post latest update destroy hide unhide subscribe unsubscribe]

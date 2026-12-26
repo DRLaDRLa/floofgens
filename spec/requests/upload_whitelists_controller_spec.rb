@@ -196,6 +196,16 @@ RSpec.describe UploadWhitelistsController do
         expect(flash[:notice]).not_to eq("Entry updated")
         expect(response).to redirect_to(upload_whitelists_path)
       end
+
+      it "returns 204 or the validation errors for JSON" do
+        patch upload_whitelist_path(whitelist, format: :json), params: update_params
+        expect(response).to have_http_status(:no_content)
+        expect(whitelist.reload.domain).to eq("updated\\.com")
+
+        patch upload_whitelist_path(whitelist, format: :json), params: { upload_whitelist: { domain: "" } }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to include("domain")
+      end
     end
   end
 

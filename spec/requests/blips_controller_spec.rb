@@ -302,6 +302,17 @@ RSpec.describe BlipsController do
       expect(response).to redirect_to(blips_path)
       expect(flash[:alert]).to eq("Blip is already deleted")
     end
+
+    it "returns the deleted blip as JSON, and an error the second time" do
+      sign_in_as creator
+      post delete_blip_path(blip, format: :json)
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("id" => blip.id, "is_deleted" => true)
+
+      post delete_blip_path(blip, format: :json)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["message"]).to eq("Blip is already deleted")
+    end
   end
 
   # ---------------------------------------------------------------------------
@@ -339,6 +350,17 @@ RSpec.describe BlipsController do
       post undelete_blip_path(blip)
       expect(response).to redirect_to(blips_path)
       expect(flash[:alert]).to eq("Blip is not deleted")
+    end
+
+    it "returns the restored blip as JSON, and an error the second time" do
+      sign_in_as moderator
+      post undelete_blip_path(blip, format: :json)
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("id" => blip.id, "is_deleted" => false)
+
+      post undelete_blip_path(blip, format: :json)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["message"]).to eq("Blip is not deleted")
     end
   end
 

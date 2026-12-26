@@ -4,7 +4,8 @@ class UserNameChangeRequestsController < ApplicationController
   before_action :member_only, only: %i[new create show]
   before_action :moderator_only, only: %i[index destroy]
   before_action :requires_reauthentication, only: %i[new create]
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[create destroy]
 
   def index
     @change_requests = UserNameChangeRequest.search(search_params).paginate(params[:page], limit: params[:limit])

@@ -3213,6 +3213,23 @@ paths:
         "204": { description: Updated }
         "422": { $ref: "#/components/responses/Invalid" }
         <<: *itemErrors
+  /blips/{id}/delete.json:
+    post:
+      tags: [Blips]
+      operationId: deleteBlip
+      summary: Delete your blip
+      description: Only a moderator can restore it. Doesn't work after a moderator marked it with a warning.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "201":
+          description: The deleted blip
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Blip" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
   /tickets.json:
     get:
       tags: [Tickets and appeals]

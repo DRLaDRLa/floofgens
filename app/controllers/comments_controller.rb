@@ -3,7 +3,8 @@
 class CommentsController < ApplicationController
   include ConditionalSearchCount
 
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[search]
   before_action :member_only, except: %i[index search show for_post]
   before_action :moderator_only, only: %i[unhide warning]
   before_action :admin_only, only: %i[destroy]

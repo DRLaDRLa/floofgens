@@ -26,7 +26,9 @@ class UploadWhitelistsController < ApplicationController
   def update
     @whitelist.update(whitelist_params)
     flash[:notice] = @whitelist.valid? ? "Entry updated" : @whitelist.errors.full_messages.join("; ")
-    redirect_to(upload_whitelists_path)
+    respond_with(@whitelist) do |format|
+      format.html { redirect_to(upload_whitelists_path) }
+    end
   end
 
   def destroy

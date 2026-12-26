@@ -258,6 +258,16 @@ RSpec.describe PostVersionsController do
         expect(ModAction.last.action).to eq("post_version_hide")
       end
 
+      it "returns 204 for JSON, and an error the second time" do
+        put hide_post_version_path(base_version, format: :json)
+        expect(response).to have_http_status(:no_content)
+        expect(base_version.reload.is_hidden).to be(true)
+
+        put hide_post_version_path(base_version, format: :json)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["message"]).to eq("Post version #{base_version.id} is already hidden.")
+      end
+
       it "redirects to post versions for the post" do
         bv = base_version
         put hide_post_version_path(bv)
@@ -318,6 +328,16 @@ RSpec.describe PostVersionsController do
         bv = base_version
         expect { put unhide_post_version_path(bv) }.to change(ModAction, :count).by(1)
         expect(ModAction.last.action).to eq("post_version_unhide")
+      end
+
+      it "returns 204 for JSON, and an error the second time" do
+        put unhide_post_version_path(base_version, format: :json)
+        expect(response).to have_http_status(:no_content)
+        expect(base_version.reload.is_hidden).to be(false)
+
+        put unhide_post_version_path(base_version, format: :json)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["message"]).to eq("Post version #{base_version.id} is not hidden.")
       end
 
       it "redirects to post versions for the post" do

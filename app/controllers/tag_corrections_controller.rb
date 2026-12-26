@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class TagCorrectionsController < ApplicationController
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[create]
   before_action :staff_only, only: %i[new create]
 
   def show

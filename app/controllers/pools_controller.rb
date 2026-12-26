@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class PoolsController < ApplicationController
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[gallery]
   before_action :member_only, except: %i[index show gallery]
   before_action :staff_only, only: %i[destroy]
   before_action :ensure_lockdown_disabled, except: %i[index show gallery]

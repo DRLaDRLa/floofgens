@@ -7662,6 +7662,42 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+  "/blips/{id}/delete.json":
+    post:
+      tags:
+      - Blips
+      operationId: deleteBlip
+      summary: Delete your blip
+      description: Only a moderator can restore it. Doesn't work after a moderator
+        marked it with a warning.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '201':
+          description: The deleted blip
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Blip"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
   "/tickets.json":
     get:
       tags:

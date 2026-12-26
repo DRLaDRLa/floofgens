@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class ForumPostsController < ApplicationController
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[search]
   before_action :member_only, except: %i[index show search]
   before_action :load_post, only: %i[edit show update destroy hide unhide warning]
 

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class TagSubscriptionsController < ApplicationController
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[visit]
   before_action :member_only
 
   def index

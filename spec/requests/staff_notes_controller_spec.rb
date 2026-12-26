@@ -219,6 +219,13 @@ RSpec.describe StaffNotesController do
       expect(staff_note.reload.body).to eq("Updated note body.")
     end
 
+    it "returns 204 for JSON" do
+      sign_in_as janitor
+      patch staff_note_path(staff_note, format: :json), params: update_params
+      expect(response).to have_http_status(:no_content)
+      expect(staff_note.reload.body).to eq("Updated note body.")
+    end
+
     it "redirects after update for the creator" do
       sign_in_as janitor
       patch staff_note_path(staff_note), params: update_params
@@ -264,6 +271,13 @@ RSpec.describe StaffNotesController do
       expect { put delete_staff_note_path(staff_note) }.to change { staff_note.reload.is_deleted }.from(false).to(true)
     end
 
+    it "returns 204 for JSON" do
+      sign_in_as janitor
+      put delete_staff_note_path(staff_note, format: :json)
+      expect(response).to have_http_status(:no_content)
+      expect(staff_note.reload.is_deleted).to be(true)
+    end
+
     it "redirects after deletion for the creator" do
       sign_in_as janitor
       put delete_staff_note_path(staff_note)
@@ -303,6 +317,13 @@ RSpec.describe StaffNotesController do
       sign_in_as other_janitor
       put undelete_staff_note_path(staff_note)
       expect(response).to have_http_status(:forbidden)
+    end
+
+    it "returns 204 for JSON" do
+      sign_in_as janitor
+      put undelete_staff_note_path(staff_note, format: :json)
+      expect(response).to have_http_status(:no_content)
+      expect(staff_note.reload.is_deleted).to be(false)
     end
 
     it "undeletes the note for the creator janitor" do
