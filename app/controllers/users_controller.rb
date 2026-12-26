@@ -5,7 +5,8 @@ class UsersController < ApplicationController
 
   PRIVACY_MODE_DEFAULT = true
 
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[home settings search toggle_uploads disable_uploads toggle_karma_free disable_karma_free flush_favorites fix_counts custom_style]
   skip_before_action :api_check
   before_action :logged_in_only, only: %i[edit upload_limit update avatar_menu upload_tags]
   before_action :member_only, only: %i[custom_style]

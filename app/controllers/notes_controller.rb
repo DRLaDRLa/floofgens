@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class NotesController < ApplicationController
-  respond_to :html, :json, :js
+  respond_to :html, :js
+  respond_to :json, except: %i[search]
   before_action :member_only, except: %i[index show search]
 
   def search

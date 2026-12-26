@@ -3,7 +3,8 @@
 class WikiPagesController < ApplicationController
   include ConditionalSearchCount
 
-  respond_to :html, :json, :js
+  respond_to :html, :js
+  respond_to :json, except: %i[search]
   before_action :member_only, except: %i[index search show show_or_new]
   before_action :admin_only, only: [:destroy]
   before_action :normalize_search_params, only: [:index]

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class SearchTrendsController < ApplicationController
-  respond_to :html, :json
   before_action :admin_only, only: %i[purge settings update_settings clear_cache]
 
   def index

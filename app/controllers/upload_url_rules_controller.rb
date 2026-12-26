@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class UploadUrlRulesController < ApplicationController
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[create update destroy]
   before_action :logged_in_only, only: %i[index check]
   before_action :staff_only, only: %i[new create edit update destroy]
   before_action :load_rule, only: %i[edit update destroy]

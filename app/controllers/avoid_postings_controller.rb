@@ -69,17 +69,23 @@ class AvoidPostingsController < ApplicationController
 
   def destroy
     @avoid_posting.destroy
-    redirect_to(short_artist_path(@avoid_posting.artist_name), notice: "Avoid posting entry destroyed")
+    respond_with(@avoid_posting) do |format|
+      format.html { redirect_to(short_artist_path(@avoid_posting.artist_name), notice: "Avoid posting entry destroyed") }
+    end
   end
 
   def delete
     @avoid_posting.update(is_active: false)
-    redirect_back(fallback_location: avoid_posting_path(@avoid_posting), notice: "Avoid posting entry deleted")
+    respond_with(@avoid_posting) do |format|
+      format.html { redirect_back(fallback_location: avoid_posting_path(@avoid_posting), notice: "Avoid posting entry deleted") }
+    end
   end
 
   def undelete
     @avoid_posting.update(is_active: true)
-    redirect_back(fallback_location: avoid_posting_path(@avoid_posting), notice: "Avoid posting entry undeleted")
+    respond_with(@avoid_posting) do |format|
+      format.html { redirect_back(fallback_location: avoid_posting_path(@avoid_posting), notice: "Avoid posting entry undeleted") }
+    end
   end
 
   private

@@ -53,23 +53,21 @@ class BlipsController < ApplicationController
   end
 
   def delete
-    if @blip.is_deleted?
-      redirect_back(fallback_location: blips_path, flash: { alert: "Blip is already deleted" })
-      return
-    end
+    return refuse_change("Blip is already deleted") if @blip.is_deleted?
 
     @blip.delete!
-    redirect_back(fallback_location: blips_path, flash: { notice: "Blip deleted" })
+    respond_with(@blip) do |format|
+      format.html { redirect_back(fallback_location: blips_path, flash: { notice: "Blip deleted" }) }
+    end
   end
 
   def undelete
-    unless @blip.is_deleted?
-      redirect_back(fallback_location: blips_path, flash: { alert: "Blip is not deleted" })
-      return
-    end
+    return refuse_change("Blip is not deleted") unless @blip.is_deleted?
 
     @blip.undelete!
-    redirect_back(fallback_location: blips_path, flash: { notice: "Blip undeleted" })
+    respond_with(@blip) do |format|
+      format.html { redirect_back(fallback_location: blips_path, flash: { notice: "Blip undeleted" }) }
+    end
   end
 
   def warning
@@ -108,6 +106,13 @@ class BlipsController < ApplicationController
     allowed = [:body]
     allowed << :response_to if mode == :create
     params.require(:blip).permit(allowed)
+  end
+
+  def refuse_change(message)
+    respond_to do |format|
+      format.html { redirect_back(fallback_location: blips_path, flash: { alert: message }) }
+      format.json { render_expected_error(422, message) }
+    end
   end
 
   def blip_too_old

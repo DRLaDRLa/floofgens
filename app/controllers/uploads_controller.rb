@@ -5,7 +5,8 @@ class UploadsController < ApplicationController
   before_action :staff_only, only: [:index]
   before_action :ensure_uploads_enabled, only: %i[new create]
   before_action :reject_api_key_auth, :reject_bearer_auth, :same_origin_only, only: [:preview]
-  respond_to :html, :json
+  respond_to :html
+  respond_to :json, except: %i[preview]
   content_security_policy only: [:new] do |p|
     p.img_src :self, :data, :blob, "*"
     p.media_src :self, :data, :blob, "*"

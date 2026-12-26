@@ -40,17 +40,23 @@ class StaffNotesController < ApplicationController
 
   def update
     @staff_note.update(staff_note_params)
-    redirect_back(fallback_location: staff_notes_path)
+    respond_with(@staff_note) do |format|
+      format.html { redirect_back(fallback_location: staff_notes_path) }
+    end
   end
 
   def delete
     @staff_note.update(is_deleted: true)
-    redirect_back(fallback_location: staff_notes_path)
+    respond_with(@staff_note) do |format|
+      format.html { redirect_back(fallback_location: staff_notes_path) }
+    end
   end
 
   def undelete
     @staff_note.update(is_deleted: false)
-    redirect_back(fallback_location: staff_notes_path)
+    respond_with(@staff_note) do |format|
+      format.html { redirect_back(fallback_location: staff_notes_path) }
+    end
   end
 
   private

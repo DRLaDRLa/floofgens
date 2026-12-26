@@ -404,6 +404,12 @@ RSpec.describe AvoidPostingsController do
         expect(response).to be_redirect
         expect(flash[:notice]).to eq("Avoid posting entry deleted")
       end
+
+      it "returns 204 for JSON" do
+        put delete_avoid_posting_path(avoid_posting, format: :json)
+        expect(response).to have_http_status(:no_content)
+        expect(avoid_posting.reload.is_active).to be(false)
+      end
     end
   end
 
@@ -441,6 +447,12 @@ RSpec.describe AvoidPostingsController do
         expect(response).to be_redirect
         expect(flash[:notice]).to eq("Avoid posting entry undeleted")
       end
+
+      it "returns 204 for JSON" do
+        put undelete_avoid_posting_path(inactive_avoid_posting, format: :json)
+        expect(response).to have_http_status(:no_content)
+        expect(inactive_avoid_posting.reload.is_active).to be(true)
+      end
     end
   end
 
@@ -474,6 +486,12 @@ RSpec.describe AvoidPostingsController do
         delete avoid_posting_path(avoid_posting)
         expect(response).to redirect_to(short_artist_path(artist.name))
         expect(flash[:notice]).to eq("Avoid posting entry destroyed")
+      end
+
+      it "returns 204 for JSON" do
+        delete avoid_posting_path(avoid_posting, format: :json)
+        expect(response).to have_http_status(:no_content)
+        expect(AvoidPosting.exists?(avoid_posting.id)).to be(false)
       end
 
       it "logs an avoid_posting_destroy ModAction" do
