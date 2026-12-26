@@ -852,6 +852,11 @@ RSpec.describe PostsController do
         expect(response).to have_http_status(:found)
       end
 
+      it "returns 204 for JSON" do
+        put revert_post_path(post, format: :json), params: { version_id: post.versions.first.id }
+        expect(response).to have_http_status(:no_content)
+      end
+
       it "enqueues a tag vandalism check when the revert changes tags" do
         version = post.versions.first
         post.update!(tag_string: "tagme")
@@ -922,7 +927,7 @@ RSpec.describe PostsController do
         end
 
         it "returns 204 no content" do
-          put copy_notes_post_path(source_post), params: { other_post_id: target_post.id }
+          put copy_notes_post_path(source_post, format: :json), params: { other_post_id: target_post.id }
           expect(response).to have_http_status(:no_content)
         end
       end
@@ -949,9 +954,14 @@ RSpec.describe PostsController do
       it "returns 422 with the errors as JSON when the update is rejected" do
         path = mark_as_translated_post_path(post, format: :json)
         allow(Danbooru.config.custom_configuration).to receive(:max_tags_per_post).and_return(0)
-        put path, params: { post: { translated: "1" } }
+        put path, params: { post: { partially_translated: "0" } }
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to include("tag_string")
+      end
+
+      it "returns the updated post as JSON" do
+        put mark_as_translated_post_path(post, format: :json), params: { post: { partially_translated: "1" } }
+        expect(response.parsed_body["tags"]).to include("partially_translated", "translation_request")
       end
 
       it "redirects to the post page after marking as translated" do

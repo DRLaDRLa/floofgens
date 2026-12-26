@@ -160,6 +160,500 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Posts
+      operationId: updatePost
+      summary: Edit a post
+      description: |
+        Send only what you want to change.
+
+        For tags and sources, prefer `tag_string_diff` and `source_diff`. They can't undo an edit that somebody else made in the meantime.
+        If you send `tag_string` instead, also send `old_tag_string` with the tags you started from, so that both edits are merged.
+        The other `old_` fields only help if you send unchanged values too: a field that is the same as its `old_` value is ignored.
+
+        Some changes are dropped without an error, such as removing a locked tag. Check the post in the response.
+
+        Accounts younger than 7 days can't edit posts. Reaching the hourly edit limit gives a `403`, not a `429`.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      - "$ref": "#/components/parameters/Mode"
+      - "$ref": "#/components/parameters/V1"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              post:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - post
+              properties:
+                post:
+                  type: object
+                  properties:
+                    tag_string_diff:
+                      type: string
+                      description: Tags to add, and tags to remove with a `-` in front,
+                        separated by spaces
+                      example: fox -wolf
+                    source_diff:
+                      type: string
+                      description: Sources to add, and sources to remove with a `-`
+                        in front, one per line. A post can have up to 10.
+                    tag_string:
+                      type: string
+                      description: All tags. Ignored if `tag_string_diff` is used.
+                    source:
+                      type: string
+                      description: All sources, one per line. Ignored if `source_diff`
+                        is used.
+                    rating:
+                      type: string
+                      enum:
+                      - s
+                      - q
+                      - e
+                    parent_id:
+                      type:
+                      - integer
+                      - string
+                      - 'null'
+                      description: An empty value removes the parent, and so does
+                        the ID of a post that doesn't exist
+                    description:
+                      type: string
+                    edit_reason:
+                      type: string
+                      description: Shown in the post's history
+                    old_tag_string:
+                      type: string
+                    old_source:
+                      type: string
+                    old_rating:
+                      type: string
+                    old_parent_id:
+                      type:
+                      - integer
+                      - string
+                      description: Send an empty string if there was no parent
+                    old_description:
+                      type: string
+                    is_rating_locked:
+                      type: boolean
+                      description: Needs a Privileged account or higher
+          application/json:
+            schema:
+              type: object
+              required:
+              - post
+              properties:
+                post:
+                  type: object
+                  properties:
+                    tag_string_diff:
+                      type: string
+                      description: Tags to add, and tags to remove with a `-` in front,
+                        separated by spaces
+                      example: fox -wolf
+                    source_diff:
+                      type: string
+                      description: Sources to add, and sources to remove with a `-`
+                        in front, one per line. A post can have up to 10.
+                    tag_string:
+                      type: string
+                      description: All tags. Ignored if `tag_string_diff` is used.
+                    source:
+                      type: string
+                      description: All sources, one per line. Ignored if `source_diff`
+                        is used.
+                    rating:
+                      type: string
+                      enum:
+                      - s
+                      - q
+                      - e
+                    parent_id:
+                      type:
+                      - integer
+                      - string
+                      - 'null'
+                      description: An empty value removes the parent, and so does
+                        the ID of a post that doesn't exist
+                    description:
+                      type: string
+                    edit_reason:
+                      type: string
+                      description: Shown in the post's history
+                    old_tag_string:
+                      type: string
+                    old_source:
+                      type: string
+                    old_rating:
+                      type: string
+                    old_parent_id:
+                      type:
+                      - integer
+                      - string
+                      description: Send an empty string if there was no parent
+                    old_description:
+                      type: string
+                    is_rating_locked:
+                      type: boolean
+                      description: Needs a Privileged account or higher
+      responses:
+        '200':
+          description: The post
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - "$ref": "#/components/schemas/Post"
+                  title: Basic single post
+                - "$ref": "#/components/schemas/PostExtended"
+                  title: Extended single post
+                - "$ref": "#/components/schemas/PostThumbnail"
+                  title: Thumbnail single post
+                - type: object
+                  title: Legacy single post
+                  required:
+                  - post
+                  properties:
+                    post:
+                      "$ref": "#/components/schemas/PostLegacy"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/posts/{id}/revert.json":
+    put:
+      tags:
+      - Posts
+      operationId: revertPost
+      summary: Revert a post to an earlier version
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - version_id
+              properties:
+                version_id:
+                  type: integer
+                  description: The version's `id`, not its version number
+          application/json:
+            schema:
+              type: object
+              required:
+              - version_id
+              properties:
+                version_id:
+                  type: integer
+                  description: The version's `id`, not its version number
+      responses:
+        '204':
+          description: Reverted
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/posts/{id}/copy_notes.json":
+    put:
+      tags:
+      - Posts
+      operationId: copyPostNotes
+      summary: Copy a post's notes to another post
+      description: Also copies the translation tags. Notes that can't be copied are
+        skipped without an error.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - other_post_id
+              properties:
+                other_post_id:
+                  type: integer
+                  description: The post that receives the notes
+          application/json:
+            schema:
+              type: object
+              required:
+              - other_post_id
+              properties:
+                other_post_id:
+                  type: integer
+                  description: The post that receives the notes
+      responses:
+        '204':
+          description: Copied
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          description: The post has no notes, or both posts are the same
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/posts/{id}/mark_as_translated.json":
+    put:
+      tags:
+      - Posts
+      operationId: markPostAsTranslated
+      summary: Update a post's translation tags
+      description: |
+        Adds or removes `translation_check` and `partially_translated`. Fields that you leave out keep their current state.
+
+        If the post then has either of them, it gets `translation_request` and loses `translated`. Otherwise it's the other way around.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      - "$ref": "#/components/parameters/Mode"
+      - "$ref": "#/components/parameters/V1"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              post:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - post
+              properties:
+                post:
+                  type: object
+                  properties:
+                    translation_check:
+                      type: boolean
+                      description: Whether the translation needs to be checked
+                    partially_translated:
+                      type: boolean
+          application/json:
+            schema:
+              type: object
+              required:
+              - post
+              properties:
+                post:
+                  type: object
+                  properties:
+                    translation_check:
+                      type: boolean
+                      description: Whether the translation needs to be checked
+                    partially_translated:
+                      type: boolean
+      responses:
+        '200':
+          description: The post
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - "$ref": "#/components/schemas/Post"
+                  title: Basic single post
+                - "$ref": "#/components/schemas/PostExtended"
+                  title: Extended single post
+                - "$ref": "#/components/schemas/PostThumbnail"
+                  title: Thumbnail single post
+                - type: object
+                  title: Legacy single post
+                  required:
+                  - post
+                  properties:
+                    post:
+                      "$ref": "#/components/schemas/PostLegacy"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/posts/{id}/votes.json":
+    post:
+      tags:
+      - Posts
+      operationId: votePost
+      summary: Vote on a post
+      description: Repeating the same vote removes it, unless `no_unvote` is set.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - score
+              properties:
+                score:
+                  type: integer
+                  enum:
+                  - 1
+                  - -1
+                  description: '1: up, -1: down'
+                no_unvote:
+                  type: boolean
+                  default: false
+                  description: Keep the vote if it is the same as before
+          application/json:
+            schema:
+              type: object
+              required:
+              - score
+              properties:
+                score:
+                  type: integer
+                  enum:
+                  - 1
+                  - -1
+                  description: '1: up, -1: down'
+                no_unvote:
+                  type: boolean
+                  default: false
+                  description: Keep the vote if it is the same as before
+      responses:
+        '200':
+          description: The new score
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - score
+                - up
+                - down
+                - our_score
+                properties:
+                  score:
+                    type: integer
+                  up:
+                    type: integer
+                  down:
+                    type: integer
+                    description: Zero or negative
+                  our_score:
+                    type: integer
+                    enum:
+                    - -1
+                    - 0
+                    - 1
+                    description: Your vote, or 0 if it was removed
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    delete:
+      tags:
+      - Posts
+      operationId: unvotePost
+      summary: Remove your vote from a post
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Removed, or there was no vote
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
   "/posts/random.json":
     get:
       tags:
@@ -530,6 +1024,123 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Favorites
+      operationId: addFavorite
+      summary: Add a favorite
+      description: Fails with a `422` if it already is a favorite. You can add or
+        remove up to 60 favorites per minute.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - post_id
+              properties:
+                post_id:
+                  type: integer
+          application/json:
+            schema:
+              type: object
+              required:
+              - post_id
+              properties:
+                post_id:
+                  type: integer
+      responses:
+        '200':
+          description: The post's new number of favorites
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - post_id
+                - favorite_count
+                properties:
+                  post_id:
+                    type: integer
+                  favorite_count:
+                    type: integer
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '423':
+          description: The post's favorites are being moved to another post. Try again
+            later.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/favorites/{id}.json":
+    delete:
+      tags:
+      - Favorites
+      operationId: removeFavorite
+      summary: Remove a favorite
+      description: "`id` is the ID of the post. Also succeeds if it wasn't a favorite."
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The post's new number of favorites
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - post_id
+                - favorite_count
+                properties:
+                  post_id:
+                    type: integer
+                  favorite_count:
+                    type: integer
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '423':
+          description: The post's favorites are being moved to another post. Try again
+            later.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
   "/posts/{id}/favorites.json":
     get:
       tags:
@@ -783,6 +1394,12 @@ components:
         application/json:
           schema:
             "$ref": "#/components/schemas/Error"
+    Invalid:
+      description: The request was understood but refused. The error says why.
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
     RateLimited:
       description: Too many requests
       content:
@@ -813,6 +1430,13 @@ components:
           type:
           - string
           - 'null'
+        errors:
+          type: object
+          description: The problems with each field
+          additionalProperties:
+            type: array
+            items:
+              type: string
         request_id:
           type: string
     SimilarPosts:

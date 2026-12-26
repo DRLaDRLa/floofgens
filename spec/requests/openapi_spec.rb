@@ -51,8 +51,11 @@ RSpec.describe "OpenAPI documentation" do
     expect { get posts_path(format: :json) }.to raise_error(OpenapiFirst::ResponseInvalidError)
   end
 
-  it "rejects undocumented parameters, also inside search" do
+  it "rejects undocumented parameters, also inside search and the request body" do
+    post_id = create(:post).id
+    sign_in_as create(:user)
     expect { get tags_path(format: :json, surprise: 1) }.to raise_error(OpenapiValidation::UndocumentedParameterError)
     expect { get tags_path(format: :json, search: { surprise: 1 }) }.to raise_error(OpenapiValidation::UndocumentedParameterError)
+    expect { post favorites_path(format: :json), params: { post_id: post_id, surprise: 1 } }.to raise_error(OpenapiValidation::UndocumentedParameterError)
   end
 end
