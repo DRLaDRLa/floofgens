@@ -5,9 +5,9 @@ require "openapi_first"
 # Checks every request that specs make to a documented endpoint against openapi/openapi.yaml.
 module OpenapiValidation
   # Sent by the frontend or by specs, and deliberately left out of the documentation
-  UNDOCUMENTED_PARAMS = %w[ref show_filtered v2].freeze
+  UNDOCUMENTED_PARAMS = %w[code ref show_filtered title_matches v2].freeze
   # Only for staff, also left out
-  STAFF_PARAMS = %w[ip_addr is_hidden locked_tags].freeze
+  STAFF_PARAMS = %w[deleted ip_addr is_deleted is_hidden locked_tags source staff_notes].freeze
   # Documented as security schemes instead of parameters
   AUTH_PARAMS = %w[login api_key].freeze
 

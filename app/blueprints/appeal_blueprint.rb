@@ -4,7 +4,8 @@
 class AppealBlueprint < Blueprinter::Base
   identifier :id
 
-  fields :disp_id, :qtype, :status, :handler_id, :created_at, :updated_at
+  field :disp_id, schema: { description: "The ID of the post deletion, not of the post" }
+  fields :qtype, :status, :handler_id, :created_at, :updated_at
 
   field :claimant_id, if: ->(_field, _appeal, _options) { CurrentUser.is_staff? }
 
