@@ -5,13 +5,20 @@ class UploadBlueprint < Blueprinter::Base
 
   identifier :id
 
-  fields :uploader_id, :uploader_name, :post_id, :duplicate_post_id, :parent_id,
+  field :uploader_id
+  field :uploader_name, schema: { type: "string" }
+  field :post_id, schema: { description: "The new post, once the upload is `completed`" }
+  field :duplicate_post_id, schema: { type: %w[integer null], description: "The post that already has this file" }
+  fields :parent_id,
          :source, :rating, :description, :tag_string, :submitted_tag_string,
          :locked_tags, :locked_rating, :as_pending,
          :md5, :file_ext, :file_size, :image_width, :image_height,
-         :is_animated, :has_sound, :duration,
-         :status, :processing_step, :error_message, :warning_messages,
-         :created_at, :updated_at, :processing_started_at, :processed_at, :requeued_at
+         :is_animated, :has_sound
+  field :duration, schema: { type: %w[string null], description: "Seconds" }
+  field :status, schema: { description: "`pending`, `queued`, `processing`, `completed`, `failed`, or `duplicate: ` with the ID of the other post" }
+  fields :processing_step, :error_message
+  field :warning_messages, schema: OpenapiSchema.array("string")
+  fields :created_at, :updated_at, :processing_started_at, :processed_at, :requeued_at
 
   field :backtrace, if: STAFF
   field :md5_confirmation, if: STAFF

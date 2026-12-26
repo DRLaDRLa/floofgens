@@ -6,8 +6,8 @@ require "openapi_first"
 module OpenapiValidation
   # Sent by the frontend or by specs, and deliberately left out of the documentation
   UNDOCUMENTED_PARAMS = %w[ref show_filtered v2].freeze
-  # Search filters that only staff can use, also left out
-  STAFF_FILTERS = %w[ip_addr is_hidden].freeze
+  # Only for staff, also left out
+  STAFF_PARAMS = %w[ip_addr is_hidden locked_tags].freeze
   # Documented as security schemes instead of parameters
   AUTH_PARAMS = %w[login api_key].freeze
 
@@ -22,7 +22,7 @@ module OpenapiValidation
     case node
     when Hash
       node = node.transform_values { |value| strict(value) }
-      STAFF_FILTERS.each { |filter| node["schema"]["properties"][filter] ||= {} } if node.values_at("name", "in") == %w[search query]
+      STAFF_PARAMS.each { |filter| node["schema"]["properties"][filter] ||= {} } if node.values_at("name", "in") == %w[search query]
       node["additionalProperties"] = false if node["type"] == "object" && node.key?("properties")
       node
     when Array
@@ -47,7 +47,7 @@ module OpenapiValidation
     return super unless validated.known?
 
     # Keys that `strict` forbids fail against a schema of `false`
-    undocumented_keys = (validated.error&.errors || []).select { |error| error.schema == false }.map(&:data_pointer)
+    undocumented_keys = (validated.error&.errors || []).select { |error| error.schema == false }.map(&:data_pointer).reject { |pointer| pointer.split("/").last.in?(STAFF_PARAMS) }
     undocumented = (validated.unknown_query_parameters || {}).keys - UNDOCUMENTED_PARAMS - AUTH_PARAMS + undocumented_keys
 
     status, headers, body = response = super
