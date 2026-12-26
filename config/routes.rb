@@ -357,7 +357,7 @@ Rails.application.routes.draw do
     user_id.present? ? "/post_deletions?#{{ search: { uploader_id: user_id } }.to_query}" : "/post_deletions"
   }
   resources :p, only: %i[show], controller: "posts_short"
-  get "/a/:name" => "artists_short#show", as: :short_artist, format: false, constraints: { name: /.+/ }
+  get "/a/:name" => "artists_short#show", as: :short_artist, format: false, constraints: { name: /[\s\S]+/ } # `.` excludes newlines, and Rails rejects /m here
   resources :posts, only: %i[index show update] do
     resources :replacements, only: %i[index new create], controller: "post_replacements"
     resource :votes, controller: "post_votes", only: %i[create destroy]

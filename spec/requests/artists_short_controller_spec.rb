@@ -35,6 +35,13 @@ RSpec.describe ArtistsShortController do
       expect(response).to redirect_to(short_artist_path("some_artist"))
     end
 
+    it "returns 404 for a non-normalized name containing a newline" do
+      get "/a/Some%0AArtist"
+      expect(response).to redirect_to("/a/some%0Aartist")
+      follow_redirect!
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "supports names containing a slash" do
       create(:artist, name: "foo/bar")
       get short_artist_path("foo/bar")
