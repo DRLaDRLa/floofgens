@@ -102,7 +102,7 @@ RSpec.describe NotesController do
       it "creates a note and returns JSON with note and dtext keys" do
         expect { post notes_path(format: :json), params: valid_create_params }.to change(Note, :count).by(1)
         expect(response).to have_http_status(:ok)
-        expect(response.parsed_body).to include("note", "dtext")
+        expect(response.parsed_body).to include("note" => include("id" => Note.last.id, "body" => "Hello world."), "dtext" => be_present)
       end
 
       it "returns 422 with errors when the body is blank" do
@@ -152,7 +152,7 @@ RSpec.describe NotesController do
         patch note_path(note, format: :json), params: valid_update_params
         expect(response).to have_http_status(:ok)
         expect(note.reload.body).to eq("Updated body.")
-        expect(response.parsed_body).to include("note", "dtext", "posts")
+        expect(response.parsed_body).to include("note" => include("id" => note.id, "body" => "Updated body."), "dtext" => be_present, "posts" => {})
       end
 
       it "returns 422 with errors when the body is blank" do

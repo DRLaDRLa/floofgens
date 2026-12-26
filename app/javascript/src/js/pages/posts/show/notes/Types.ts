@@ -19,7 +19,7 @@ export interface NoteInit extends Rect {
 
 export type NoteSnapshot = NoteInit;
 
-/** Parsed form of the double-encoded `note` string returned by notes#create / notes#update */
+/** The `note` object returned by notes#create / notes#update */
 export interface NoteServerAttributes extends Rect {
   id: number;
   post_id: number;
@@ -36,7 +36,7 @@ export interface NoteServerAttributes extends Rect {
 export type DeferredPosts = Record<number, unknown>;
 
 export interface NoteSaveResponse {
-  note: string;
+  note: NoteServerAttributes;
   dtext: string;
   posts?: DeferredPosts;
 }

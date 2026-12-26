@@ -28,7 +28,7 @@ class NotesController < ApplicationController
         if @note.errors.any?
           render_validation_error(@note, reasons: @note.errors.full_messages)
         else
-          render json: { note: @note.to_json, dtext: helpers.format_text(@note.body) }.to_json
+          render json: { note: @note, dtext: helpers.format_text(@note.body) }
         end
       end
     end
@@ -42,7 +42,7 @@ class NotesController < ApplicationController
         if @note.errors.any?
           render_validation_error(@note, reasons: @note.errors.full_messages)
         else
-          render json: { note: @note.to_json, dtext: helpers.format_text(@note.body), posts: deferred_posts }.to_json
+          render json: { note: @note, dtext: helpers.format_text(@note.body), posts: deferred_posts }
         end
       end
     end

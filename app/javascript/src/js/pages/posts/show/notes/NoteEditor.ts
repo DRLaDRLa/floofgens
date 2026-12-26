@@ -4,7 +4,7 @@ import TaskQueue from "@/utility/TaskQueue";
 import ToastManager from "@/utility/Toast";
 import Note from "@/pages/posts/show/notes/Note";
 import NoteUtilities from "@/pages/posts/show/notes/NoteUtilities";
-import { DTextPreviewResponse, NoteSaveResponse, NoteServerAttributes } from "@/pages/posts/show/notes/Types";
+import { DTextPreviewResponse, NoteSaveResponse } from "@/pages/posts/show/notes/Types";
 
 /**
  * The note editing dialog: edits the body of a single note, previews it as
@@ -230,9 +230,7 @@ export default class NoteEditor {
       return;
     }
 
-    // The server double-encodes the note attributes
-    const attrs = JSON.parse(data.note) as NoteServerAttributes;
-    note.applyServerData(attrs, data.dtext);
+    note.applyServerData(data.note, data.dtext);
     this.id = note.id;
 
     if (data.posts)

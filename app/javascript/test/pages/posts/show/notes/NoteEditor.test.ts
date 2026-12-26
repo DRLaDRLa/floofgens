@@ -138,7 +138,7 @@ describe("NoteEditor", () => {
 
     it("updates an existing note and applies the server response", async () => {
       const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
-        note: JSON.stringify({ ...SERVER_NOTE, x: 210, body: "edited" }),
+        note: { ...SERVER_NOTE, x: 210, body: "edited" },
         dtext: "<p>edited</p>",
         posts: {},
       }));
@@ -170,7 +170,7 @@ describe("NoteEditor", () => {
 
     it("creates a temporary note and re-keys it with the server id", async () => {
       const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({
-        note: JSON.stringify({ ...SERVER_NOTE, id: 99, x: 10, y: 20, width: 30, height: 40, body: "fresh" }),
+        note: { ...SERVER_NOTE, id: 99, x: 10, y: 20, width: 30, height: 40, body: "fresh" },
         dtext: "<p>fresh</p>",
       }));
       const { editor, Note } = await loadEditing();
@@ -213,7 +213,7 @@ describe("NoteEditor", () => {
     });
 
     it("rejects malformed responses", async () => {
-      vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ note: "{}" }));
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({ note: {} }));
       const { editor } = await loadEditing();
       editor.open("7");
 
