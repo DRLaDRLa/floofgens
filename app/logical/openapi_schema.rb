@@ -36,6 +36,11 @@ module OpenapiSchema
     { type: "array", items: { type: type } }
   end
 
+  # `name` has to be in `blueprints` below
+  def array_of(name)
+    { type: "array", items: { "$ref" => "#/components/schemas/#{name}" } }
+  end
+
   ### Document generation ###
 
   # Schema name => blueprint, view, model
@@ -46,6 +51,13 @@ module OpenapiSchema
       "PostThumbnail" => [PostThumbnailBlueprint, :default, Post],
       "PostLegacy" => [PostLegacyBlueprint, :default, Post],
       "Tag" => [TagBlueprint, :default, Tag],
+      "Pool" => [PoolBlueprint, :default, Pool],
+      "TagAlias" => [TagAliasBlueprint, :default, TagAlias],
+      "TagImplication" => [TagImplicationBlueprint, :default, TagImplication],
+      "WikiPage" => [WikiPageBlueprint, :default, WikiPage],
+      "Artist" => [ArtistBlueprint, :default, Artist],
+      "ArtistWithDomains" => [ArtistBlueprint, :with_domains, Artist],
+      "ArtistUrl" => [ArtistUrlBlueprint, :default, ArtistUrl],
       "UserMinimal" => [UserMinimalBlueprint, :default, User],
     }
   end
@@ -58,7 +70,8 @@ module OpenapiSchema
   end
 
   def for_blueprint(blueprint, view, model)
-    fields = blueprint.reflections.fetch(view).fields.values
+    reflection = blueprint.reflections.fetch(view)
+    fields = reflection.fields.values + reflection.associations.values
     {
       type: "object",
       required: fields.reject { |field| field.options[:if] || field.options[:unless] }.map(&:display_name),

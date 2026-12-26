@@ -5,7 +5,6 @@ todo:
   appeals: [index, show]
   artist_urls: [index]
   artist_versions: [index]
-  artists: [create, index, revert, show, show_or_new, update]
   avoid_posting_versions: [index]
   avoid_postings: [index, show]
   bans: [index, show]
@@ -28,7 +27,6 @@ todo:
   notes: [create, destroy, index, revert, show, update]
   pool_elements: [create, destroy]
   pool_versions: [index]
-  pools: [create, index, revert, show, update]
   post_approvals: [index]
   post_daily_views: [index]
   post_deletions: [index, show]
@@ -43,13 +41,10 @@ todo:
   search_trends: [index, rising, track]
   stats: [index]
   tag_alias_requests: [check]
-  tag_aliases: [destroy, index, show]
   tag_corrections: [show]
   tag_implication_requests: [check]
-  tag_implications: [destroy, index, show]
   tag_subscriptions: [create, destroy, index]
   tag_type_versions: [index]
-  tags: [preview, show, update]
   takedowns: [create, index, show]
   tickets: [index, show]
   upload_karma_events: [index]
@@ -60,12 +55,11 @@ todo:
   user_name_change_requests: [show]
   users: [create, index, me, show, update, upload_limit]
   wiki_page_versions: [index, show]
-  wiki_pages: [create, index, revert, show, show_or_new, update]
 
 # Left out on purpose: staff tools, logging in, monitoring, and helpers for our own pages
 site_only:
   appeals: [claim, unclaim, update]
-  artists: [destroy]
+  artists: [destroy, show_or_new]
   avoid_postings: [create, update]
   blips: [destroy, warning]
   bulk_update_requests: [approve]
@@ -122,7 +116,7 @@ site_only:
   user_feedbacks: [create, delete, destroy, undelete, update]
   user_name_change_requests: [index]
   users: [avatar_menu, toggle_karma_free, toggle_uploads, upload_tags]
-  wiki_pages: [destroy]
+  wiki_pages: [destroy, show_or_new]
   wrapped_reports: [show]
 
 # Left out on purpose: the controller declares JSON, but these only render HTML, redirect, or send a file

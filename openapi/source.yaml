@@ -27,7 +27,16 @@ tags:
   - name: Posts
   - name: Favorites
   - name: Tags
+  - name: Tag aliases
+  - name: Tag implications
+  - name: Pools
+  - name: Wiki pages
+  - name: Artists
 x-shared: # Only for reuse in this file, not published
+  searchBase: &searchBase
+    id: { type: string, description: "An ID, a comma-separated list, or a range such as `>5` or `5..10`" }
+    created_at: { type: string, description: "A date, or a range such as `>2026-01-01`" }
+    updated_at: { type: string, description: "A date, or a range such as `>2026-01-01`" }
   loginRequired: &loginRequired
     - basic: []
     - login: []
@@ -543,9 +552,7 @@ paths:
           schema:
             type: object
             properties:
-              id: { type: string, description: "An ID, a comma-separated list, or a range such as `>5` or `5..10`" }
-              created_at: { type: string, description: "A date, or a range such as `>2026-01-01`" }
-              updated_at: { type: string, description: "A date, or a range such as `>2026-01-01`" }
+              <<: *searchBase
               name: { type: string, description: "Exact tag names, comma-separated" }
               name_matches: { type: string, description: "Tag name, with `*` as a wildcard" }
               fuzzy_name_matches: { type: string, description: Finds tags with a similar name }
@@ -570,6 +577,672 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/Tag" }
         <<: *listErrors
+  /pools.json:
+    get:
+      tags: [Pools]
+      operationId: listPools
+      summary: Search pools
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[id]=1`.
+          schema:
+            type: object
+            properties:
+              <<: *searchBase
+              name_matches: { type: string, description: "Finds names that contain this. With `*` as a wildcard, the whole name has to match." }
+              description_matches: { type: string, description: "Words in the description. With `*` as a wildcard, the whole text has to match, so use `*part*`." }
+              creator_name: { type: string }
+              creator_id: { type: string, description: "User IDs, comma-separated" }
+              category: { type: string, enum: [series, collection] }
+              is_active: { type: string, enum: ["yes", "no"] }
+              order:
+                type: string
+                enum: [name, name_desc, created_at, updated_at_asc, post_count, post_count_asc, id_asc, id_desc]
+                description: "By default, the most recently updated pools are first"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Pool" }
+        <<: *listErrors
+    post:
+      tags: [Pools]
+      operationId: createPool
+      summary: Create a pool
+      description: Up to 5 per hour. Needs an account that is at least 7 days old.
+      security: *loginRequired
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { pool: { style: deepObject, explode: true } }
+            schema: &pool
+              type: object
+              required: [pool]
+              properties:
+                pool:
+                  type: object
+                  properties:
+                    name: { type: string, maxLength: 250, description: "Required for new pools. Can't contain commas, asterisks, or repeated spaces, underscores or hyphens. Can't be only digits, `any`, `none`, `series` or `collection`." }
+                    description: { type: string, maxLength: 10000 }
+                    category: { type: string, enum: [series, collection] }
+                    is_active: { type: boolean }
+                    post_ids_string: { type: string, description: "All post IDs in order, separated by spaces. Up to 1000." }
+                    post_ids: { type: array, items: { type: integer }, description: "The same as a list. As form data, repeat `pool[post_ids][]`." }
+          application/json:
+            schema: *pool
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pool" }
+        <<: *commonErrors
+        "422": { $ref: "#/components/responses/Invalid" }
+  /pools/{id}.json:
+    get:
+      tags: [Pools]
+      operationId: getPool
+      summary: Get a pool
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pool" }
+        <<: *itemErrors
+    patch:
+      tags: [Pools]
+      operationId: updatePool
+      summary: Edit a pool
+      description: |
+        Send only what you want to change. The post IDs replace the whole list, so include the ones you want to keep.
+
+        Changing the category of a pool with more than 30 posts is limited to staff.
+
+        You can make 10 edits per hour, or change the posts of 30 pools per hour. The account has to be at least 3 days old, or 7 days to change posts.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { pool: { style: deepObject, explode: true } }
+            schema: *pool
+          application/json:
+            schema: *pool
+      responses:
+        "204": { description: Updated }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+  /pools/{id}/revert.json:
+    put:
+      tags: [Pools]
+      operationId: revertPool
+      summary: Revert a pool to an earlier version
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: *versionId
+          application/json:
+            schema: *versionId
+      responses:
+        "204": { description: Reverted }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+  /tags/{id}.json:
+    get:
+      tags: [Tags]
+      operationId: getTag
+      summary: Get a tag
+      parameters:
+        - $ref: "#/components/parameters/IdOrName"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tag" }
+        <<: *itemErrors
+    patch:
+      tags: [Tags]
+      operationId: updateTag
+      summary: Change a tag's category
+      description: |
+        Fails with a `403` for locked tags, tags with 100 or more posts, and tags in the invalid, meta or lore category.
+        Only admins can pick those categories. Others get a `422`.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { tag: { style: deepObject, explode: true } }
+            schema: &tagEdit
+              type: object
+              required: [tag]
+              properties:
+                tag:
+                  type: object
+                  required: [category]
+                  properties:
+                    category: { type: integer, description: "The ID of the new category, as listed in `Tag`" }
+          application/json:
+            schema: *tagEdit
+      responses:
+        "204": { description: Updated }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+  /tags/preview.json:
+    post:
+      tags: [Tags]
+      operationId: previewTags
+      summary: Check how tags would be saved
+      description: Shows which aliases and implications apply.
+      security: *loginRequired
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: &tagPreview
+              type: object
+              required: [tags]
+              properties:
+                tags: { type: string, description: "Tags, separated by spaces" }
+          application/json:
+            schema: *tagPreview
+      responses:
+        "200":
+          description: The tags, followed by the ones that aliases and implications add
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  description: "If `alias` is set, `id`, `category` and `post_count` are those of that tag. They are left out if the tag doesn't exist yet, except for a `category` that you gave as a prefix."
+                  required: [name]
+                  properties:
+                    id: { type: integer }
+                    name: { type: string, description: "The tag in lowercase, including its prefix" }
+                    resolved: { type: string, description: "The tag name, if `name` has a category prefix such as `artist:`" }
+                    category: { type: integer }
+                    post_count: { type: integer }
+                    alias: { type: string, description: The tag that is used instead }
+                    implies: { type: array, items: { type: string }, description: The tags that are also added }
+        <<: *commonErrors
+  /tags/autocomplete.json:
+    get:
+      tags: [Tags]
+      operationId: autocompleteTags
+      summary: Complete a tag name
+      description: |
+        Finds up to 10 tags that start with your text, or that have an alias which does. If there are none, it looks for similar names.
+        Tags without posts are left out.
+
+        This is faster than searching `/tags.json`, and has its own rate limit of 10 requests per second. Results can be up to a day old.
+        No login is needed.
+      security: []
+      parameters:
+        - name: search
+          in: query
+          required: true
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            required: [name_matches]
+            properties:
+              name_matches: { type: string, minLength: 3, maxLength: 100, description: "The start of a tag name. `*`, `%` and spaces are removed." }
+      responses:
+        "200":
+          description: The matching tags
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 10
+                items:
+                  type: object
+                  required: [id, name, post_count, category, antecedent_name]
+                  properties:
+                    id: { type: integer }
+                    name: { type: string }
+                    post_count: { type: integer }
+                    category: { type: integer, description: "As listed in `Tag`" }
+                    antecedent_name: { type: [string, "null"], description: "The alias that matched, if it wasn't the tag itself" }
+        "400":
+          description: The text is missing, too short or too long
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429":
+          description: Too many requests
+          content:
+            application/json:
+              schema: { type: array, maxItems: 0, description: Always empty }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /tag_aliases.json:
+    get:
+      tags: [Tag aliases]
+      operationId: listTagAliases
+      summary: Search tag aliases
+      description: |
+        An alias replaces the antecedent tag with the consequent tag.
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[id]=1`.
+          schema:
+            type: object
+            properties:
+              <<: *searchBase
+              name_matches: { type: string, description: "Either of the two tags, with `*` as a wildcard" }
+              antecedent_name: { type: string, description: "Exact tag names, comma-separated" }
+              consequent_name: { type: string, description: "Exact tag names, comma-separated" }
+              antecedent_tag_category: { type: string, description: "Category IDs, comma-separated" }
+              consequent_tag_category: { type: string, description: "Category IDs, comma-separated" }
+              status: { type: string, enum: [approved, active, pending, processing, queued, retired, deleted], description: "`approved` finds `active`, `processing` and `queued`" }
+              creator_name: { type: string }
+              creator_id: { type: string, description: "User IDs, comma-separated" }
+              approver_name: { type: string }
+              approver_id: { type: string, description: "User IDs, comma-separated" }
+              order:
+                type: string
+                enum: [created_at, updated_at, name, name_desc, tag_count, score_desc, score_asc, id_asc, id_desc]
+                description: "`score` is the votes on the forum post. By default, results are grouped by status, with waiting ones first"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TagAlias" }
+        <<: *listErrors
+  /tag_aliases/{id}.json:
+    get:
+      tags: [Tag aliases]
+      operationId: getTagAlias
+      summary: Get a tag alias
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TagAlias" }
+        <<: *itemErrors
+    delete:
+      tags: [Tag aliases]
+      operationId: deleteTagAlias
+      summary: Withdraw your own request for a tag alias
+      description: Only works while it is `pending`.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Its status is now `deleted` }
+        <<: *itemErrors
+  /tag_implications.json:
+    get:
+      tags: [Tag implications]
+      operationId: listTagImplications
+      summary: Search tag implications
+      description: |
+        An implication adds the consequent tag to posts that have the antecedent tag.
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[id]=1`.
+          schema:
+            type: object
+            properties:
+              <<: *searchBase
+              name_matches: { type: string, description: "Either of the two tags, with `*` as a wildcard" }
+              antecedent_name: { type: string, description: "Exact tag names, comma-separated" }
+              consequent_name: { type: string, description: "Exact tag names, comma-separated" }
+              antecedent_tag_category: { type: string, description: "Category IDs, comma-separated" }
+              consequent_tag_category: { type: string, description: "Category IDs, comma-separated" }
+              status: { type: string, enum: [approved, active, pending, processing, queued, retired, deleted], description: "`approved` finds `active`, `processing` and `queued`" }
+              creator_name: { type: string }
+              creator_id: { type: string, description: "User IDs, comma-separated" }
+              approver_name: { type: string }
+              approver_id: { type: string, description: "User IDs, comma-separated" }
+              order:
+                type: string
+                enum: [created_at, updated_at, name, name_desc, tag_count, score_desc, score_asc, id_asc, id_desc]
+                description: "`score` is the votes on the forum post. By default, results are grouped by status, with waiting ones first"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TagImplication" }
+        <<: *listErrors
+  /tag_implications/{id}.json:
+    get:
+      tags: [Tag implications]
+      operationId: getTagImplication
+      summary: Get a tag implication
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TagImplication" }
+        <<: *itemErrors
+    delete:
+      tags: [Tag implications]
+      operationId: deleteTagImplication
+      summary: Withdraw your own request for a tag implication
+      description: Only works while it is `pending`.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Its status is now `deleted` }
+        <<: *itemErrors
+  /wiki_pages.json:
+    get:
+      tags: [Wiki pages]
+      operationId: listWikiPages
+      summary: Search wiki pages
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[id]=1`.
+          schema:
+            type: object
+            properties:
+              <<: *searchBase
+              title: { type: string, description: "The title, with `*` as a wildcard" }
+              body_matches: { type: string, description: "Words in the text. With `*` as a wildcard, the whole text has to match, so use `*part*`." }
+              other_names_match: { type: string, description: "One of the other names, with `*` as a wildcard. Use underscores instead of spaces." }
+              other_names_present: { type: string, enum: ["yes", "no"] }
+              creator_name: { type: string }
+              creator_id: { type: string, description: "User IDs, comma-separated" }
+              parent: { type: string, description: "Words in the title that the page redirects to, or the whole title with `*` as a wildcard" }
+              is_locked: { type: string, enum: ["yes", "no"] }
+              is_deleted: { type: string, enum: ["yes", "no"] }
+              hide_deleted: { type: string, enum: ["yes", "no"] }
+              order:
+                type: string
+                enum: [title, title_desc, post_count, post_count_asc, updated_at_asc, id_asc, id_desc]
+                description: "By default, the most recently updated pages are first"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/WikiPage" }
+        <<: *listErrors
+    post:
+      tags: [Wiki pages]
+      operationId: createWikiPage
+      summary: Create a wiki page
+      description: You can create or edit 60 wiki pages per hour. Needs an account that is at least 7 days old.
+      security: *loginRequired
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { wiki_page: { style: deepObject, explode: true } }
+            schema: &wikiPage
+              type: object
+              required: [wiki_page]
+              properties:
+                wiki_page:
+                  type: object
+                  required: [title, body]
+                  properties:
+                    title: { type: string, maxLength: 100 }
+                    body: { type: string, maxLength: 250000, description: The text as DText }
+                    edit_reason: { type: string }
+                    featured_posts_string: { type: string, description: "Post IDs, separated by spaces. Up to 6." }
+                    parent: { type: string, description: The title of the page that this one redirects to. Needs a Privileged account or higher. }
+          application/json:
+            schema: *wikiPage
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WikiPage" }
+        <<: *commonErrors
+        "422": { $ref: "#/components/responses/Invalid" }
+  /wiki_pages/{id}.json:
+    get:
+      tags: [Wiki pages]
+      operationId: getWikiPage
+      summary: Get a wiki page
+      parameters:
+        - $ref: "#/components/parameters/IdOrName"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WikiPage" }
+        <<: *itemErrors
+    patch:
+      tags: [Wiki pages]
+      operationId: updateWikiPage
+      summary: Edit a wiki page
+      description: Send only what you want to change. Locked pages give a `403`.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { wiki_page: { style: deepObject, explode: true } }
+            schema: &wikiEdit
+              type: object
+              required: [wiki_page]
+              properties:
+                wiki_page:
+                  type: object
+                  properties:
+                    body: { type: string, maxLength: 250000, description: The text as DText }
+                    edit_reason: { type: string }
+                    featured_posts_string: { type: string, description: "Post IDs, separated by spaces. Up to 6." }
+                    parent: { type: string, description: The title of the page that this one redirects to. Needs a Privileged account or higher. }
+          application/json:
+            schema: *wikiEdit
+      responses:
+        "204": { description: Updated }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+  /wiki_pages/{id}/revert.json:
+    put:
+      tags: [Wiki pages]
+      operationId: revertWikiPage
+      summary: Revert a wiki page to an earlier version
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: *versionId
+          application/json:
+            schema: *versionId
+      responses:
+        "204": { description: Reverted }
+        <<: *itemErrors
+  /artists.json:
+    get:
+      tags: [Artists]
+      operationId: listArtists
+      summary: Search artists
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[id]=1`.
+          schema:
+            type: object
+            properties:
+              <<: *searchBase
+              name: { type: string, description: "Words in the name, or the whole name with `*` as a wildcard" }
+              group_name: { type: string, description: "Words in the group's name, or the whole name with `*` as a wildcard" }
+              any_name_matches: { type: string, description: "A part of the name, group name or another name. With `*` as a wildcard, the whole name has to match." }
+              any_name_or_url_matches: { type: string, description: "The same, or a URL that starts with `http`" }
+              any_other_name_like: { type: string, description: "One of the other names, in lowercase with underscores. `*` is a wildcard." }
+              any_other_name_matches: { type: string, description: "One of the other names, as a regular expression" }
+              url_matches: { type: string, description: "A URL that starts with `http` finds the artists it belongs to. Anything else is searched for in all URLs." }
+              creator_name: { type: string }
+              creator_id: { type: string, description: "User IDs, comma-separated" }
+              linked_user_name: { type: string }
+              linked_user_id: { type: string, description: "User IDs, comma-separated" }
+              is_linked: { type: string, enum: ["yes", "no"] }
+              has_tag: { type: string, enum: ["yes", "no"], description: Whether there are posts with the artist's tag }
+              order:
+                type: string
+                enum: [name, name_desc, updated_at, updated_at_asc, post_count, post_count_asc, id_asc, id_desc]
+                description: "By default, the newest artists are first"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Artist" }
+        <<: *listErrors
+    post:
+      tags: [Artists]
+      operationId: createArtist
+      summary: Create an artist
+      description: You can create or edit 25 artists per hour. Needs an account that is at least 7 days old.
+      security: *loginRequired
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { artist: { style: deepObject, explode: true } }
+            schema: &artist
+              type: object
+              required: [artist]
+              properties:
+                artist:
+                  type: object
+                  properties:
+                    name: { type: string, maxLength: 100, description: Required for new artists }
+                    other_names_string: { type: string, description: "Other names, separated by spaces. Only the first 25 are kept." }
+                    other_names: { type: string, description: "The same as `other_names_string`. Lists aren't accepted." }
+                    group_name: { type: string, maxLength: 100 }
+                    url_string: { type: string, description: "All URLs, one per line. Put a `-` in front of the ones that no longer work. Only the first 25 are kept." }
+                    notes: { type: string, description: "The text of the artist's wiki page" }
+          application/json:
+            schema: *artist
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Artist" }
+        <<: *commonErrors
+        "422": { $ref: "#/components/responses/Invalid" }
+  /artists/{id}.json:
+    get:
+      tags: [Artists]
+      operationId: getArtist
+      summary: Get an artist
+      parameters:
+        - $ref: "#/components/parameters/IdOrName"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtistWithDomains" }
+        <<: *itemErrors
+    patch:
+      tags: [Artists]
+      operationId: updateArtist
+      summary: Edit an artist
+      description: Send only what you want to change. Locked artists give a `403`.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/IdOrName"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { artist: { style: deepObject, explode: true } }
+            schema: *artist
+          application/json:
+            schema: *artist
+      responses:
+        "204": { description: Updated }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+  /artists/{id}/revert.json:
+    put:
+      tags: [Artists]
+      operationId: revertArtist
+      summary: Revert an artist to an earlier version
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/IdOrName"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: *versionId
+          application/json:
+            schema: *versionId
+      responses:
+        "204": { description: Reverted }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
 components:
   securitySchemes:
     basic:
@@ -588,6 +1261,12 @@ components:
       in: path
       required: true
       schema: { type: integer }
+    IdOrName:
+      name: id
+      in: path
+      required: true
+      description: The ID, or the exact name
+      schema: { type: string }
     Mode:
       name: mode
       in: query

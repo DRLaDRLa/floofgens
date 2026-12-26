@@ -45,6 +45,42 @@ RSpec.describe "OpenAPI documentation" do
     end
   end
 
+  it "describes creating, editing and reverting" do
+    sign_in_as create(:user)
+
+    { pool: { name: "openapi_pool", post_ids_string: create(:post).id.to_s }, wiki_page: { title: "openapi_wiki", body: "text" }, artist: { name: "openapi_artist" } }.each do |type, attributes|
+      post polymorphic_path(type.to_s.pluralize, format: :json), params: { type => attributes }
+      expect(response).to have_http_status(:created)
+      record = type.to_s.classify.constantize.last
+      changes = { pool: { description: "new" }, wiki_page: { body: "new" }, artist: { group_name: "new" } }[type]
+
+      patch polymorphic_path(record, format: :json), params: { type => changes }
+      expect(response).to have_http_status(:no_content)
+      expect(record.reload).to have_attributes(changes)
+
+      put polymorphic_path([:revert, record], format: :json), params: { version_id: record.versions.first.id }
+      expect(response).to have_http_status(:no_content)
+    end
+  end
+
+  it "describes withdrawing alias and implication requests" do
+    member = create(:user)
+    records = CurrentUser.scoped(member) { [create(:tag_alias), create(:tag_implication)] }
+    sign_in_as member
+    records.each do |record|
+      delete polymorphic_path(record, format: :json)
+      expect(response).to have_http_status(:no_content)
+      expect(record.reload.status).to eq("deleted")
+    end
+  end
+
+  it "describes tag previews" do
+    create(:active_tag_alias, antecedent_name: "old_name", consequent_name: "new_name")
+    sign_in_as create(:user)
+    post preview_tags_path(format: :json), params: { tags: "old_name artist:somebody" }
+    expect(response.parsed_body).to include(a_hash_including("name" => "old_name", "alias" => "new_name"), a_hash_including("resolved" => "somebody"))
+  end
+
   it "rejects undocumented keys" do
     create(:post)
     allow(PostBlueprint).to receive(:render_as_hash).and_return([PostBlueprint.render_as_hash(Post.first, view: :basic).merge(surprise: 1)])

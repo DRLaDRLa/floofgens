@@ -3,6 +3,10 @@
 class PoolBlueprint < Blueprinter::Base
   identifier :id
 
-  fields :name, :creator_id, :description, :is_active, :post_ids, :created_at, :updated_at,
-         :category, :creator_name, :post_count
+  fields :name, :creator_id, :description, :is_active
+  field :post_ids, schema: OpenapiSchema.array("integer")
+  fields :created_at, :updated_at
+  field :category, schema: { enum: %w[series collection] }
+  field :creator_name, schema: { type: "string" }
+  field :post_count, schema: { type: "integer" }
 end

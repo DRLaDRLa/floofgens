@@ -48,6 +48,9 @@ module OpenapiValidation
     undocumented = (validated.unknown_query_parameters || {}).keys - UNDOCUMENTED_PARAMS - AUTH_PARAMS + undocumented_keys
 
     status, headers, body = response = super
+    # /artists/show_or_new.json also looks like /artists/{id}.json
+    return response if validated.request_definition.path.include?("{") && ActionDispatch::Request.new(env).route_uri_pattern&.delete_suffix("(.:format)")&.exclude?(":")
+
     begin
       # Specs may send garbage on purpose, as long as it's refused
       raise UndocumentedParameterError, "#{request.request_method} #{request.path} has undocumented parameters: #{undocumented.join(', ')}" if undocumented.any? && status != 400
