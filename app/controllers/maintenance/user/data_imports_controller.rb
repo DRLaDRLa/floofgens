@@ -28,13 +28,17 @@ module Maintenance
       def index
         @data_imports = UserDataImport.includes(:user).search(search_params).paginate(params[:page], limit: params[:limit])
         respond_with(@data_imports) do |format|
-          format.json { render json: @data_imports.map { |import| index_json(import) } }
+          format.json { render json: @data_imports }
         end
       end
 
       def show
         respond_with(@import) do |format|
-          format.json { render json: report_json }
+          format.json do
+            render json: UserDataImportBlueprint.render_as_hash(@import)
+                                                .merge("preview" => @import.preview,
+                                                       "results" => @import.results)
+          end
         end
       end
 
@@ -160,30 +164,8 @@ module Maintenance
         end
       end
 
-      def report_json
-        @import.as_json(only: %i[id status error_message import_favorites import_sets import_profile replace_profile
-                                 file_name created_at queued_at started_at finished_at]).merge(
-                                   "preview" => @import.preview, "results" => @import.results,
-                                 )
-      end
-
       def search_params
         permit_search_params %i[creator_name creator_id status]
-      end
-
-      def index_json(import)
-        {
-          id: import.id,
-          user_id: import.user_id,
-          status: import.status,
-          created_at: import.created_at,
-          updated_at: import.updated_at,
-          error_message: import.error_message,
-          favorites_total: import.favorites_total,
-          favorites_imported: import.favorites_imported,
-          sets_total: import.sets_total,
-          sets_imported: import.sets_imported,
-        }
       end
     end
   end
