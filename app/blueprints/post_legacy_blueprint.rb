@@ -81,7 +81,7 @@ class PostLegacyBlueprint < Blueprinter::Base
     post.locked_tags&.split || []
   end
 
-  fields :change_seq
+  field :change_seq, schema: PostBlueprint::CHANGE_SEQ
 
   field :flags, schema: PostBlueprint::FLAGS do |post|
     {

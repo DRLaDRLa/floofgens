@@ -5,12 +5,92 @@ info:
   title: e621 API
   version: "1"
   description: |
-    Every request needs a `User-Agent` header that names your project and you, such as
-    `MyProject/1.0 (by username on e621)`. Generic ones may be blocked.
+    The API lets you read and change most of what you can on the site.
 
-    Requests are rate limited. If you get a `429` response, slow down before retrying.
+    ## User-Agent
+
+    Send a `User-Agent` header that names your project and you with every request, such as
+    `MyProject/1.0 (by username on e621)`. Replace the project name and `username` with your own, or the request will be blocked.
+    The defaults of many libraries are blocked too. Don't copy the one of a browser.
+
+    If you can't set that header, as in some userscripts and browser extensions, send the same text as the `_client` query parameter:
+    `/posts.json?_client=MyProject%2F1.0%20(by%20username%20on%20e621)`
+
+    ## Authentication
 
     Reading public data does not need an account, but some content is only visible when logged in.
+
+    Create an API key on [your API keys page](https://e621.net/api_keys), and send it as the password for your username:
+
+    ```sh
+    curl "https://e621.net/posts.json?limit=1" \
+      --user "username:api_key" \
+      --user-agent "MyProject/1.0 (by username on e621)"
+    ```
+
+    If you can't set headers, send `login` and `api_key` as query parameters instead. Keep in mind that URLs often end up in logs.
+
+    API keys don't work if a browser opens the URL as a page or loads it as an image. Wrong credentials give a `401`, even for public data.
+
+    Apps that other people log in to can use OAuth. Registering an app is currently limited to staff and beta testers.
+    The endpoints and options are listed in the [OpenID configuration](https://e621.net/.well-known/openid-configuration).
+
+    ## Rate limits
+
+    Send no more than one request per second. If you get a `429` or `503`, wait before you retry, and wait longer each time.
+
+    Accounts can also make a limited number of changes per minute: 60 for members, 90 for Privileged, and 120 for Former Staff and above.
+    Votes, favorites, comments, forum posts and account settings don't count.
+    The `X-Api-Limit` header of the response says how many were left before that request.
+
+    Some endpoints have lower limits, which are listed with them.
+
+    ## Going through all results
+
+    Lists have 75 results per page, unless you set `limit`. For posts and favorites, the default is the number of posts per page
+    in your account settings.
+
+    To get everything, start with `page=a0`. Then use `page=a<id>` with the highest ID that you received, until the list is empty.
+    This goes through the results by ID and ignores any other order. A few lists, such as favorites, only take page numbers.
+
+    To get all posts or tags, download the [database exports](https://e621.net/db_exports.json) instead.
+
+    ## Searching posts
+
+    `tags` takes the same searches as the site. The [cheatsheet](https://e621.net/help/cheatsheet) lists all of them.
+
+    Deleted posts are left out, unless the search asks for them. Add `status:any` to include them.
+
+    ## Keeping a copy up to date
+
+    A post gets a new, higher `change_seq` when it is edited, for example its tags, rating, description or status.
+    Votes, favorites and comments don't change it.
+
+    1. Note the highest number at the moment: search for `order:change status:any` with `limit=1`. Do this before you make your copy, too.
+    2. Search for `change:>123456 status:any`, with the number that you noted last time, and go through all results as described above.
+       This finds new and edited posts.
+    3. Next time, use the number from step 1.
+
+    Edits can take a while to show up in searches, especially when many posts change at once. To not miss any, use a number from
+    a few hours earlier than your last run, and compare your copy with the database export now and then.
+
+    ## Missing file URLs
+
+    The file URLs of a post are `null` if you can't see the file. The rest of the post is still there. The usual reasons are:
+
+    - The post is deleted
+    - The post needs an account, and you aren't logged in
+    - The post isn't rated safe, and you use e926.net or have safe mode turned on
+
+    ## Errors
+
+    Each endpoint lists the errors that it can give. These can happen anywhere:
+
+    - `405`: The URL doesn't support this method
+    - `406`: The URL doesn't support this format
+    - `500`: Something broke, or the database took too long. If the error has a `code`, include it when you report the problem.
+
+    Always use the URLs that end in `.json`, and check the status before you parse the response. If the site can't be reached, the error may be an HTML page instead of JSON.
 servers:
   - url: https://e621.net
   - url: https://e926.net
@@ -1714,7 +1794,7 @@ paths:
                     profile_about: { type: string, maxLength: 50000, description: The text as DText }
                     profile_artinfo: { type: string, maxLength: 50000, description: The text as DText }
                     avatar_id: { type: [integer, string], description: The ID of a post }
-                    per_page: { type: integer, minimum: 1, maximum: 320, description: Also the default `limit` for posts, favorites and pools. }
+                    per_page: { type: integer, minimum: 1, maximum: 320, description: Also the default `limit` for posts and favorites. }
                     time_zone: { type: string, description: "A Rails time zone name, not an IANA one", example: Eastern Time (US & Canada) }
                     comment_threshold: { type: integer, description: Hides comments with a lower score }
                     default_image_size: { type: string, enum: [large, fit, fitv, original] }

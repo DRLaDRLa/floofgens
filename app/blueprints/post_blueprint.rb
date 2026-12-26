@@ -34,13 +34,14 @@ class PostBlueprint < Blueprinter::Base
   TAGS_BY_CATEGORY = OpenapiSchema.object(**TagCategory::REVERSE_MAPPING.values.to_h { |name| [name.to_sym, OpenapiSchema.array("string")] })
   RATING = { enum: %w[s q e], description: "s: safe, q: questionable, e: explicit" }.freeze
   VOTE = { type: "integer", enum: [-1, 0, 1], description: "The current user's vote" }.freeze
+  CHANGE_SEQ = { description: "Goes up whenever the post is edited" }.freeze
 
   identifier :id
   # Fields are displayed in the same order that they are defined
 
   field :created_at
   field :updated_at
-  field :change_seq
+  field :change_seq, schema: CHANGE_SEQ
 
   ### File Information ###
 
