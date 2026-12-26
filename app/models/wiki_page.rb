@@ -6,6 +6,7 @@ class WikiPage < ApplicationRecord
   before_validation :normalize_title
   before_validation :normalize_other_names
   before_validation :normalize_parent
+  before_validation -> { self.body ||= "" }, on: :create
   before_save :log_changes
   before_destroy :validate_not_used_as_help_page
   before_destroy :log_destroy
@@ -23,6 +24,7 @@ class WikiPage < ApplicationRecord
   validates :body, length: { maximum: Danbooru.config.wiki_page_max_size }
   validates :body, unbroken_text: true
   validates :body, presence: true, on: :create, unless: -> { parent.present? }
+  validates :body, exclusion: { in: [nil], message: "can't be null" }, on: :update
   validate :user_not_limited
   validate :validate_rename
   validate :validate_redirect

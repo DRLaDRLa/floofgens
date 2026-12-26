@@ -109,6 +109,8 @@ class WikiPagesController < ApplicationController
     @wiki_page.revert_to!(@version)
     flash[:notice] = "Page was reverted"
     respond_with(@wiki_page)
+  rescue ActiveRecord::RecordInvalid => e
+    render_expected_error(422, e.record.errors.full_messages.join("; "))
   end
 
   def show_or_new

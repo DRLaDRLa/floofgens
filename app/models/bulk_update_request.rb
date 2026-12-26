@@ -205,7 +205,7 @@ class BulkUpdateRequest < ApplicationRecord
   end
 
   def normalize_text
-    self.script = script.downcase
+    self.script = script.to_s.downcase
   end
 
   def skip_forum=(v)

@@ -1189,7 +1189,7 @@ class User < ApplicationRecord
       q = q.attribute_matches(:level, params[:level])
 
       if params[:about_me].present?
-        q = q.attribute_matches(:profile_about, params[:about_me]).or(attribute_matches(:profile_artinfo, params[:about_me]))
+        q = q.attribute_matches(:profile_about, params[:about_me]).or(q.attribute_matches(:profile_artinfo, params[:about_me]))
       end
 
       if params[:avatar_id].present?

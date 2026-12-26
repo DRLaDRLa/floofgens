@@ -403,6 +403,8 @@ paths:
       responses:
         '204':
           description: Reverted
+        '422':
+          "$ref": "#/components/responses/Invalid"
         '404':
           "$ref": "#/components/responses/NotFound"
         '400':
@@ -2596,6 +2598,8 @@ paths:
       responses:
         '204':
           description: Reverted
+        '422':
+          "$ref": "#/components/responses/Invalid"
         '404':
           "$ref": "#/components/responses/NotFound"
         '400':
@@ -5786,6 +5790,8 @@ paths:
       responses:
         '204':
           description: Undone
+        '422':
+          "$ref": "#/components/responses/Invalid"
         '404':
           "$ref": "#/components/responses/NotFound"
         '400':

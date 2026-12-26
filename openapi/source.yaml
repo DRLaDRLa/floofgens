@@ -244,6 +244,7 @@ paths:
             schema: *versionId
       responses:
         "204": { description: Reverted }
+        "422": { $ref: "#/components/responses/Invalid" }
         <<: *itemErrors
   /posts/{id}/copy_notes.json:
     put:
@@ -1130,6 +1131,7 @@ paths:
             schema: *versionId
       responses:
         "204": { description: Reverted }
+        "422": { $ref: "#/components/responses/Invalid" }
         <<: *itemErrors
   /artists.json:
     get:
@@ -2333,6 +2335,7 @@ paths:
         - $ref: "#/components/parameters/Id"
       responses:
         "204": { description: Undone }
+        "422": { $ref: "#/components/responses/Invalid" }
         <<: *itemErrors
   /pool_versions.json:
     get:
