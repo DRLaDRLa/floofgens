@@ -378,6 +378,7 @@ Rails.application.routes.draw do
       get :show_seq
       put :mark_as_translated
       get :comments, to: "comments#for_post"
+      post :thumb_settings
       resource :similar, only: [], controller: "post_recommendations" do
         get :artist
         get :tags

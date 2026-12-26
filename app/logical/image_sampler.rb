@@ -12,7 +12,7 @@ module ImageSampler
     return unless File.exist?(post.file_path)
     return if post.is_flash? # Cannot generate any kind of thumbnail
 
-    with_still_image(post.file_path, file_ext: post.file_ext) do |source_path|
+    with_still_image(post.file_path, file_ext: post.file_ext, at_timestamp: post.still_timestamp) do |source_path|
       # Read from the file – stored post dimensions may predate EXIF autorotation and be swapped.
       dimensions = oriented_dimensions(source_path)
 
@@ -76,10 +76,10 @@ module ImageSampler
 
   # Yields the path of a still image of the file: the file itself, or for a video,
   # a snapshot generated with ffmpeg that is deleted afterwards.
-  def with_still_image(file_path, file_ext: nil)
+  def with_still_image(file_path, file_ext: nil, at_timestamp: nil)
     return yield(file_path) unless FileMethods::VIDEO_FILE_TYPES.include?(file_ext)
 
-    snapshot = gen_video_snapshot(file_path, file_ext)
+    snapshot = gen_video_snapshot(file_path, file_ext, at_timestamp)
     yield snapshot.path
   ensure
     snapshot&.close!
@@ -120,10 +120,24 @@ module ImageSampler
   #   - file_path: the path to the video file
   #   - file_ext: the video's validated type
   # Returns the path to the generated snapshot file.
-  def gen_video_snapshot(file_path, file_ext)
+  def gen_video_snapshot(file_path, file_ext, timestamp = nil)
     output_file = Tempfile.new(["video-preview", ".png"], binmode: true)
     decoder_args = video_alpha_decoder_args(file_path, file_ext)
-    stdout, stderr, status = ExternalCommand.run(Danbooru.config.ffmpeg_path, "-y", *decoder_args, "-threads", "2", "-filter_threads", "1", *FileMethods.ffmpeg_input(file_path, file_ext), "-vf", video_snapshot_filter(file_path, file_ext), "-frames:v", "1", output_file.path, timeout: SNAPSHOT_TIMEOUT)
+
+    if timestamp.nil?
+      seek_args = []
+      filter = video_snapshot_filter(file_path, file_ext)
+    else
+      # We have to start the seek early because if there's no output past the last frame.
+      # tpad extends the video with copies of the last frame, then trim skips to the actual timestamp.
+      rewind = 1
+      start = [timestamp.to_f - rewind, 0].max
+      offset = (timestamp.to_f - start).round(3)
+      seek_args = ["-ss", start.to_s]
+      filter = "tpad=stop_mode=clone:stop_duration=#{rewind},trim=start=#{offset},#{filter}"
+    end
+
+    stdout, stderr, status = ExternalCommand.run(Danbooru.config.ffmpeg_path, "-y", *decoder_args, "-threads", "2", "-filter_threads", "1", *seek_args, *FileMethods.ffmpeg_input(file_path, file_ext), "-vf", filter, "-frames:v", "1", "-update", "1", output_file.path, timeout: SNAPSHOT_TIMEOUT)
 
     unless status == 0
       Rails.logger.warn("[FFMPEG PREVIEW STDOUT] #{stdout.chomp!}")

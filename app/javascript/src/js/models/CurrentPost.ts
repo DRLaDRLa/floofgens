@@ -70,6 +70,8 @@ class CurrentPost {
   public readonly sources: string[];
   public readonly description: string;
 
+  public readonly thumb_settings: CurrentPostThumbSettings;
+
   public readonly tags: CurrentPostTags;
 
   // Additional properties
@@ -112,6 +114,8 @@ class CurrentPost {
     this.locked_tags = obj["locked_tags"] || [];
     this.sources = obj["sources"] || [];
     this.description = obj["description"] || "";
+
+    this.thumb_settings = obj["thumb_settings"] || {} as CurrentPostThumbSettings;
 
     this.tags = obj["tags"] || {};
 
@@ -373,6 +377,10 @@ interface CurrentPostIs {
 interface CurrentPostRelationships {
   parent_id: number | null,
   children: number[],
+}
+
+interface CurrentPostThumbSettings {
+  still_timestamp: number | null | undefined,
 }
 
 type TagCategory = "general" | "artist" | "contributor" | "copyright" | "character" | "species" | "invalid" | "meta" | "lore";

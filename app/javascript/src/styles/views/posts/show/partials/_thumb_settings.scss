@@ -1,0 +1,36 @@
+#thumb-settings-dialog {
+  display: flex;
+  flex-flow: column;
+  gap: 0.5rem;
+
+  & > .input { margin-bottom: 0; }
+  input[type="text"], select {
+    max-width: none;
+    width: 100%;
+    margin: 0.25rem 0;
+    box-sizing: border-box;
+    resize: none;
+  }
+
+  #thumb-settings-dialog-still-timestamp-status {
+    padding: 0.25rem;
+    margin-bottom: 0.25rem;
+    font-size: 85%;
+
+    &.status-error {
+      background: theme.color("danger");
+      font-weight: bold;
+    }
+
+    &.status-warning {
+      background: theme.color("warning");
+    }
+  }
+
+  div.thumb-settings-dialog-submit {
+    display: flex;
+    gap: 0.5rem;
+
+    button { width: 50%; }
+  }
+}

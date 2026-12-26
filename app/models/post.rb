@@ -88,6 +88,8 @@ class Post < ApplicationRecord
 
   has_many :versions, -> {order("post_versions.id ASC")}, :class_name => "PostVersion", :dependent => :destroy
 
+  store_accessor :thumb_settings, :still_timestamp
+
   IMAGE_TYPES = %i[original large preview crop]
 
   module PostFileMethods
@@ -2303,6 +2305,17 @@ class Post < ApplicationRecord
     end
   end
 
+  module ThumbSettingsMethods
+    def still_timestamp
+      nil unless is_video? && duration.present?
+      super&.clamp(0, duration.to_f)
+    end
+
+    def still_timestamp=(timestamp)
+      super(timestamp&.clamp(0, duration.to_f))
+    end
+  end
+
   include PostFileMethods
   include FileMethods
   include AiMethods
@@ -2330,6 +2343,7 @@ class Post < ApplicationRecord
   include Danbooru::HasBitFlags
   include DocumentStore::Model
   include PostIndex
+  include ThumbSettingsMethods
 
   BOOLEAN_ATTRIBUTES = %w[
     _has_embedded_notes
