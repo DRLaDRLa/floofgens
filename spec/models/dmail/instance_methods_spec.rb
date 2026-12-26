@@ -72,6 +72,12 @@ RSpec.describe Dmail do
       dmail = make_dmail(is_read: true)
       expect { dmail.mark_as_unread! }.to change { recipient.reload.unread_dmail_count }.by(1)
     end
+
+    it "does not change the count when the message is already unread" do
+      dmail = make_dmail(is_read: false)
+      expect { dmail.mark_as_unread! }.not_to(change { recipient.reload.unread_dmail_count })
+      expect(dmail.reload.is_read).to be(false)
+    end
   end
 
   # ---------------------------------------------------------------------------

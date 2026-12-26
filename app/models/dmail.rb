@@ -220,6 +220,7 @@ class Dmail < ApplicationRecord
   end
 
   def mark_as_unread!
+    return unless is_read?
     Dmail.transaction do
       update_column(:is_read, false)
       owner.update_columns(unread_dmail_count: owner.unread_dmail_count + 1)
