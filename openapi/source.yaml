@@ -493,6 +493,22 @@ paths:
         "410": { $ref: "#/components/responses/InvalidPage" }
         "422": { $ref: "#/components/responses/InvalidSearch" }
         <<: *itemErrors
+  /p/{id}.json:
+    get:
+      tags: [Posts]
+      operationId: getPostByShortLink
+      summary: Follow a short link to a post
+      description: |
+        The redirect drops query parameters such as `mode`. To use them, convert the ID and request `/posts/{id}.json` directly.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the post in base 32, with the digits `0` to `9` and `a` to `v`
+          schema: { type: string, example: "14" }
+      responses:
+        "302": { description: "A redirect to `/posts/{id}.json`, such as `/posts/36.json` for `/p/14.json`" }
+        <<: *itemErrors
   /posts/{id}/similar/artist.json:
     get: &similarPosts
       tags: [Posts]
