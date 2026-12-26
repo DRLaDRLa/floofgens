@@ -5699,10 +5699,7 @@ paths:
               description: Tags, separated by spaces
             rating:
               type: string
-              enum:
-              - s
-              - q
-              - e
+              description: Ratings (`s`, `q` or `e`), comma-separated
             rating_changed:
               type: string
               enum:

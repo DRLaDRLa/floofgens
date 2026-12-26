@@ -2295,7 +2295,7 @@ paths:
               locked_tags: { type: string, description: "Tags, separated by spaces" }
               locked_tags_added: { type: string, description: "Tags, separated by spaces" }
               locked_tags_removed: { type: string, description: "Tags, separated by spaces" }
-              rating: { type: string, enum: [s, q, e] }
+              rating: { type: string, description: "Ratings (`s`, `q` or `e`), comma-separated" }
               rating_changed: { type: string, enum: [any, s, q, e], description: "Versions that changed the rating, to this one" }
               parent_id: { type: string, description: "An ID, a comma-separated list, or a range such as `>5` or `5..10`" }
               description: { type: string, description: Any of these words in the description }

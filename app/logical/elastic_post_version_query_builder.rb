@@ -9,15 +9,15 @@ class ElasticPostVersionQueryBuilder < ElasticQueryBuilder
     add_range_relation(:id, :id)
 
     if q[:updater_name].present?
-      user_id = User.name_to_id(q[:updater_name])
-      must.push({ term: { updater_id: user_id } }) if user_id
+      # No user has the id 0, so unknown names match nothing
+      must.push({ term: { updater_id: User.name_to_id(q[:updater_name]) || 0 } })
     end
 
     add_range_relation(:updater_id, :updater_id)
     add_range_relation(:post_id, :post_id)
 
     if q[:rating].present?
-      must.concat(q[:rating].split(",").map { |x| { term: { rating: x.to_s.downcase[0] } } })
+      must.push({ terms: { rating: q[:rating].split(",").filter_map { |x| x.strip.downcase[0] } } })
     end
 
     if q[:rating_changed].present?
