@@ -582,6 +582,28 @@ RSpec.describe ForumTopicsController do
       expect(forum_topic.reload.is_sticky).to be(false)
     end
 
+    it "does not let the creator move the topic to a category they cannot create topics in" do
+      category = create(:forum_category, can_create: UserLevel::MODERATOR)
+      sign_in_as user
+      put forum_topic_path(forum_topic, format: :json), params: { forum_topic: { category_id: category.id } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(forum_topic.reload.category_id).not_to eq(category.id)
+    end
+
+    it "lets the creator move the topic to a category they can create topics in" do
+      category = create(:forum_category)
+      sign_in_as user
+      put forum_topic_path(forum_topic), params: { forum_topic: { category_id: category.id } }
+      expect(forum_topic.reload.category_id).to eq(category.id)
+    end
+
+    it "lets a moderator move a member's topic to a category the member cannot create topics in" do
+      category = create(:forum_category, can_create: UserLevel::MODERATOR)
+      sign_in_as mod
+      put forum_topic_path(forum_topic), params: { forum_topic: { category_id: category.id } }
+      expect(forum_topic.reload.category_id).to eq(category.id)
+    end
+
     it "updates updated_at when the creator edits the topic" do
       forum_topic.update_columns(updated_at: 1.hour.ago)
       old_updated_at = forum_topic.updated_at
