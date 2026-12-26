@@ -3,5 +3,7 @@
 class UserMinimalBlueprint < Blueprinter::Base
   identifier :id
 
-  fields :name, :level_string, :favorite_count
+  field :name
+  field :level_string, schema: { type: "string" }
+  field :favorite_count, schema: { type: "integer" }
 end

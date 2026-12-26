@@ -46,11 +46,12 @@ module OpenapiSchema
       "PostThumbnail" => [PostThumbnailBlueprint, :default, Post],
       "PostLegacy" => [PostLegacyBlueprint, :default, Post],
       "Tag" => [TagBlueprint, :default, Tag],
+      "UserMinimal" => [UserMinimalBlueprint, :default, User],
     }
   end
 
   def render
-    document = YAML.load_file(SOURCE_PATH, aliases: true)
+    document = YAML.load_file(SOURCE_PATH, aliases: true).except("x-shared")
     document["components"]["schemas"].merge!(blueprints.transform_values { |args| for_blueprint(*args) })
     # The JSON round trip turns symbols into strings, and keeps YAML from aliasing shared schemas
     HEADER + JSON.parse(document.to_json).to_yaml

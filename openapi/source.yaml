@@ -25,7 +25,72 @@ security:
   - oauth: []
 tags:
   - name: Posts
+  - name: Favorites
   - name: Tags
+x-shared: # Only for reuse in this file, not published
+  error: &error
+    application/json:
+      schema: { $ref: "#/components/schemas/Error" }
+  postList: &postList
+    description: The matching posts
+    content:
+      application/json:
+        schema:
+          anyOf:
+            - &basicList
+              type: array
+              title: Basic list
+              items: { $ref: "#/components/schemas/Post" }
+            - &extendedList
+              type: array
+              title: Extended list
+              items: { $ref: "#/components/schemas/PostExtended" }
+            - &thumbnailList
+              type: array
+              title: Thumbnail list
+              items: { $ref: "#/components/schemas/PostThumbnail" }
+            - &legacyList
+              type: object
+              title: Legacy list
+              required: [posts]
+              properties:
+                posts:
+                  type: array
+                  items: { $ref: "#/components/schemas/PostLegacy" }
+  singlePost: &singlePost
+    description: The post
+    content:
+      application/json:
+        schema:
+          anyOf:
+            - &basicPost
+              $ref: "#/components/schemas/Post"
+              title: Basic single post
+            - &extendedPost
+              $ref: "#/components/schemas/PostExtended"
+              title: Extended single post
+            - &thumbnailPost
+              $ref: "#/components/schemas/PostThumbnail"
+              title: Thumbnail single post
+            - &legacyPost
+              type: object
+              title: Legacy single post
+              required: [post]
+              properties:
+                post: { $ref: "#/components/schemas/PostLegacy" }
+  commonErrors: &commonErrors
+    "400": { $ref: "#/components/responses/BadRequest" }
+    "401": { $ref: "#/components/responses/Unauthorized" }
+    "403": { $ref: "#/components/responses/Forbidden" }
+    "429": { $ref: "#/components/responses/RateLimited" }
+    "503": { $ref: "#/components/responses/Unavailable" }
+  listErrors: &listErrors
+    "410": { $ref: "#/components/responses/InvalidPage" }
+    "422": { $ref: "#/components/responses/InvalidSearch" }
+    <<: *commonErrors
+  itemErrors: &itemErrors
+    "404": { $ref: "#/components/responses/NotFound" }
+    <<: *commonErrors
 paths:
   /posts.json:
     get:
@@ -46,24 +111,12 @@ paths:
           in: query
           description: Look up a single post by the MD5 of its file. All other filters are ignored.
           schema: { type: string }
-        - name: mode
-          in: query
-          description: |
-            - `basic`: `Post`, with a flat list of tags
-            - `extended`: `PostExtended`, with the tags grouped by category
-            - `thumbnail`: `PostThumbnail`, a flat object with what is needed to show a thumbnail
-          schema: { type: string, enum: [basic, extended, thumbnail], default: basic }
+        - $ref: "#/components/parameters/Mode"
         - name: random
           in: query
           description: Any value returns the matching posts in a random order.
           schema: { type: string }
-        - name: v1
-          in: query
-          deprecated: true
-          description: |
-            `true` returns the old format: `PostLegacy` objects, wrapped in `posts` (or in `post`, with `md5`).
-            Overrides `mode`. It will be removed, so don't use it in new projects.
-          schema: { type: string }
+        - $ref: "#/components/parameters/V1"
         - $ref: "#/components/parameters/Limit"
         - $ref: "#/components/parameters/Page"
       responses:
@@ -72,42 +125,184 @@ paths:
           content:
             application/json:
               schema:
-                anyOf:
-                  - type: array
-                    title: Basic list
-                    items: { $ref: "#/components/schemas/Post" }
-                  - type: array
-                    title: Extended list
-                    items: { $ref: "#/components/schemas/PostExtended" }
-                  - type: array
-                    title: Thumbnail list
-                    items: { $ref: "#/components/schemas/PostThumbnail" }
-                  - $ref: "#/components/schemas/Post"
-                    title: Basic single post
-                  - $ref: "#/components/schemas/PostExtended"
-                    title: Extended single post
-                  - $ref: "#/components/schemas/PostThumbnail"
-                    title: Thumbnail single post
-                  - type: object
-                    title: Legacy list
-                    required: [posts]
-                    properties:
-                      posts:
-                        type: array
-                        items: { $ref: "#/components/schemas/PostLegacy" }
-                  - type: object
-                    title: Legacy single post
-                    required: [post]
-                    properties:
-                      post: { $ref: "#/components/schemas/PostLegacy" }
-        "400": { $ref: "#/components/responses/BadRequest" }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-        "403": { $ref: "#/components/responses/Forbidden" }
+                anyOf: [*basicList, *extendedList, *thumbnailList, *basicPost, *extendedPost, *thumbnailPost, *legacyList, *legacyPost]
         "404": { $ref: "#/components/responses/NotFound" }
+        <<: *listErrors
+  /posts/{id}.json:
+    get:
+      tags: [Posts]
+      operationId: getPost
+      summary: Get a post
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/Mode"
+        - $ref: "#/components/parameters/V1"
+      responses:
+        "200": *singlePost
+        <<: *itemErrors
+  /posts/random.json:
+    get:
+      tags: [Posts]
+      operationId: getRandomPost
+      summary: Get a random post
+      parameters:
+        - name: tags
+          in: query
+          description: Pick from the posts that match this search. Returns a `404` if there are none.
+          schema: { type: string }
+        - $ref: "#/components/parameters/Mode"
+        - $ref: "#/components/parameters/V1"
+      responses:
+        "200": *singlePost
+        "422": { $ref: "#/components/responses/InvalidSearch" }
+        <<: *itemErrors
+  /posts/count.json:
+    get:
+      tags: [Posts]
+      operationId: countPosts
+      summary: Count posts
+      parameters:
+        - name: tags
+          in: query
+          description: The search to count. As in any search, deleted posts are left out by default.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The number of matching posts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, capped]
+                properties:
+                  count: { type: integer, description: At most 240001 }
+                  capped: { type: boolean, description: "Whether counting stopped early, so that there are more posts than `count`" }
+        "422": { $ref: "#/components/responses/InvalidSearch" }
+        <<: *commonErrors
+  /posts/{id}/show_seq.json:
+    get:
+      tags: [Posts]
+      operationId: getAdjacentPost
+      summary: Get the next or previous post
+      description: Returns the post that comes after or before this one by ID, or this one if there is none.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: seq
+          in: query
+          description: "`prev` for the next higher ID, `next` for the next lower one"
+          schema: { type: string, enum: [prev, next], default: next }
+        - name: q
+          in: query
+          description: Only consider posts that match this search
+          schema: { type: string }
+        - $ref: "#/components/parameters/Mode"
+        - $ref: "#/components/parameters/V1"
+      responses:
+        "200": *singlePost
         "410": { $ref: "#/components/responses/InvalidPage" }
         "422": { $ref: "#/components/responses/InvalidSearch" }
-        "429": { $ref: "#/components/responses/RateLimited" }
-        "503": { $ref: "#/components/responses/Unavailable" }
+        <<: *itemErrors
+  /posts/{id}/similar/artist.json:
+    get: &similarPosts
+      tags: [Posts]
+      operationId: listSimilarPostsByArtist
+      summary: List similar posts by the same artist
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: limit
+          in: query
+          description: The number of posts. Values outside the range are adjusted to fit.
+          schema: { type: integer, minimum: 1, maximum: 20, default: 6 }
+      responses:
+        "200":
+          description: The similar posts. Empty if there are none, or if you can't see the original post.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SimilarPosts" }
+        <<: *itemErrors
+  /posts/{id}/similar/tags.json:
+    get:
+      <<: *similarPosts
+      operationId: listSimilarPostsByTags
+      summary: List posts by other artists with the same characters or species
+  /popular.json:
+    get:
+      tags: [Posts]
+      operationId: listPopularPosts
+      summary: List popular posts
+      description: |
+        The highest scoring posts that were uploaded in a day, week or month. Includes deleted posts.
+
+        There is only one page, with as many posts as your account shows per page (75 by default).
+        Days are in your account's time zone, or US Eastern if you aren't logged in.
+      parameters:
+        - name: date
+          in: query
+          description: Any date within the period. Defaults to today.
+          schema: { type: string, format: date }
+        - name: scale
+          in: query
+          description: The length of the period
+          schema: { type: string, enum: [day, week, month], default: day }
+        - $ref: "#/components/parameters/Mode"
+        - $ref: "#/components/parameters/V1"
+      responses:
+        "200": *postList
+        "422":
+          description: Invalid `date`
+          content: *error
+        <<: *commonErrors
+  /favorites.json:
+    get:
+      tags: [Favorites]
+      operationId: listFavorites
+      summary: List a user's favorites
+      description: Most recently added first. Includes deleted posts. Empty if the user hides their favorites or is banned.
+      parameters:
+        - name: user_id
+          in: query
+          description: Defaults to yourself. Required if you aren't logged in.
+          schema: { type: integer }
+        - name: tags
+          in: query
+          deprecated: true
+          description: Redirects to the search page. Use `/posts.json` instead.
+          schema: { type: string }
+        - $ref: "#/components/parameters/Mode"
+        - $ref: "#/components/parameters/V1"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/PageNumber"
+      responses:
+        "200": *postList
+        "302": { description: A redirect to the search page if `tags` was used }
+        "410": { $ref: "#/components/responses/InvalidPage" }
+        <<: *itemErrors
+  /posts/{id}/favorites.json:
+    get:
+      tags: [Favorites]
+      operationId: listPostFavorites
+      summary: List the users who favorited a post
+      description: |
+        Sorted by name. Users with privacy mode are left out.
+
+        Returns a `403` if the list is hidden for this post.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: limit
+          in: query
+          description: Results per page. Values outside the range are adjusted to fit.
+          schema: { type: integer, minimum: 1, maximum: 100, default: 75 }
+        - $ref: "#/components/parameters/PageNumber"
+      responses:
+        "200":
+          description: The users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/UserMinimal" }
+        "410": { $ref: "#/components/responses/InvalidPage" }
+        <<: *itemErrors
   /tags.json:
     get:
       tags: [Tags]
@@ -148,13 +343,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Tag" }
-        "400": { $ref: "#/components/responses/BadRequest" }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-        "403": { $ref: "#/components/responses/Forbidden" }
-        "410": { $ref: "#/components/responses/InvalidPage" }
-        "422": { $ref: "#/components/responses/InvalidSearch" }
-        "429": { $ref: "#/components/responses/RateLimited" }
-        "503": { $ref: "#/components/responses/Unavailable" }
+        <<: *listErrors
 components:
   securitySchemes:
     basic:
@@ -168,6 +357,27 @@ components:
       scheme: bearer
       description: An OAuth access token with the `full` scope
   parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+    Mode:
+      name: mode
+      in: query
+      description: |
+        - `basic`: `Post`, with a flat list of tags
+        - `extended`: `PostExtended`, with the tags grouped by category
+        - `thumbnail`: `PostThumbnail`, a flat object with what is needed to show a thumbnail
+      schema: { type: string, enum: [basic, extended, thumbnail], default: basic }
+    V1:
+      name: v1
+      in: query
+      deprecated: true
+      description: |
+        `true` returns the old format: `PostLegacy` objects, wrapped in `posts`, or in `post` for a single post.
+        Overrides `mode`. It will be removed, so don't use it in new projects.
+      schema: { type: string }
     Limit:
       name: limit
       in: query
@@ -180,12 +390,15 @@ components:
         A page number up to 750, or `b<id>` / `a<id>` for the results before or after that ID.
         The ID form sorts results by ID. Use it to go through many results: it is faster and has no page limit.
       schema: { type: string, pattern: "^[ab]?\\d+$", default: "1" }
+    PageNumber:
+      name: page
+      in: query
+      description: A page number up to 750
+      schema: { type: integer, minimum: 1, maximum: 750, default: 1 }
   responses:
     BadRequest:
       description: Malformed request
-      content: &error
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
+      content: *error
     Unauthorized: { description: Wrong credentials or a banned account, content: *error }
     Forbidden: { description: "Not allowed, or blocked (check your `User-Agent`)", content: *error }
     NotFound: { description: Not found, content: *error }
@@ -204,3 +417,23 @@ components:
         reason: { type: string }
         code: { type: [string, "null"] }
         request_id: { type: string }
+    SimilarPosts:
+      type: object
+      required: [post_id, model_version, results, post_data]
+      properties:
+        post_id: { type: integer }
+        model_version: { type: string }
+        results:
+          type: array
+          description: Best match first
+          items:
+            type: object
+            required: [post_id, score, explanation]
+            properties:
+              post_id: { type: integer }
+              score: { type: number, description: "Always 1" }
+              explanation: { type: "null" }
+        post_data:
+          type: array
+          description: The posts from `results`, in no particular order. Posts that no longer exist are missing.
+          items: { $ref: "#/components/schemas/PostThumbnail" }
