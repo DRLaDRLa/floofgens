@@ -41,10 +41,12 @@ module OpenapiValidation
     # Keys that `strict` forbids fail against a schema of `false`
     undocumented_search = (validated.error&.errors || []).select { |error| error.schema == false }.map(&:data_pointer)
     undocumented = (validated.unknown_query_parameters || {}).keys - UNDOCUMENTED_PARAMS - AUTH_PARAMS + undocumented_search
-    raise UndocumentedParameterError, "#{request.path} has undocumented parameters: #{undocumented.join(', ')}" if undocumented.any?
 
     status, headers, body = response = super
     begin
+      # Specs may send garbage on purpose, as long as it's refused
+      raise UndocumentedParameterError, "#{request.path} has undocumented parameters: #{undocumented.join(', ')}" if undocumented.any? && status != 400
+
       DEFINITION.validate_response(request, Rack::Response[status, headers, body], raise_error: true) unless status.in?(IGNORED_STATUSES)
     rescue StandardError
       body.close if body.respond_to?(:close)
