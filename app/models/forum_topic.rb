@@ -11,7 +11,7 @@ class ForumTopic < ApplicationRecord
   before_validation :initialize_is_hidden, on: :create
   validates :creator_id, presence: true
   validate :validate_category
-  validate :validate_category_allows_creation, on: :create
+  validate :validate_category_allows_creation, if: -> { new_record? || will_save_change_to_category_id? }
   validates :original_post, presence: true
   validates_associated :original_post
   validates :title, presence: true
@@ -218,7 +218,7 @@ class ForumTopic < ApplicationRecord
 
     def validate_category_allows_creation
       return true if category.blank?
-      return true if category.can_create?(creator)
+      return true if category.can_create?(new_record? ? creator : (updater || creator))
 
       errors.add(:category, "does not allow new topics")
       false

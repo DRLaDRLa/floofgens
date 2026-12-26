@@ -60,7 +60,7 @@ RSpec.describe ForumTopic do
   end
 
   # -------------------------------------------------------------------------
-  # category_allows_creation (create-only)
+  # category_allows_creation (create, or when the category changes)
   # -------------------------------------------------------------------------
   describe "category_allows_creation" do
     let(:restricted_category) { create(:forum_category, can_create: UserLevel::ADMIN) }
@@ -71,12 +71,12 @@ RSpec.describe ForumTopic do
       expect(record.errors[:category]).to include("does not allow new topics")
     end
 
-    it "is not checked on update" do
+    it "is not checked on update when the category is unchanged" do
       # Create the topic as admin so it passes the creation check
       admin = create(:admin_user)
       topic = CurrentUser.scoped(admin) { create(:forum_topic, category_id: restricted_category.id) }
 
-      # Update as admin; category_allows_creation is on: :create only
+      # Update as the current member, who could not create a topic here
       topic.title = "Updated title"
       expect(topic).to be_valid
     end
