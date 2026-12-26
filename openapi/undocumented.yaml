@@ -70,7 +70,7 @@ site_only:
   wiki_pages: [destroy, show_or_new]
   wrapped_reports: [show]
 
-# Left out on purpose: the controller declares JSON, but these only render HTML, redirect, or send a file
+# Left out on purpose: the controller declares JSON, but these only render HTML or CSS, redirect to an HTML page, or send a file
 not_json:
   avoid_postings: [delete, destroy, undelete]
   blips: [delete, undelete]
@@ -82,7 +82,6 @@ not_json:
   pools: [gallery]
   post_sets: [maintainers, update_posts]
   post_versions: [hide, unhide]
-  posts_short: [show]
   saved_searches: [visit]
   search_trends: [settings]
   staff_notes: [delete, undelete, update]

@@ -913,6 +913,41 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+  "/p/{id}.json":
+    get:
+      tags:
+      - Posts
+      operationId: getPostByShortLink
+      summary: Follow a short link to a post
+      description: 'The redirect drops query parameters such as `mode`. To use them,
+        convert the ID and request `/posts/{id}.json` directly.
+
+        '
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: The ID of the post in base 32, with the digits `0` to `9` and
+          `a` to `v`
+        schema:
+          type: string
+          example: '14'
+      responses:
+        '302':
+          description: A redirect to `/posts/{id}.json`, such as `/posts/36.json`
+            for `/p/14.json`
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
   "/posts/{id}/similar/artist.json":
     get:
       tags:
