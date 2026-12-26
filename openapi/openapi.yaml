@@ -32,6 +32,9 @@ tags:
 - name: Pools
 - name: Wiki pages
 - name: Artists
+- name: Comments
+- name: Notes
+- name: Users
 paths:
   "/posts.json":
     get:
@@ -2975,6 +2978,1256 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+  "/comments.json":
+    get:
+      tags:
+      - Comments
+      operationId: listComments
+      summary: Search comments
+      description: Leaves out comments with a score below your account's threshold
+        (-10 by default), unless they are sticky or you search by `id`.
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            body_matches:
+              type: string
+              description: Words in the comment, limited to the newest 1000 matches.
+                With `*` as a wildcard, the whole text has to match, so use `*part*`.
+            advanced_search:
+              type: string
+              description: Any value turns on quotes, `OR` and `-` in `body_matches`
+            post_id:
+              type: string
+              description: IDs, comma-separated
+            post_tags_match:
+              type: string
+              description: A search for posts. Only the newest 300 are used. Needs
+                an account.
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            poster_name:
+              type: string
+              description: The uploader of the post
+            poster_id:
+              type: string
+            post_note_updater_name:
+              type: string
+              description: Finds posts whose notes were edited by this user
+            post_note_updater_id:
+              type: string
+            is_sticky:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            do_not_bump_post:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            order:
+              type: string
+              enum:
+              - post_id
+              - score
+              - updated_at
+              - id_asc
+              - id_desc
+              description: By default, the newest comments are first. Ignored with
+                `poster_name` and `poster_id`. `id_asc` and `id_desc` are also ignored
+                with `body_matches`, `creator_name` and `creator_id`.
+      - name: group_by
+        in: query
+        description: "`post` lists the posts with the latest comments instead, 5 per
+          page. `search` and `limit` are then ignored."
+        schema:
+          type: string
+          enum:
+          - comment
+          - post
+          default: comment
+      - name: tags
+        in: query
+        description: A search for posts. Only works with `group_by=post`.
+        schema:
+          type: string
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - title: Comments
+                  type: array
+                  items:
+                    "$ref": "#/components/schemas/Comment"
+                - title: Posts (`group_by=post`)
+                  type: array
+                  items:
+                    "$ref": "#/components/schemas/Post"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Comments
+      operationId: createComment
+      summary: Post a comment
+      description: Up to 15 per hour. Needs an account that is at least 7 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              comment:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - comment
+              properties:
+                comment:
+                  type: object
+                  required:
+                  - post_id
+                  - body
+                  properties:
+                    post_id:
+                      type: integer
+                    body:
+                      type: string
+                      maxLength: 10000
+                      description: The text as DText
+                    do_not_bump_post:
+                      type: boolean
+                      default: false
+                      description: Don't move the post up in `order:comment_bumped`
+          application/json:
+            schema:
+              type: object
+              required:
+              - comment
+              properties:
+                comment:
+                  type: object
+                  required:
+                  - post_id
+                  - body
+                  properties:
+                    post_id:
+                      type: integer
+                    body:
+                      type: string
+                      maxLength: 10000
+                      description: The text as DText
+                    do_not_bump_post:
+                      type: boolean
+                      default: false
+                      description: Don't move the post up in `order:comment_bumped`
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Comment"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/comments/{id}.json":
+    get:
+      tags:
+      - Comments
+      operationId: getComment
+      summary: Get a comment
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Comment"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Comments
+      operationId: updateComment
+      summary: Edit your comment
+      description: Doesn't work after a moderator marked the comment with a warning,
+        or if comments on the post are locked.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              comment:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - comment
+              properties:
+                comment:
+                  type: object
+                  required:
+                  - body
+                  properties:
+                    body:
+                      type: string
+                      maxLength: 10000
+          application/json:
+            schema:
+              type: object
+              required:
+              - comment
+              properties:
+                comment:
+                  type: object
+                  required:
+                  - body
+                  properties:
+                    body:
+                      type: string
+                      maxLength: 10000
+      responses:
+        '200':
+          description: The changed comment
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Comment"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/comments/{id}/hide.json":
+    post:
+      tags:
+      - Comments
+      operationId: hideComment
+      summary: Hide your comment
+      description: Only a moderator can make it visible again. Doesn't work after
+        a moderator marked the comment with a warning.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The changed comment
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Comment"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+        '422':
+          "$ref": "#/components/responses/Invalid"
+  "/comments/{id}/votes.json":
+    post:
+      tags:
+      - Comments
+      operationId: voteComment
+      summary: Vote on a comment
+      description: Repeating the same vote removes it, unless `no_unvote` is set.
+        Up to 10 per hour. Needs an account that is at least 3 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - score
+              properties:
+                score:
+                  type: integer
+                  enum:
+                  - 1
+                  - -1
+                  description: '1: up, -1: down'
+                no_unvote:
+                  type: boolean
+                  default: false
+                  description: Keep the vote if it is the same as before
+          application/json:
+            schema:
+              type: object
+              required:
+              - score
+              properties:
+                score:
+                  type: integer
+                  enum:
+                  - 1
+                  - -1
+                  description: '1: up, -1: down'
+                no_unvote:
+                  type: boolean
+                  default: false
+                  description: Keep the vote if it is the same as before
+      responses:
+        '200':
+          description: The new score
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - score
+                - our_score
+                properties:
+                  score:
+                    type: integer
+                  our_score:
+                    type: integer
+                    enum:
+                    - -1
+                    - 0
+                    - 1
+                    description: Your vote, or 0 if it was removed
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    delete:
+      tags:
+      - Comments
+      operationId: unvoteComment
+      summary: Remove your vote from a comment
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Removed, or there was no vote
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/notes.json":
+    get:
+      tags:
+      - Notes
+      operationId: listNotes
+      summary: Search notes
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            body_matches:
+              type: string
+              description: Words in the note. With `*` as a wildcard, the whole text
+                has to match, so use `*part*`.
+            post_id:
+              type: string
+              description: IDs, comma-separated
+            post_tags_match:
+              type: string
+              description: A search for posts. Needs an account.
+            creator_name:
+              type: string
+            creator_id:
+              type: string
+              description: User IDs, comma-separated
+            post_note_updater_name:
+              type: string
+              description: Finds posts whose notes were edited by this user
+            post_note_updater_id:
+              type: string
+            is_active:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+              description: "`no` finds deleted notes. By default, both are listed."
+            order:
+              type: string
+              enum:
+              - id_asc
+              - id_desc
+              description: By default, the newest notes are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Note"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    post:
+      tags:
+      - Notes
+      operationId: createNote
+      summary: Add a note to a post
+      description: You can create or change 50 notes per hour. Needs an account that
+        is at least 3 days old.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              note:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - note
+              properties:
+                note:
+                  type: object
+                  required:
+                  - post_id
+                  - x
+                  - "y"
+                  - width
+                  - height
+                  - body
+                  properties:
+                    post_id:
+                      type: integer
+                    x:
+                      type: integer
+                      description: Distance from the left, in pixels of the full-size
+                        image
+                    "y":
+                      type: integer
+                      description: Distance from the top
+                    width:
+                      type: integer
+                    height:
+                      type: integer
+                    body:
+                      type: string
+                      maxLength: 1000
+                      description: The text as DText
+          application/json:
+            schema:
+              type: object
+              required:
+              - note
+              properties:
+                note:
+                  type: object
+                  required:
+                  - post_id
+                  - x
+                  - "y"
+                  - width
+                  - height
+                  - body
+                  properties:
+                    post_id:
+                      type: integer
+                    x:
+                      type: integer
+                      description: Distance from the left, in pixels of the full-size
+                        image
+                    "y":
+                      type: integer
+                      description: Distance from the top
+                    width:
+                      type: integer
+                    height:
+                      type: integer
+                    body:
+                      type: string
+                      maxLength: 1000
+                      description: The text as DText
+      responses:
+        '200':
+          description: The new note
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - note
+                - dtext
+                properties:
+                  note:
+                    "$ref": "#/components/schemas/Note"
+                  dtext:
+                    type: string
+                    description: The text as HTML
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/notes/{id}.json":
+    get:
+      tags:
+      - Notes
+      operationId: getNote
+      summary: Get a note
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Note"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Notes
+      operationId: updateNote
+      summary: Edit a note
+      description: Send only what you want to change.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              note:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - note
+              properties:
+                note:
+                  type: object
+                  properties:
+                    x:
+                      type: integer
+                      description: Distance from the left, in pixels of the full-size
+                        image
+                    "y":
+                      type: integer
+                      description: Distance from the top
+                    width:
+                      type: integer
+                    height:
+                      type: integer
+                    body:
+                      type: string
+                      maxLength: 1000
+                      description: The text as DText
+          application/json:
+            schema:
+              type: object
+              required:
+              - note
+              properties:
+                note:
+                  type: object
+                  properties:
+                    x:
+                      type: integer
+                      description: Distance from the left, in pixels of the full-size
+                        image
+                    "y":
+                      type: integer
+                      description: Distance from the top
+                    width:
+                      type: integer
+                    height:
+                      type: integer
+                    body:
+                      type: string
+                      maxLength: 1000
+                      description: The text as DText
+      responses:
+        '200':
+          description: The changed note
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - note
+                - dtext
+                - posts
+                properties:
+                  note:
+                    "$ref": "#/components/schemas/Note"
+                  dtext:
+                    type: string
+                    description: The text as HTML
+                  posts:
+                    type: object
+                    description: Used by the site itself
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    delete:
+      tags:
+      - Notes
+      operationId: deleteNote
+      summary: Delete a note
+      description: Reverting the note to an earlier version brings it back.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      responses:
+        '204':
+          description: Deleted
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/notes/{id}/revert.json":
+    put:
+      tags:
+      - Notes
+      operationId: revertNote
+      summary: Revert a note to an earlier version
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - version_id
+              properties:
+                version_id:
+                  type: integer
+                  description: The version's `id`, not its version number
+          application/json:
+            schema:
+              type: object
+              required:
+              - version_id
+              properties:
+                version_id:
+                  type: integer
+                  description: The version's `id`, not its version number
+      responses:
+        '204':
+          description: Reverted
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/users.json":
+    get:
+      tags:
+      - Users
+      operationId: listUsers
+      summary: Search users
+      parameters:
+      - name: search
+        in: query
+        style: deepObject
+        explode: true
+        description: Filters, sent as `search[id]=1`.
+        schema:
+          type: object
+          properties:
+            id:
+              type: string
+              description: An ID, a comma-separated list, or a range such as `>5`
+                or `5..10`
+            created_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            updated_at:
+              type: string
+              description: A date, or a range such as `>2026-01-01`
+            name_matches:
+              type: string
+              description: The name, with `*` as a wildcard
+            about_me:
+              type: string
+              description: Words in the profile. With `*` as a wildcard, the whole
+                text has to match, so use `*part*`.
+            avatar_id:
+              type: string
+              description: The ID of the post used as the avatar
+            level:
+              type: string
+              description: As listed in `User`
+            min_level:
+              type: string
+            max_level:
+              type: string
+            can_approve_posts:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            can_upload_free:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+            can_karma_free:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+              description: Has enough upload karma to skip the upload limit
+            order:
+              type: string
+              enum:
+              - name
+              - post_upload_count
+              - note_count
+              - post_update_count
+              - upload_karma
+              - id_asc
+              - id_desc
+              description: By default, the newest users are first
+      - "$ref": "#/components/parameters/Limit"
+      - "$ref": "#/components/parameters/Page"
+      responses:
+        '200':
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/User"
+        '410':
+          "$ref": "#/components/responses/InvalidPage"
+        '422':
+          "$ref": "#/components/responses/InvalidSearch"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/users/me.json":
+    get:
+      tags:
+      - Users
+      operationId: getMe
+      summary: Get your own account
+      responses:
+        '200':
+          description: Your account and settings. `id` is `null` if you sent no credentials.
+            Wrong ones give a `401`.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - "$ref": "#/components/schemas/UserFull"
+                - title: Not logged in
+                  required:
+                  - id
+                  properties:
+                    id:
+                      type: 'null'
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+  "/users/{id}.json":
+    get:
+      tags:
+      - Users
+      operationId: getUser
+      summary: Get a user
+      parameters:
+      - "$ref": "#/components/parameters/IdOrName"
+      responses:
+        '200':
+          description: The match
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UserFull"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
+    patch:
+      tags:
+      - Users
+      operationId: updateUser
+      summary: Change your settings
+      description: Always changes your own account, whatever the `id`.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/IdOrName"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              user:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - user
+              properties:
+                user:
+                  type: object
+                  properties:
+                    blacklisted_tags:
+                      type: string
+                      maxLength: 150000
+                      description: One rule per line
+                    favorite_tags:
+                      type: string
+                      description: Up to 200 tags. Shown as suggestions when editing
+                        tags.
+                    profile_about:
+                      type: string
+                      maxLength: 50000
+                      description: The text as DText
+                    profile_artinfo:
+                      type: string
+                      maxLength: 50000
+                      description: The text as DText
+                    avatar_id:
+                      type:
+                      - integer
+                      - string
+                      description: The ID of a post
+                    per_page:
+                      type: integer
+                      minimum: 1
+                      maximum: 320
+                      description: Also the default `limit` for posts
+                      favorites and pools.:
+                    time_zone:
+                      type: string
+                      description: A Rails time zone name, not an IANA one
+                      example: Eastern Time (US & Canada)
+                    comment_threshold:
+                      type: integer
+                      description: Hides comments with a lower score
+                    default_image_size:
+                      type: string
+                      enum:
+                      - large
+                      - fit
+                      - fitv
+                      - original
+                    custom_style:
+                      type: string
+                      maxLength: 500000
+                      description: CSS
+                    dmail_filter_attributes:
+                      type: object
+                      description: Direct messages with one of these words are marked
+                        as read and hidden
+                      properties:
+                        id:
+                          type:
+                          - integer
+                          - string
+                          description: Leave this out
+                        words:
+                          type: string
+                          maxLength: 1000
+                          description: Separated by spaces
+                    blacklist_users:
+                      type: boolean
+                    description_collapsed_initially:
+                      type: boolean
+                    hide_comments:
+                      type: boolean
+                    show_hidden_comments:
+                      type: boolean
+                      description: Shows your own hidden comments in lists
+                    show_post_statistics:
+                      type: boolean
+                    receive_email_notifications:
+                      type: boolean
+                    enable_keyboard_navigation:
+                      type: boolean
+                    enable_privacy_mode:
+                      type: boolean
+                      description: Hides your favorites from others
+                    enable_auto_complete:
+                      type: boolean
+                    enable_safe_mode:
+                      type: boolean
+                      description: Only shows posts with the rating `s`, also in the
+                        API
+                    disable_responsive_mode:
+                      type: boolean
+                    disable_user_dmails:
+                      type: boolean
+                      description: Only staff can then message you, and you can only
+                        message staff
+                    enable_compact_uploader:
+                      type: boolean
+                      description: Needs at least 10 uploads
+                    forum_notification_dot:
+                      type: boolean
+          application/json:
+            schema:
+              type: object
+              required:
+              - user
+              properties:
+                user:
+                  type: object
+                  properties:
+                    blacklisted_tags:
+                      type: string
+                      maxLength: 150000
+                      description: One rule per line
+                    favorite_tags:
+                      type: string
+                      description: Up to 200 tags. Shown as suggestions when editing
+                        tags.
+                    profile_about:
+                      type: string
+                      maxLength: 50000
+                      description: The text as DText
+                    profile_artinfo:
+                      type: string
+                      maxLength: 50000
+                      description: The text as DText
+                    avatar_id:
+                      type:
+                      - integer
+                      - string
+                      description: The ID of a post
+                    per_page:
+                      type: integer
+                      minimum: 1
+                      maximum: 320
+                      description: Also the default `limit` for posts
+                      favorites and pools.:
+                    time_zone:
+                      type: string
+                      description: A Rails time zone name, not an IANA one
+                      example: Eastern Time (US & Canada)
+                    comment_threshold:
+                      type: integer
+                      description: Hides comments with a lower score
+                    default_image_size:
+                      type: string
+                      enum:
+                      - large
+                      - fit
+                      - fitv
+                      - original
+                    custom_style:
+                      type: string
+                      maxLength: 500000
+                      description: CSS
+                    dmail_filter_attributes:
+                      type: object
+                      description: Direct messages with one of these words are marked
+                        as read and hidden
+                      properties:
+                        id:
+                          type:
+                          - integer
+                          - string
+                          description: Leave this out
+                        words:
+                          type: string
+                          maxLength: 1000
+                          description: Separated by spaces
+                    blacklist_users:
+                      type: boolean
+                    description_collapsed_initially:
+                      type: boolean
+                    hide_comments:
+                      type: boolean
+                    show_hidden_comments:
+                      type: boolean
+                      description: Shows your own hidden comments in lists
+                    show_post_statistics:
+                      type: boolean
+                    receive_email_notifications:
+                      type: boolean
+                    enable_keyboard_navigation:
+                      type: boolean
+                    enable_privacy_mode:
+                      type: boolean
+                      description: Hides your favorites from others
+                    enable_auto_complete:
+                      type: boolean
+                    enable_safe_mode:
+                      type: boolean
+                      description: Only shows posts with the rating `s`, also in the
+                        API
+                    disable_responsive_mode:
+                      type: boolean
+                    disable_user_dmails:
+                      type: boolean
+                      description: Only staff can then message you, and you can only
+                        message staff
+                    enable_compact_uploader:
+                      type: boolean
+                      description: Needs at least 10 uploads
+                    forum_notification_dot:
+                      type: boolean
+      responses:
+        '204':
+          description: Updated
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
 components:
   securitySchemes:
     basic:
@@ -3131,6 +4384,12 @@ components:
           type:
           - string
           - 'null'
+        reasons:
+          type: array
+          items:
+            type: string
+          deprecated: true
+          description: The same as `message` as a list. Only some endpoints send it.
         errors:
           type: object
           description: The problems with each field
@@ -4764,6 +6023,574 @@ components:
           format: date-time
         is_active:
           type: boolean
+    Comment:
+      type: object
+      required:
+      - id
+      - created_at
+      - updated_at
+      - post_id
+      - creator_id
+      - body
+      - score
+      - updater_id
+      - do_not_bump_post
+      - is_hidden
+      - is_sticky
+      - warning_type
+      - warning_user_id
+      - creator_name
+      - updater_name
+      - vote
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        post_id:
+          type: integer
+        creator_id:
+          type: integer
+        body:
+          type: string
+        score:
+          type: integer
+        updater_id:
+          type:
+          - integer
+          - 'null'
+        do_not_bump_post:
+          type: boolean
+        is_hidden:
+          type: boolean
+        is_sticky:
+          type: boolean
+        warning_type:
+          type:
+          - string
+          - 'null'
+          enum:
+          - warning
+          - record
+          - ban
+          -
+        warning_user_id:
+          type:
+          - integer
+          - 'null'
+        creator_name:
+          type: string
+        updater_name:
+          type: string
+        vote:
+          type: integer
+          enum:
+          - -1
+          - 0
+          - 1
+          description: Your vote
+    Note:
+      type: object
+      required:
+      - id
+      - creator_id
+      - post_id
+      - x
+      - "y"
+      - width
+      - height
+      - is_active
+      - body
+      - created_at
+      - updated_at
+      - version
+      - creator_name
+      properties:
+        id:
+          type: integer
+        creator_id:
+          type: integer
+        post_id:
+          type: integer
+        x:
+          type: integer
+        "y":
+          type: integer
+        width:
+          type: integer
+        height:
+          type: integer
+        is_active:
+          type: boolean
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        creator_name:
+          type: string
+    User:
+      type: object
+      required:
+      - id
+      - created_at
+      - name
+      - avatar_id
+      - base_upload_limit
+      - level
+      - level_string
+      - upload_karma
+      - post_upload_count
+      - post_update_count
+      - note_update_count
+      - is_banned
+      - can_approve_posts
+      - can_upload_free
+      - upload_karma_free
+      - is_verified
+      - has_cropped_avatar
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        name:
+          type: string
+        avatar_id:
+          type:
+          - integer
+          - 'null'
+        base_upload_limit:
+          type: integer
+        level:
+          type: integer
+          enum:
+          - 0
+          - 10
+          - 20
+          - 30
+          - 40
+          - 50
+          - 60
+          - 70
+          - 80
+          description: '0: Anonymous, 10: Blocked, 20: Member, 30: Privileged, 40:
+            Former Staff, 50: Staff, 60: Janitor, 70: Moderator, 80: Admin'
+        level_string:
+          type: string
+          description: The name of the level
+        upload_karma:
+          type: integer
+        post_upload_count:
+          type: integer
+        post_update_count:
+          type: integer
+        note_update_count:
+          type: integer
+        is_banned:
+          type: boolean
+        can_approve_posts:
+          type: boolean
+        can_upload_free:
+          type: boolean
+        upload_karma_free:
+          type: boolean
+          description: Has enough upload karma to skip the upload limit. `can_upload_free`
+            does the same.
+        is_verified:
+          type: boolean
+          description: Whether the email address is confirmed
+        has_cropped_avatar:
+          type: boolean
+        last_logged_in_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Only for yourself
+        blacklist_users:
+          type: boolean
+          description: Only for yourself
+        description_collapsed_initially:
+          type: boolean
+          description: Only for yourself
+        hide_comments:
+          type: boolean
+          description: Only for yourself
+        show_hidden_comments:
+          type: boolean
+          description: Only for yourself
+        show_post_statistics:
+          type: boolean
+          description: Only for yourself
+        receive_email_notifications:
+          type: boolean
+          description: Only for yourself
+        enable_keyboard_navigation:
+          type: boolean
+          description: Only for yourself
+        enable_privacy_mode:
+          type: boolean
+          description: Only for yourself
+        enable_auto_complete:
+          type: boolean
+          description: Only for yourself
+        enable_safe_mode:
+          type: boolean
+          description: Only for yourself
+        disable_responsive_mode:
+          type: boolean
+          description: Only for yourself
+        no_flagging:
+          type: boolean
+          description: Only for yourself
+        disable_user_dmails:
+          type: boolean
+          description: Only for yourself
+        enable_compact_uploader:
+          type: boolean
+          description: Only for yourself
+        replacements_beta:
+          type: boolean
+          description: Only for yourself
+        forum_notification_dot:
+          type: boolean
+          description: Only for yourself
+        oauth_applications_beta:
+          type: boolean
+          description: Only for yourself
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Only for yourself
+        email:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        last_forum_read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Only for yourself
+        recent_tags:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        comment_threshold:
+          type: integer
+          description: Only for yourself
+        default_image_size:
+          type: string
+          description: Only for yourself
+        favorite_tags:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        blacklisted_tags:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        time_zone:
+          type: string
+          description: Only for yourself
+        per_page:
+          type: integer
+          description: Only for yourself
+        custom_style:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        unread_dmail_count:
+          type: integer
+          description: Only for yourself
+        favorite_count:
+          type: integer
+          description: Only for yourself
+        api_regen_multiplier:
+          type: integer
+          description: Only for yourself
+        api_burst_limit:
+          type: integer
+          description: Only for yourself
+        remaining_api_limit:
+          type: integer
+          description: Only for yourself
+        statement_timeout:
+          type: integer
+          description: Only for yourself
+        favorite_limit:
+          type: integer
+          description: Only for yourself
+        tag_query_limit:
+          type: integer
+          description: Only for yourself
+        has_mail:
+          type: boolean
+          description: Only for yourself
+    UserFull:
+      type: object
+      required:
+      - id
+      - created_at
+      - name
+      - avatar_id
+      - base_upload_limit
+      - level
+      - level_string
+      - upload_karma
+      - post_upload_count
+      - post_update_count
+      - note_update_count
+      - is_banned
+      - can_approve_posts
+      - can_upload_free
+      - upload_karma_free
+      - is_verified
+      - has_cropped_avatar
+      - favorite_count
+      - wiki_page_version_count
+      - artist_version_count
+      - pool_version_count
+      - forum_post_count
+      - comment_count
+      - positive_feedback_count
+      - neutral_feedback_count
+      - negative_feedback_count
+      - upload_slots
+      - profile_about
+      - profile_artinfo
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        name:
+          type: string
+        avatar_id:
+          type:
+          - integer
+          - 'null'
+        base_upload_limit:
+          type: integer
+        level:
+          type: integer
+          enum:
+          - 0
+          - 10
+          - 20
+          - 30
+          - 40
+          - 50
+          - 60
+          - 70
+          - 80
+          description: '0: Anonymous, 10: Blocked, 20: Member, 30: Privileged, 40:
+            Former Staff, 50: Staff, 60: Janitor, 70: Moderator, 80: Admin'
+        level_string:
+          type: string
+          description: The name of the level
+        upload_karma:
+          type: integer
+        post_upload_count:
+          type: integer
+        post_update_count:
+          type: integer
+        note_update_count:
+          type: integer
+        is_banned:
+          type: boolean
+        can_approve_posts:
+          type: boolean
+        can_upload_free:
+          type: boolean
+        upload_karma_free:
+          type: boolean
+          description: Has enough upload karma to skip the upload limit. `can_upload_free`
+            does the same.
+        is_verified:
+          type: boolean
+          description: Whether the email address is confirmed
+        has_cropped_avatar:
+          type: boolean
+        last_logged_in_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Only for yourself
+        blacklist_users:
+          type: boolean
+          description: Only for yourself
+        description_collapsed_initially:
+          type: boolean
+          description: Only for yourself
+        hide_comments:
+          type: boolean
+          description: Only for yourself
+        show_hidden_comments:
+          type: boolean
+          description: Only for yourself
+        show_post_statistics:
+          type: boolean
+          description: Only for yourself
+        receive_email_notifications:
+          type: boolean
+          description: Only for yourself
+        enable_keyboard_navigation:
+          type: boolean
+          description: Only for yourself
+        enable_privacy_mode:
+          type: boolean
+          description: Only for yourself
+        enable_auto_complete:
+          type: boolean
+          description: Only for yourself
+        enable_safe_mode:
+          type: boolean
+          description: Only for yourself
+        disable_responsive_mode:
+          type: boolean
+          description: Only for yourself
+        no_flagging:
+          type: boolean
+          description: Only for yourself
+        disable_user_dmails:
+          type: boolean
+          description: Only for yourself
+        enable_compact_uploader:
+          type: boolean
+          description: Only for yourself
+        replacements_beta:
+          type: boolean
+          description: Only for yourself
+        forum_notification_dot:
+          type: boolean
+          description: Only for yourself
+        oauth_applications_beta:
+          type: boolean
+          description: Only for yourself
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Only for yourself
+        email:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        last_forum_read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Only for yourself
+        recent_tags:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        comment_threshold:
+          type: integer
+          description: Only for yourself
+        default_image_size:
+          type: string
+          description: Only for yourself
+        favorite_tags:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        blacklisted_tags:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        time_zone:
+          type: string
+          description: Only for yourself
+        per_page:
+          type: integer
+          description: Only for yourself
+        custom_style:
+          type:
+          - string
+          - 'null'
+          description: Only for yourself
+        unread_dmail_count:
+          type: integer
+          description: Only for yourself
+        favorite_count:
+          type:
+          - integer
+          - 'null'
+          description: "`null` if the user hides their favorites or is banned"
+        api_regen_multiplier:
+          type: integer
+          description: Only for yourself
+        api_burst_limit:
+          type: integer
+          description: Only for yourself
+        remaining_api_limit:
+          type: integer
+          description: Only for yourself
+        statement_timeout:
+          type: integer
+          description: Only for yourself
+        favorite_limit:
+          type: integer
+          description: Only for yourself
+        tag_query_limit:
+          type: integer
+          description: Only for yourself
+        has_mail:
+          type: boolean
+          description: Only for yourself
+        wiki_page_version_count:
+          type: integer
+        artist_version_count:
+          type: integer
+        pool_version_count:
+          type: integer
+        forum_post_count:
+          type: integer
+        comment_count:
+          type: integer
+        positive_feedback_count:
+          type: integer
+        neutral_feedback_count:
+          type: integer
+        negative_feedback_count:
+          type: integer
+        upload_slots:
+          type: integer
+        profile_about:
+          type: string
+        profile_artinfo:
+          type: string
+        flag_count:
+          type: integer
+          description: Only for yourself
     UserMinimal:
       type: object
       required:

@@ -5,7 +5,9 @@ require "openapi_first"
 # Checks every request that specs make to a documented endpoint against openapi/openapi.yaml.
 module OpenapiValidation
   # Sent by the frontend or by specs, and deliberately left out of the documentation
-  UNDOCUMENTED_PARAMS = %w[ref v2].freeze
+  UNDOCUMENTED_PARAMS = %w[ref show_filtered v2].freeze
+  # Search filters that only staff can use, also left out
+  STAFF_FILTERS = %w[ip_addr is_hidden].freeze
   # Documented as security schemes instead of parameters
   AUTH_PARAMS = %w[login api_key].freeze
 
@@ -20,6 +22,7 @@ module OpenapiValidation
     case node
     when Hash
       node = node.transform_values { |value| strict(value) }
+      STAFF_FILTERS.each { |filter| node["schema"]["properties"][filter] ||= {} } if node.values_at("name", "in") == %w[search query]
       node["additionalProperties"] = false if node["type"] == "object" && node.key?("properties")
       node
     when Array

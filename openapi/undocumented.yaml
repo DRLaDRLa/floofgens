@@ -10,8 +10,6 @@ todo:
   bans: [index, show]
   blips: [create, index, show, update]
   bulk_update_requests: [create, destroy, index, show, update]
-  comment_votes: [create, destroy]
-  comments: [create, for_post, hide, index, show, update]
   db_exports: [index]
   dmails: [bulk_delete, destroy, index, mark_all_as_read, mark_as_read, mark_as_unread, show, undelete]
   dtext_previews: [create]
@@ -24,7 +22,6 @@ todo:
   mod_actions: [index, show]
   news_updates: [index]
   note_versions: [index]
-  notes: [create, destroy, index, revert, show, update]
   pool_elements: [create, destroy]
   pool_versions: [index]
   post_approvals: [index]
@@ -53,7 +50,6 @@ todo:
   uploads: [create, show]
   user_feedbacks: [index, show]
   user_name_change_requests: [show]
-  users: [create, index, me, show, update, upload_limit]
   wiki_page_versions: [index, show]
 
 # Left out on purpose: staff tools, logging in, monitoring, and helpers for our own pages
@@ -64,7 +60,7 @@ site_only:
   blips: [destroy, warning]
   bulk_update_requests: [approve]
   comment_votes: [delete, index, lock]
-  comments: [destroy, unhide, warning]
+  comments: [destroy, for_post, unhide, warning]
   doorkeeper/openid_connect/discovery: [keys, provider, webfinger]
   doorkeeper/openid_connect/userinfo: [show]
   doorkeeper/token_info: [show]
@@ -115,7 +111,7 @@ site_only:
   uploads: [index]
   user_feedbacks: [create, delete, destroy, undelete, update]
   user_name_change_requests: [index]
-  users: [avatar_menu, toggle_karma_free, toggle_uploads, upload_tags]
+  users: [avatar_menu, create, toggle_karma_free, toggle_uploads, upload_limit, upload_tags]
   wiki_pages: [destroy, show_or_new]
   wrapped_reports: [show]
 

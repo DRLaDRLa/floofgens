@@ -58,6 +58,10 @@ module OpenapiSchema
       "Artist" => [ArtistBlueprint, :default, Artist],
       "ArtistWithDomains" => [ArtistBlueprint, :with_domains, Artist],
       "ArtistUrl" => [ArtistUrlBlueprint, :default, ArtistUrl],
+      "Comment" => [CommentBlueprint, :default, Comment],
+      "Note" => [NoteBlueprint, :default, Note],
+      "User" => [UserBlueprint, :default, User],
+      "UserFull" => [UserBlueprint, :full, User],
       "UserMinimal" => [UserMinimalBlueprint, :default, User],
     }
   end

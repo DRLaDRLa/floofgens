@@ -63,6 +63,15 @@ RSpec.describe "OpenAPI documentation" do
     end
   end
 
+  it "describes deleting and reverting notes" do
+    note = create(:note)
+    sign_in_as create(:user)
+    delete note_path(note, format: :json)
+    expect(response).to have_http_status(:no_content)
+    put revert_note_path(note, format: :json), params: { version_id: note.versions.first.id }
+    expect(note.reload.is_active).to be(true)
+  end
+
   it "describes withdrawing alias and implication requests" do
     member = create(:user)
     records = CurrentUser.scoped(member) { [create(:tag_alias), create(:tag_implication)] }

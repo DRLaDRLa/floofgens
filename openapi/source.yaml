@@ -32,6 +32,9 @@ tags:
   - name: Pools
   - name: Wiki pages
   - name: Artists
+  - name: Comments
+  - name: Notes
+  - name: Users
 x-shared: # Only for reuse in this file, not published
   searchBase: &searchBase
     id: { type: string, description: "An ID, a comma-separated list, or a range such as `>5` or `5..10`" }
@@ -1243,6 +1246,488 @@ paths:
         "204": { description: Reverted }
         "422": { $ref: "#/components/responses/Invalid" }
         <<: *itemErrors
+  /comments.json:
+    get:
+      tags: [Comments]
+      operationId: listComments
+      summary: Search comments
+      description: Leaves out comments with a score below your account's threshold (-10 by default), unless they are sticky or you search by `id`.
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[id]=1`.
+          schema:
+            type: object
+            properties:
+              <<: *searchBase
+              body_matches: { type: string, description: "Words in the comment, limited to the newest 1000 matches. With `*` as a wildcard, the whole text has to match, so use `*part*`." }
+              advanced_search: { type: string, description: "Any value turns on quotes, `OR` and `-` in `body_matches`" }
+              post_id: { type: string, description: "IDs, comma-separated" }
+              post_tags_match: { type: string, description: "A search for posts. Only the newest 300 are used. Needs an account." }
+              creator_name: { type: string }
+              creator_id: { type: string, description: "User IDs, comma-separated" }
+              poster_name: { type: string, description: The uploader of the post }
+              poster_id: { type: string }
+              post_note_updater_name: { type: string, description: Finds posts whose notes were edited by this user }
+              post_note_updater_id: { type: string }
+              is_sticky: { type: string, enum: ["yes", "no"] }
+              do_not_bump_post: { type: string, enum: ["yes", "no"] }
+              order:
+                type: string
+                enum: [post_id, score, updated_at, id_asc, id_desc]
+                description: "By default, the newest comments are first. Ignored with `poster_name` and `poster_id`. `id_asc` and `id_desc` are also ignored with `body_matches`, `creator_name` and `creator_id`."
+        - name: group_by
+          in: query
+          description: "`post` lists the posts with the latest comments instead, 5 per page. `search` and `limit` are then ignored."
+          schema: { type: string, enum: [comment, post], default: comment }
+        - name: tags
+          in: query
+          description: A search for posts. Only works with `group_by=post`.
+          schema: { type: string }
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matches
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - title: Comments
+                    type: array
+                    items: { $ref: "#/components/schemas/Comment" }
+                  - title: "Posts (`group_by=post`)"
+                    type: array
+                    items: { $ref: "#/components/schemas/Post" }
+        <<: *listErrors
+    post:
+      tags: [Comments]
+      operationId: createComment
+      summary: Post a comment
+      description: Up to 15 per hour. Needs an account that is at least 7 days old.
+      security: *loginRequired
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { comment: { style: deepObject, explode: true } }
+            schema: &comment
+              type: object
+              required: [comment]
+              properties:
+                comment:
+                  type: object
+                  required: [post_id, body]
+                  properties:
+                    post_id: { type: integer }
+                    body: { type: string, maxLength: 10000, description: The text as DText }
+                    do_not_bump_post: { type: boolean, default: false, description: "Don't move the post up in `order:comment_bumped`" }
+          application/json:
+            schema: *comment
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Comment" }
+        <<: *commonErrors
+        "422": { $ref: "#/components/responses/Invalid" }
+  /comments/{id}.json:
+    get:
+      tags: [Comments]
+      operationId: getComment
+      summary: Get a comment
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Comment" }
+        <<: *itemErrors
+    patch:
+      tags: [Comments]
+      operationId: updateComment
+      summary: Edit your comment
+      description: Doesn't work after a moderator marked the comment with a warning, or if comments on the post are locked.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { comment: { style: deepObject, explode: true } }
+            schema: &commentEdit
+              type: object
+              required: [comment]
+              properties:
+                comment:
+                  type: object
+                  required: [body]
+                  properties:
+                    body: { type: string, maxLength: 10000 }
+          application/json:
+            schema: *commentEdit
+      responses:
+        "200":
+          description: The changed comment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Comment" }
+        <<: *itemErrors
+        "422": { $ref: "#/components/responses/Invalid" }
+  /comments/{id}/hide.json:
+    post:
+      tags: [Comments]
+      operationId: hideComment
+      summary: Hide your comment
+      description: Only a moderator can make it visible again. Doesn't work after a moderator marked the comment with a warning.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The changed comment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Comment" }
+        <<: *itemErrors
+        "422": { $ref: "#/components/responses/Invalid" }
+  /comments/{id}/votes.json:
+    post:
+      tags: [Comments]
+      operationId: voteComment
+      summary: Vote on a comment
+      description: Repeating the same vote removes it, unless `no_unvote` is set. Up to 10 per hour. Needs an account that is at least 3 days old.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: *vote
+          application/json:
+            schema: *vote
+      responses:
+        "200":
+          description: The new score
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [score, our_score]
+                properties:
+                  score: { type: integer }
+                  our_score: { type: integer, enum: [-1, 0, 1], description: "Your vote, or 0 if it was removed" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+    delete:
+      tags: [Comments]
+      operationId: unvoteComment
+      summary: Remove your vote from a comment
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: "Removed, or there was no vote" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+  /notes.json:
+    get:
+      tags: [Notes]
+      operationId: listNotes
+      summary: Search notes
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[id]=1`.
+          schema:
+            type: object
+            properties:
+              <<: *searchBase
+              body_matches: { type: string, description: "Words in the note. With `*` as a wildcard, the whole text has to match, so use `*part*`." }
+              post_id: { type: string, description: "IDs, comma-separated" }
+              post_tags_match: { type: string, description: A search for posts. Needs an account. }
+              creator_name: { type: string }
+              creator_id: { type: string, description: "User IDs, comma-separated" }
+              post_note_updater_name: { type: string, description: Finds posts whose notes were edited by this user }
+              post_note_updater_id: { type: string }
+              is_active: { type: string, enum: ["yes", "no"], description: "`no` finds deleted notes. By default, both are listed." }
+              order:
+                type: string
+                enum: [id_asc, id_desc]
+                description: "By default, the newest notes are first"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Note" }
+        <<: *listErrors
+    post:
+      tags: [Notes]
+      operationId: createNote
+      summary: Add a note to a post
+      description: You can create or change 50 notes per hour. Needs an account that is at least 3 days old.
+      security: *loginRequired
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { note: { style: deepObject, explode: true } }
+            schema: &note
+              type: object
+              required: [note]
+              properties:
+                note:
+                  type: object
+                  required: [post_id, x, y, width, height, body]
+                  properties:
+                    post_id: { type: integer }
+                    x: { type: integer, description: "Distance from the left, in pixels of the full-size image" }
+                    y: { type: integer, description: Distance from the top }
+                    width: { type: integer }
+                    height: { type: integer }
+                    body: { type: string, maxLength: 1000, description: The text as DText }
+          application/json:
+            schema: *note
+      responses:
+        "200":
+          description: The new note
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [note, dtext]
+                properties:
+                  note: { $ref: "#/components/schemas/Note" }
+                  dtext: { type: string, description: The text as HTML }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *commonErrors
+  /notes/{id}.json:
+    get:
+      tags: [Notes]
+      operationId: getNote
+      summary: Get a note
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+        <<: *itemErrors
+    patch:
+      tags: [Notes]
+      operationId: updateNote
+      summary: Edit a note
+      description: Send only what you want to change.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { note: { style: deepObject, explode: true } }
+            schema: &noteEdit
+              type: object
+              required: [note]
+              properties:
+                note:
+                  type: object
+                  properties:
+                    x: { type: integer, description: "Distance from the left, in pixels of the full-size image" }
+                    y: { type: integer, description: Distance from the top }
+                    width: { type: integer }
+                    height: { type: integer }
+                    body: { type: string, maxLength: 1000, description: The text as DText }
+          application/json:
+            schema: *noteEdit
+      responses:
+        "200":
+          description: The changed note
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [note, dtext, posts]
+                properties:
+                  note: { $ref: "#/components/schemas/Note" }
+                  dtext: { type: string, description: The text as HTML }
+                  posts: { type: object, description: Used by the site itself }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+    delete:
+      tags: [Notes]
+      operationId: deleteNote
+      summary: Delete a note
+      description: Reverting the note to an earlier version brings it back.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204": { description: Deleted }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+  /notes/{id}/revert.json:
+    put:
+      tags: [Notes]
+      operationId: revertNote
+      summary: Revert a note to an earlier version
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: *versionId
+          application/json:
+            schema: *versionId
+      responses:
+        "204": { description: Reverted }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
+  /users.json:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: Search users
+      parameters:
+        - name: search
+          in: query
+          style: deepObject
+          explode: true
+          description: Filters, sent as `search[id]=1`.
+          schema:
+            type: object
+            properties:
+              <<: *searchBase
+              name_matches: { type: string, description: "The name, with `*` as a wildcard" }
+              about_me: { type: string, description: "Words in the profile. With `*` as a wildcard, the whole text has to match, so use `*part*`." }
+              avatar_id: { type: string, description: The ID of the post used as the avatar }
+              level: { type: string, description: "As listed in `User`" }
+              min_level: { type: string }
+              max_level: { type: string }
+              can_approve_posts: { type: string, enum: ["yes", "no"] }
+              can_upload_free: { type: string, enum: ["yes", "no"] }
+              can_karma_free: { type: string, enum: ["yes", "no"], description: Has enough upload karma to skip the upload limit }
+              order:
+                type: string
+                enum: [name, post_upload_count, note_count, post_update_count, upload_karma, id_asc, id_desc]
+                description: "By default, the newest users are first"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Page"
+      responses:
+        "200":
+          description: The matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/User" }
+        <<: *listErrors
+  /users/me.json:
+    get:
+      tags: [Users]
+      operationId: getMe
+      summary: Get your own account
+      responses:
+        "200":
+          description: Your account and settings. `id` is `null` if you sent no credentials. Wrong ones give a `401`.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/UserFull"
+                  - title: Not logged in
+                    required: [id]
+                    properties:
+                      id: { type: "null" }
+        <<: *commonErrors
+  /users/{id}.json:
+    get:
+      tags: [Users]
+      operationId: getUser
+      summary: Get a user
+      parameters:
+        - $ref: "#/components/parameters/IdOrName"
+      responses:
+        "200":
+          description: The match
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserFull" }
+        <<: *itemErrors
+    patch:
+      tags: [Users]
+      operationId: updateUser
+      summary: Change your settings
+      description: Always changes your own account, whatever the `id`.
+      security: *loginRequired
+      parameters:
+        - $ref: "#/components/parameters/IdOrName"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding: { user: { style: deepObject, explode: true } }
+            schema: &settings
+              type: object
+              required: [user]
+              properties:
+                user:
+                  type: object
+                  properties:
+                    blacklisted_tags: { type: string, maxLength: 150000, description: One rule per line }
+                    favorite_tags: { type: string, description: Up to 200 tags. Shown as suggestions when editing tags. }
+                    profile_about: { type: string, maxLength: 50000, description: The text as DText }
+                    profile_artinfo: { type: string, maxLength: 50000, description: The text as DText }
+                    avatar_id: { type: [integer, string], description: The ID of a post }
+                    per_page: { type: integer, minimum: 1, maximum: 320, description: Also the default `limit` for posts, favorites and pools. }
+                    time_zone: { type: string, description: "A Rails time zone name, not an IANA one", example: Eastern Time (US & Canada) }
+                    comment_threshold: { type: integer, description: Hides comments with a lower score }
+                    default_image_size: { type: string, enum: [large, fit, fitv, original] }
+                    custom_style: { type: string, maxLength: 500000, description: CSS }
+                    dmail_filter_attributes:
+                      type: object
+                      description: Direct messages with one of these words are marked as read and hidden
+                      properties:
+                        id: { type: [integer, string], description: Leave this out }
+                        words: { type: string, maxLength: 1000, description: Separated by spaces }
+                    blacklist_users: { type: boolean }
+                    description_collapsed_initially: { type: boolean }
+                    hide_comments: { type: boolean }
+                    show_hidden_comments: { type: boolean, description: Shows your own hidden comments in lists }
+                    show_post_statistics: { type: boolean }
+                    receive_email_notifications: { type: boolean }
+                    enable_keyboard_navigation: { type: boolean }
+                    enable_privacy_mode: { type: boolean, description: Hides your favorites from others }
+                    enable_auto_complete: { type: boolean }
+                    enable_safe_mode: { type: boolean, description: "Only shows posts with the rating `s`, also in the API" }
+                    disable_responsive_mode: { type: boolean }
+                    disable_user_dmails: { type: boolean, description: "Only staff can then message you, and you can only message staff" }
+                    enable_compact_uploader: { type: boolean, description: Needs at least 10 uploads }
+                    forum_notification_dot: { type: boolean }
+          application/json:
+            schema: *settings
+      responses:
+        "204": { description: Updated }
+        "422": { $ref: "#/components/responses/Invalid" }
+        <<: *itemErrors
 components:
   securitySchemes:
     basic:
@@ -1322,6 +1807,7 @@ components:
         message: { type: string }
         reason: { type: string }
         code: { type: [string, "null"] }
+        reasons: { type: array, items: { type: string }, deprecated: true, description: The same as `message` as a list. Only some endpoints send it. }
         errors:
           type: object
           description: The problems with each field
