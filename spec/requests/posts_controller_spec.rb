@@ -285,7 +285,7 @@ RSpec.describe PostsController do
       tagged = create(:post, tag_string: "title_hero title_fox")
       get post_path(tagged)
       page = Nokogiri::HTML(response.body)
-      expect(page.at_css("head > title").text).to eq("title hero - ##{tagged.id} - #{Danbooru.config.app_name}")
+      expect(page.at_css("head > title").text).to eq("##{tagged.id} - title hero - #{Danbooru.config.app_name}")
       expect(page.at_css('meta[name="description"]')["content"]).to end_with(" image of title fox")
     end
 
