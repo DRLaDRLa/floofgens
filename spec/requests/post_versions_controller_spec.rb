@@ -108,9 +108,16 @@ RSpec.describe PostVersionsController do
     context "as a privileged user" do
       before { sign_in_as privileged }
 
-      # FIXME: The undo action lacks respond_with and has no view template, so
-      # ApplicationController rescues ActionView::MissingTemplate and returns 406.
-      # The post state IS correctly reverted despite the broken response code.
+      it "redirects to the post's history" do
+        put undo_post_version_path(edited_version)
+        expect(response).to redirect_to(post_versions_path(search: { post_id: post_record.id }))
+      end
+
+      it "returns 204 for JSON" do
+        put undo_post_version_path(edited_version, format: :json)
+        expect(response).to have_http_status(:no_content)
+      end
+
       it "reverts the post to the previous version's tag state" do
         ev = edited_version
         put undo_post_version_path(ev)

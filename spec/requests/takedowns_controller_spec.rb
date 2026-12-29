@@ -144,11 +144,11 @@ RSpec.describe TakedownsController do
       expect(response).to have_http_status(:ok)
     end
 
-    it "blocks access when takedowns are disabled" do
+    it "explains the lockdown to anonymous users instead of asking them to log in" do
       allow(Security::Lockdown).to receive(:takedowns_disabled?).and_return(true)
       get new_takedown_path
-      # Anonymous + HTML + GET → redirect to login
-      expect(response).to redirect_to(new_session_path(url: new_takedown_path))
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).to include("Submitting takedown requests is temporarily disabled site-wide")
     end
 
     it "returns 403 for a signed-in member when takedowns are disabled" do
@@ -213,9 +213,9 @@ RSpec.describe TakedownsController do
     context "when takedowns are disabled" do
       before { allow(Security::Lockdown).to receive(:takedowns_disabled?).and_return(true) }
 
-      it "redirects anonymous to login" do
-        post takedowns_path, params: valid_params
-        expect(response).to redirect_to(new_session_path)
+      it "returns 403 for anonymous" do
+        expect { post takedowns_path, params: valid_params }.not_to change(Takedown, :count)
+        expect(response).to have_http_status(:forbidden)
       end
 
       it "returns 403 for a signed-in member" do

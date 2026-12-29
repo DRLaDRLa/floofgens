@@ -4,7 +4,7 @@ class PostSetsController < ApplicationController
   respond_to :html
   respond_to :json, except: %i[maintainers update_posts]
   before_action :member_only, except: %i[index show]
-  before_action :ensure_lockdown_disabled, except: %i[index show]
+  before_action -> { check_lockdown(:post_sets) }, except: %i[index show]
   before_action :check_set_modify_rate_limit, only: %i[add_posts remove_posts update_posts]
 
   def index
@@ -212,10 +212,6 @@ class PostSetsController < ApplicationController
     permitted_params = %i[name shortname creator_id creator_name order]
     permitted_params += %i[is_public] if CurrentUser.is_moderator?
     permit_search_params permitted_params
-  end
-
-  def ensure_lockdown_disabled
-    access_denied if Security::Lockdown.post_sets_disabled? && !CurrentUser.is_staff?
   end
 
   def check_set_modify_rate_limit

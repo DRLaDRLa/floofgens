@@ -3,6 +3,7 @@
 class PoolElementsController < ApplicationController
   respond_to :json
   before_action :member_only
+  before_action -> { check_lockdown(:pools) }, only: %i[create destroy]
 
   def create
     @pool = Pool.find_by(name: params[:pool_name]) || Pool.find(params[:pool_id])

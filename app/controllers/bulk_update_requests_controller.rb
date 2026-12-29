@@ -5,7 +5,7 @@ class BulkUpdateRequestsController < ApplicationController
   before_action :member_only, except: %i[index show]
   before_action :admin_only, only: [:approve]
   before_action :load_bulk_update_request, except: %i[new create index]
-  before_action :ensure_lockdown_disabled, except: %i[index show]
+  before_action -> { check_lockdown(:aiburs) }, except: %i[index show]
 
   def index
     @bulk_update_requests = BulkUpdateRequest.search(search_params).includes(:user, :approver, forum_post: :votes).paginate(params[:page], limit: params[:limit])
@@ -74,9 +74,5 @@ class BulkUpdateRequestsController < ApplicationController
     permitted_params += %i[forum_topic_id forum_post_id] if context == :update && CurrentUser.is_admin?
 
     params.require(:bulk_update_request).permit(permitted_params)
-  end
-
-  def ensure_lockdown_disabled
-    access_denied if Security::Lockdown.aiburs_disabled? && !CurrentUser.is_staff?
   end
 end
