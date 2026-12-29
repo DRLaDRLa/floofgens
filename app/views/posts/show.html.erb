@@ -232,7 +232,7 @@
 </div></div>
 
 <%# The tag string falls back to the bare ID, so uniq keeps it from repeating %>
-<% content_for(:page_title, [@post.presenter.humanized_essential_tag_string, "##{@post.id}"].uniq.join(" - ")) %>
+<% content_for(:page_title, ["##{@post.id}", @post.presenter.humanized_essential_tag_string].uniq.join(" - ")) %>
 
 <% content_for(:html_header) do %>
   <% if @post.hide_from_search_engines? %><meta name="robots" content="noindex" /><% end %>
