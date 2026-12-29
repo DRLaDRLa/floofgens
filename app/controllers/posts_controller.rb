@@ -5,7 +5,7 @@ class PostsController < ApplicationController
 
   before_action :member_only, except: %i[show show_seq index random count]
   before_action :admin_only, only: [:update_iqdb]
-  before_action :ensure_lockdown_disabled, except: %i[index show show_seq random count]
+  before_action -> { check_lockdown(:uploads) }, except: %i[index show show_seq random count]
   respond_to :html, :json
 
   def index
@@ -257,10 +257,6 @@ class PostsController < ApplicationController
   def ensure_can_edit(_post)
     can_edit = CurrentUser.can_post_edit_with_reason
     raise User::PrivilegeError, "Updater #{User.throttle_reason(can_edit)}" unless can_edit == true
-  end
-
-  def ensure_lockdown_disabled
-    access_denied if Security::Lockdown.uploads_disabled? && !CurrentUser.is_staff?
   end
 
   def post_params

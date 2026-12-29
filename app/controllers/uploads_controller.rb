@@ -3,7 +3,7 @@
 class UploadsController < ApplicationController
   before_action :member_only
   before_action :staff_only, only: [:index]
-  before_action :ensure_uploads_enabled, only: %i[new create]
+  before_action -> { check_lockdown(:uploads, staff_exempt: false, min_level: Security::Lockdown.uploads_min_level) }, only: %i[new create]
   before_action :reject_api_key_auth, :reject_bearer_auth, :same_origin_only, only: [:preview]
   respond_to :html
   respond_to :json, except: %i[preview]
@@ -135,10 +135,6 @@ class UploadsController < ApplicationController
     permitted_params << :locked_rating if CurrentUser.is_privileged?
 
     params.require(:upload).permit(permitted_params).merge(uploader_id: CurrentUser.id, uploader_ip_addr: CurrentUser.ip_addr)
-  end
-
-  def ensure_uploads_enabled
-    access_denied if Security::Lockdown.uploads_disabled? || CurrentUser.user.level < Security::Lockdown.uploads_min_level
   end
 
   def deletion_examples

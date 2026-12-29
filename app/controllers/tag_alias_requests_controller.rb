@@ -2,7 +2,7 @@
 
 class TagAliasRequestsController < ApplicationController
   before_action :member_only
-  before_action :ensure_lockdown_disabled
+  before_action -> { check_lockdown(:aiburs) }
 
   def new
   end
@@ -30,9 +30,5 @@ class TagAliasRequestsController < ApplicationController
     permitted = %i[antecedent_name consequent_name reason]
     permitted += [:skip_forum] if CurrentUser.is_admin?
     params.require(:tag_alias_request).permit(permitted)
-  end
-
-  def ensure_lockdown_disabled
-    access_denied if Security::Lockdown.aiburs_disabled? && !CurrentUser.is_staff?
   end
 end

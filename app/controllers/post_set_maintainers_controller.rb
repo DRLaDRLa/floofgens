@@ -4,6 +4,8 @@ class PostSetMaintainersController < ApplicationController
   respond_to :html
   respond_to :js, except: [:index]
   before_action :member_only
+  # Declining and blocking invites stays available
+  before_action -> { check_lockdown(:post_sets) }, only: %i[create destroy approve]
 
   def index
     @invites = PostSetMaintainer.where(user_id: CurrentUser.id).order(updated_at: :desc).includes(:post_set)

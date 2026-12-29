@@ -10,7 +10,7 @@ class FavoritesController < ApplicationController
   FAVORITES_PER_MINUTE = 60
 
   before_action :member_only, except: [:index]
-  before_action :ensure_lockdown_disabled, except: %i[index]
+  before_action -> { check_lockdown(:favorites) }, except: %i[index]
   before_action :throttle_favorites, only: %i[create destroy]
   respond_to :json
   respond_to :html, only: [:index]
@@ -77,9 +77,5 @@ class FavoritesController < ApplicationController
 
   def throttle_favorites
     raise APIThrottled if RateLimiter.throttle!("favorites:#{CurrentUser.id}", limit: FAVORITES_PER_MINUTE, period: 1.minute)
-  end
-
-  def ensure_lockdown_disabled
-    render_expected_error(403, "Favorites are disabled") if Security::Lockdown.favorites_disabled? && !CurrentUser.is_staff?
   end
 end

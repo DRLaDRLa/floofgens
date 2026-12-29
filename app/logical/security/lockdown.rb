@@ -2,6 +2,21 @@
 
 module Security
   module Lockdown
+    # Start of the sentence shown to users when the feature is locked down.
+    FEATURE_NAMES = {
+      uploads: "Uploading and editing posts is",
+      post_replacements: "Submitting post replacements is",
+      pools: "Creating and editing pools is",
+      post_sets: "Creating and editing post sets is",
+      comments: "Commenting is",
+      forums: "Posting on the forum is",
+      blips: "Posting blips is",
+      aiburs: "Requesting tag changes is",
+      favorites: "Changing favorites is",
+      votes: "Voting is",
+      takedowns: "Submitting takedown requests is",
+    }.freeze
+
     # Panic
     def self.uploads_disabled?
       Setting.uploads_disabled?
