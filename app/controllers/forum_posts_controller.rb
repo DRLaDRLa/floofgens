@@ -12,7 +12,7 @@ class ForumPostsController < ApplicationController
   before_action :ensure_can_unhide, only: %i[unhide]
   before_action :ensure_can_warn, only: %i[warning]
   before_action :ensure_can_destroy, only: %i[destroy]
-  before_action :ensure_lockdown_disabled, except: %i[index show search]
+  before_action -> { check_lockdown(:forums) }, except: %i[index show search]
 
   skip_before_action :api_check
 
@@ -125,9 +125,5 @@ class ForumPostsController < ApplicationController
 
   def ensure_can_destroy
     raise User::PrivilegeError unless @forum_post.can_destroy?
-  end
-
-  def ensure_lockdown_disabled
-    access_denied if Security::Lockdown.forums_disabled? && !CurrentUser.user.is_staff?
   end
 end

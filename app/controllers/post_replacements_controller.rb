@@ -5,7 +5,7 @@ class PostReplacementsController < ApplicationController
   before_action :member_only, only: %i[create new]
   before_action :approver_only, only: %i[approve reject promote toggle_penalize transfer]
   before_action :admin_only, only: [:destroy]
-  before_action :ensure_replacements_enabled, only: %i[new create]
+  before_action -> { check_lockdown(:post_replacements, staff_exempt: false, min_level: Security::Lockdown.uploads_min_level) }, only: %i[new create]
 
   content_security_policy only: [:new] do |p|
     p.img_src :self, :data, :blob, "*"
@@ -180,9 +180,5 @@ class PostReplacementsController < ApplicationController
 
   def create_params
     params.require(:post_replacement).permit(:replacement_url, :replacement_file, :reason, :source, :as_pending)
-  end
-
-  def ensure_replacements_enabled
-    access_denied if Security::Lockdown.post_replacements_disabled? || CurrentUser.user.level < Security::Lockdown.uploads_min_level
   end
 end

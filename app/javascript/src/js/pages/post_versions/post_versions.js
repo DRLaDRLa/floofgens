@@ -1,5 +1,6 @@
 import ToastManager from "@/utility/Toast";
 import BulkActions from "@/pages/posts/BulkActions";
+import HTTP from "@/utility/HTTP";
 import TaskQueue from "@/utility/TaskQueue";
 import TagScript, { TagScriptError } from "@/pages/posts/TagScript";
 
@@ -45,19 +46,24 @@ PostVersion.undo_selected = function (event) {
   for (let row of selected_rows) {
     let id = $(row).data("post-version-id");
 
-    promises.push(TaskQueue.add(() => {
-      $.ajax(`/post_versions/${id}/undo.json`, { method: "PUT" });
+    promises.push(TaskQueue.add(async () => {
+      const response = await HTTP.request(`/post_versions/${id}/undo.json`, { method: "PUT" });
+      if (!response.ok) throw new Error(await HTTP.errorMessage(response));
 
       toast.message = `${++PostVersion.updated} / ${selected_rows.length} changes undone.`;
     }, { name: "PostVersion.undo_selected" }));
   }
 
-  Promise.all(promises).then(() => {
+  return Promise.allSettled(promises).then((results) => {
+    const failed = results.filter((result) => result.status === "rejected");
+    if (failed.length) {
+      toast.dismiss(true);
+      const reason = failed[0].reason;
+      ToastManager.alert(`Failed to undo ${failed.length} of ${results.length} changes: ${reason.message || reason.reason || "unknown error"}`);
+      return;
+    }
     toast.message = `Successfully undone ${PostVersion.updated} change${PostVersion.updated !== 1 ? "s" : ""}.`;
     toast.timeout = 3;
-  }).catch(e => {
-    toast.dismiss(true);
-    ToastManager.alert("Failed to undo selected changes: " + (e.message || e.statusText || "unknown error"));
   });
 };
 

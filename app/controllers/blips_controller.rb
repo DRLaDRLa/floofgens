@@ -12,7 +12,7 @@ class BlipsController < ApplicationController
   before_action :ensure_can_undelete, only: [:undelete]
   before_action :ensure_can_warn, only: [:warning]
   before_action :ensure_can_destroy, only: [:destroy]
-  before_action :ensure_lockdown_disabled, except: %i[index show]
+  before_action -> { check_lockdown(:blips) }, except: %i[index show]
 
   rescue_from BlipTooOld, with: :blip_too_old
 
@@ -156,9 +156,5 @@ class BlipsController < ApplicationController
 
   def ensure_can_destroy
     raise User::PrivilegeError unless @blip.can_destroy?
-  end
-
-  def ensure_lockdown_disabled
-    access_denied if Security::Lockdown.blips_disabled? && !CurrentUser.is_staff?
   end
 end

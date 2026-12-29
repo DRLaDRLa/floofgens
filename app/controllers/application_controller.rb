@@ -277,6 +277,25 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  # Shown to logged out users as well: logging in would not lift the lockdown.
+  def check_lockdown(feature, staff_exempt: true, min_level: nil)
+    if Security::Lockdown.public_send(:"#{feature}_disabled?")
+      return if staff_exempt && CurrentUser.is_staff?
+      restriction = "temporarily disabled site-wide"
+    elsif min_level && CurrentUser.user.level < min_level
+      restriction = "currently limited to #{User.level_string(min_level)} users and above"
+    else
+      return
+    end
+
+    @message = "#{Security::Lockdown::FEATURE_NAMES.fetch(feature)} #{restriction}. This is not a problem with your account."
+    if request.format.json?
+      render_json_error(403, @message, reason: @message)
+    else
+      render "static/lockdown", status: 403, formats: :html
+    end
+  end
+
   def allowed_oauth_scopes
     self.class.oauth_scope_allowlist.filter_map { |scope, action| scope if action == action_name }
   end

@@ -8,7 +8,7 @@ class ForumPostVotesController < ApplicationController
 
   before_action :ensure_can_vote
   before_action :ensure_no_vote_on_own_post, only: [:create]
-  before_action :ensure_lockdown_disabled
+  before_action -> { check_lockdown(:votes) }
 
   def show
     @forum_post_votes = @forum_post.votes.includes(:creator)
@@ -56,9 +56,5 @@ class ForumPostVotesController < ApplicationController
 
   def ensure_no_vote_on_own_post
     raise User::PrivilegeError, "You cannot vote on your own requests" if @forum_post.creator == CurrentUser.user
-  end
-
-  def ensure_lockdown_disabled
-    render_expected_error(403, "Votes are disabled") if Security::Lockdown.votes_disabled? && !CurrentUser.user.is_staff?
   end
 end
