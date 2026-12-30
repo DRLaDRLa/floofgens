@@ -19,17 +19,23 @@
       <li>Remove the history of changes made by your account for any portion of the site</li>
     </ul>
 
-    <p>You must enter your password to delete your account. Accounts cannot be deleted until they have existed for at least one week.</p>
+    <% if CurrentUser.user.deletion_requested_at.present? %>
+      <p>Your account is already scheduled for deletion. Use the button at the top of the page to cancel.</p>
+    <% else %>
+      <p>You must enter your password to delete your account. Accounts cannot be deleted until they have existed for at least one week.</p>
 
-    <%= form_tag(maintenance_user_deletion_path, :method => :delete, :class => "simple_form") do %>
-      <div class="input">
-        <label>Password</label>
-        <%= password_field_tag :password %>
-      </div>
+      <p>Your account will be deleted 24 hours after you submit this form. Until then, you can log in and cancel the deletion at any time.</p>
 
-      <div class="input">
-        <%= submit_tag "Submit" %>
-      </div>
+      <%= form_tag(maintenance_user_deletion_path, :method => :delete, :class => "simple_form") do %>
+        <div class="input">
+          <label>Password</label>
+          <%= password_field_tag :password %>
+        </div>
+
+        <div class="input">
+          <%= submit_tag "Submit" %>
+        </div>
+      <% end %>
     <% end %>
   </div>
 </div>

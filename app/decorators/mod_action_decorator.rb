@@ -138,6 +138,10 @@ class ModActionDecorator < ApplicationDecorator
 
     when "user_delete", "admin_user_delete"
       "Deleted user #{user}"
+    when "user_delete_request"
+      "Requested deletion of #{user}"
+    when "user_delete_cancel"
+      "Cancelled deletion of #{user}"
     when "user_ban"
       if (vals["duration"].is_a?(Numeric) && vals["duration"] < 0) || vals["duration"] == "permanent"
         "Banned #{user} permanently"

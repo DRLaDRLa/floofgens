@@ -297,6 +297,11 @@ class User < ApplicationRecord
       UserSession.revoke_all!(self, reason: "credential_change")
     end
 
+    # When a pending self-service deletion takes effect, or nil.
+    def deletion_scheduled_for
+      deletion_requested_at && (deletion_requested_at + UserDeletion::GRACE_PERIOD)
+    end
+
     def invalidate_password_reset_nonces
       UserPasswordResetNonce.where(user_id: id).delete_all
     end

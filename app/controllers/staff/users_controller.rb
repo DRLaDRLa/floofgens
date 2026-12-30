@@ -173,6 +173,12 @@ module Staff
       redirect_to user_path(@user), alert: e.message
     end
 
+    def cancel_deletion
+      @user = User.find(params[:id])
+      cancelled = UserDeletion.new(@user).cancel!
+      redirect_to user_path(@user), notice: cancelled ? "Account deletion cancelled" : "User is not scheduled for deletion"
+    end
+
     private
 
     def user_params(user)

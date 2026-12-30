@@ -107,6 +107,8 @@ class ModAction < ApplicationRecord
     totp_reset: { user_id: :integer },
     password_reset: { user_id: :integer, invalidated: :boolean, credentials_revoked: :boolean },
     user_delete: { user_id: :integer },
+    user_delete_request: { user_id: :integer },
+    user_delete_cancel: { user_id: :integer },
     user_ban: { user_id: :integer, duration: :integer, reason: :string },
     user_ban_update: { user_id: :integer, ban_id: :integer, expires_at: :datetime, expires_at_was: :datetime, reason: :string, reason_was: :string },
     user_unban: { user_id: :integer },
@@ -134,6 +136,7 @@ class ModAction < ApplicationRecord
     ip_ban_create ip_ban_delete
     post_version_hide post_version_unhide
     totp_reset password_reset
+    user_delete_request user_delete_cancel
     search_trend_blacklist_create search_trend_blacklist_update search_trend_blacklist_delete search_trend_blacklist_purge
   ].freeze
 

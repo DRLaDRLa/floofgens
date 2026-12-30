@@ -37,15 +37,18 @@ RSpec.describe Maintenance::User::DeletionsController do
       before { sign_in_as(user) }
 
       context "with a valid password" do
-        it "redirects to the posts page with a logout notice" do
+        it "schedules the deletion and keeps the user logged in" do
           delete maintenance_user_deletion_path, params: { password: "hexerade" }
-          expect(response).to redirect_to(posts_path)
-          expect(flash[:notice]).to include("logged out")
+          expect(response).to redirect_to(maintenance_user_deletion_path)
+          expect(user.reload.deletion_requested_at).to be_present
+          follow_redirect!
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("deletion-notice", cancel_maintenance_user_deletion_path)
         end
 
-        it "logs a user_delete mod action" do
+        it "logs a user_delete_request mod action" do
           delete maintenance_user_deletion_path, params: { password: "hexerade" }
-          expect(ModAction.last.action).to eq("user_delete")
+          expect(ModAction.last.action).to eq("user_delete_request")
         end
       end
 
@@ -78,6 +81,23 @@ RSpec.describe Maintenance::User::DeletionsController do
           expect(response).to have_http_status(:bad_request)
         end
       end
+    end
+  end
+
+  describe "POST /maintenance/user/deletion/cancel" do
+    it "redirects anonymous to the login page" do
+      post cancel_maintenance_user_deletion_path
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "cancels only the current user's pending deletion" do
+      user = create(:user, deletion_requested_at: 1.hour.ago)
+      other = create(:user, deletion_requested_at: 1.hour.ago)
+      sign_in_as(user)
+      post cancel_maintenance_user_deletion_path
+      expect(response).to redirect_to(home_users_path)
+      expect(user.reload.deletion_requested_at).to be_nil
+      expect(other.reload.deletion_requested_at).to be_present
     end
   end
 end

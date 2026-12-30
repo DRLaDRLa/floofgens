@@ -279,8 +279,14 @@ RSpec.describe Security::Lockdown do
 
         it "blocks deletion" do
           expect { delete maintenance_user_deletion_path, params: { password: "hexerade" } }
-            .not_to(change { account.reload.attributes.slice("name", "email", "bcrypt_password_hash") })
+            .not_to(change { account.reload.attributes.slice("name", "email", "bcrypt_password_hash", "deletion_requested_at") })
           expect(response).to have_http_status(:forbidden)
+        end
+
+        it "still allows cancelling a deletion" do
+          account.update_columns(deletion_requested_at: 1.hour.ago)
+          post cancel_maintenance_user_deletion_path
+          expect(account.reload.deletion_requested_at).to be_nil
         end
 
         it "blocks changing the email" do
