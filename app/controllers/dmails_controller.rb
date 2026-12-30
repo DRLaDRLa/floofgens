@@ -6,6 +6,7 @@ class DmailsController < ApplicationController
   # "Blocked and above": banned users keep access to their messages.
   # Who they can write to is enforced in `Dmail#recipient_accepts_dmails`.
   before_action :blocked_only
+  before_action -> { check_lockdown(:dmails, staff_exempt: false) }, only: %i[new create]
 
   def index
     if params[:folder] && params[:set_default_folder]

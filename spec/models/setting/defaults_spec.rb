@@ -25,6 +25,13 @@ RSpec.describe Setting do
       it { expect(Setting.favorites_disabled).to be(false) }
       it { expect(Setting.votes_disabled).to be(false) }
       it { expect(Setting.takedowns_disabled).to be(false) }
+      it { expect(Setting.tickets_disabled).to be(false) }
+      it { expect(Setting.flags_disabled).to be(false) }
+      it { expect(Setting.notes_disabled).to be(false) }
+      it { expect(Setting.wiki_pages_disabled).to be(false) }
+      it { expect(Setting.dmails_disabled).to be(false) }
+      it { expect(Setting.accounts_disabled).to be(false) }
+      it { expect(Setting.signups_disabled).to be(false) }
     end
 
     # -------------------------------------------------------------------------

@@ -15,95 +15,19 @@ module Security
       favorites: "Changing favorites is",
       votes: "Voting is",
       takedowns: "Submitting takedown requests is",
+      tickets: "Submitting tickets and appeals is",
+      flags: "Flagging posts is",
+      notes: "Creating and editing notes is",
+      wiki_pages: "Editing wiki pages, artists and tags is",
+      dmails: "Sending DMails is",
+      accounts: "Changing or deleting accounts is",
+      signups: "Creating new accounts is",
     }.freeze
 
-    # Panic
-    def self.uploads_disabled?
-      Setting.uploads_disabled?
-    end
-
-    def self.uploads_disabled=(state)
-      Setting.uploads_disabled = state == "1"
-    end
-
-    def self.post_replacements_disabled?
-      Setting.post_replacements_disabled?
-    end
-
-    def self.post_replacements_disabled=(state)
-      Setting.post_replacements_disabled = state == "1"
-    end
-
-    def self.pools_disabled?
-      Setting.pools_disabled?
-    end
-
-    def self.pools_disabled=(state)
-      Setting.pools_disabled = state == "1"
-    end
-
-    def self.post_sets_disabled?
-      Setting.post_sets_disabled?
-    end
-
-    def self.post_sets_disabled=(state)
-      Setting.post_sets_disabled = state == "1"
-    end
-
-    def self.comments_disabled?
-      Setting.comments_disabled?
-    end
-
-    def self.comments_disabled=(state)
-      Setting.comments_disabled = state == "1"
-    end
-
-    def self.forums_disabled?
-      Setting.forums_disabled?
-    end
-
-    def self.forums_disabled=(state)
-      Setting.forums_disabled = state == "1"
-    end
-
-    def self.blips_disabled?
-      Setting.blips_disabled?
-    end
-
-    def self.blips_disabled=(state)
-      Setting.blips_disabled = state == "1"
-    end
-
-    def self.aiburs_disabled?
-      Setting.aiburs_disabled?
-    end
-
-    def self.aiburs_disabled=(state)
-      Setting.aiburs_disabled = state == "1"
-    end
-
-    def self.favorites_disabled?
-      Setting.favorites_disabled?
-    end
-
-    def self.favorites_disabled=(state)
-      Setting.favorites_disabled = state == "1"
-    end
-
-    def self.votes_disabled?
-      Setting.votes_disabled?
-    end
-
-    def self.votes_disabled=(state)
-      Setting.votes_disabled = state == "1"
-    end
-
-    def self.takedowns_disabled?
-      Setting.takedowns_disabled?
-    end
-
-    def self.takedowns_disabled=(state)
-      Setting.takedowns_disabled = state == "1"
+    # Defines `uploads_disabled?`, `uploads_disabled=` and so on, backed by the `Setting` fields of the same name.
+    FEATURE_NAMES.each_key do |feature|
+      define_singleton_method(:"#{feature}_disabled?") { Setting.public_send(:"#{feature}_disabled?") }
+      define_singleton_method(:"#{feature}_disabled=") { |state| Setting.public_send(:"#{feature}_disabled=", state == "1") }
     end
 
     # Uploader level override
