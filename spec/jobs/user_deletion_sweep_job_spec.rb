@@ -29,7 +29,7 @@ RSpec.describe UserDeletionSweepJob do
   end
 
   it "cancels instead of deleting when staff invalidated the password" do
-    user.update_columns(password_hash: "", bcrypt_password_hash: "*AC*")
+    user.invalidate_password!
     expect { perform }.not_to(change { user.reload.name })
     expect(user.deletion_requested_at).to be_nil
     expect(ModAction.last).to have_attributes(action: "user_delete_cancel", creator_id: User.system.id)

@@ -194,7 +194,7 @@ class UserDeletion
     end
 
     # Set when staff invalidate the password of a compromised account.
-    if user.bcrypt_password_hash == "*AC*" && !admin_deletion
+    if user.password_invalidated? && !admin_deletion
       raise ValidationError, "Account is locked"
     end
 

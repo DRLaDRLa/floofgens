@@ -44,6 +44,12 @@ RSpec.describe User do
         expect(user.errors[:password]).to include("is too long")
       end
 
+      it "is rejected when the new password is in a known leak" do
+        allow(PwnedPasswords).to receive(:include?) { |pass| pass == "hexerade1234" }
+        expect(user.update(old_password: "hexerade", password: "hexerade1234", password_confirmation: "hexerade1234")).to be false
+        expect(user.errors[:password].join).to include("known data leak")
+      end
+
       it "is rejected when the new password is weak and the analyser gives no warning" do
         user # create before the analyser is replaced
         feedback = instance_double(Zxcvbn::Feedback, warning: nil)

@@ -376,7 +376,7 @@ RSpec.describe UserDeletion do
 
       it "raises ValidationError when the password was invalidated by staff" do
         user = create(:user, deletion_requested_at: 25.hours.ago)
-        user.update_columns(password_hash: "", bcrypt_password_hash: "*AC*")
+        user.invalidate_password!
         expect { described_class.new(user).delete! }
           .to raise_error(UserDeletion::ValidationError, /locked/)
       end

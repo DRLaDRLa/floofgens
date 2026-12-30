@@ -500,7 +500,7 @@ RSpec.describe Staff::UsersController do
         post password_reset_staff_user_path(user), params: {
           admin: { invalidate_old_password: "1" },
         }
-        expect(user.reload.bcrypt_password_hash).to eq("*AC*")
+        expect { User.authenticate(user.name, "hexerade") }.to raise_error(BCrypt::Errors::InvalidHash)
       end
 
       it "revokes the user's login sessions only when invalidating the old password" do
@@ -524,7 +524,7 @@ RSpec.describe Staff::UsersController do
         post password_reset_staff_user_path(user), params: { admin: { invalidate_old_password: "1" } }
         expect(UserPasswordResetNonce.where(id: old_nonce.id)).not_to exist
         expect(UserPasswordResetNonce.where(user_id: user.id).count).to eq(1)
-        expect(user.reload.bcrypt_password_hash).to eq("*AC*")
+        expect(user.reload.bcrypt_password_hash).to start_with("*AC*")
       end
 
       it "preserves the old password hash when invalidate_old_password is not set" do

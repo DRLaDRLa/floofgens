@@ -71,6 +71,35 @@ RSpec.describe UserPasswordResetNonce do
       expect(nonce.errors[:base].join).to include("insecure")
     end
 
+    it "returns false when the password is the current one" do
+      nonce = make_nonce
+      expect(nonce.reset_user!("hexerade", "hexerade")).to be false
+      expect(nonce.errors[:base].join).to include("must be different")
+    end
+
+    it "returns false when the password is the one staff invalidated" do
+      nonce = make_nonce
+      2.times { nonce.user.invalidate_password! }
+      expect(nonce.reset_user!("hexerade", "hexerade")).to be false
+      expect(nonce.reload.reset_user!("hexerade1234", "hexerade1234")).to be true
+      expect(User.authenticate(nonce.user.name, "hexerade1234")).to eq(nonce.user)
+    end
+
+    it "returns false when the password is an invalidated legacy one" do
+      nonce = make_nonce
+      nonce.user.update_columns(password_hash: Pbkdf2.create_hash("legacy_password"), bcrypt_password_hash: nil)
+      nonce.user.invalidate_password!
+      expect(nonce.user.reload.password_hash).to eq("")
+      expect(nonce.reset_user!("legacy_password", "legacy_password")).to be false
+      expect(nonce.errors[:base].join).to include("must be different")
+    end
+
+    it "accepts any valid password when the old hash was not kept" do
+      nonce = make_nonce
+      nonce.user.update_columns(bcrypt_password_hash: "*AC*")
+      expect(nonce.reset_user!("hexerade1234", "hexerade1234")).to be true
+    end
+
     it "changes the password when the passwords match and are valid" do
       nonce = make_nonce
       expect(nonce.reset_user!("hexerade1234", "hexerade1234")).to be true
