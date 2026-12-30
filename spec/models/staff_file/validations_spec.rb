@@ -9,8 +9,8 @@ require "rails_helper"
 RSpec.describe StaffFile do
   include_context "as admin"
 
-  let(:png_upload) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/sample.png"), "image/png") }
-  let(:txt_upload) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/staff_file.txt"), "text/plain") }
+  let(:png_upload) { Rack::Test::UploadedFile.new(file_fixture("sample.png"), "image/png") }
+  let(:txt_upload) { Rack::Test::UploadedFile.new(file_fixture("staff_file.txt"), "text/plain") }
 
   # -------------------------------------------------------------------------
   # file presence
@@ -28,7 +28,7 @@ RSpec.describe StaffFile do
   # -------------------------------------------------------------------------
   describe "allowed extensions" do
     it "rejects an extension that is not whitelisted" do
-      upload = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/staff_file.txt"), "application/octet-stream", original_filename: "tool.exe")
+      upload = Rack::Test::UploadedFile.new(file_fixture("staff_file.txt"), "application/octet-stream", original_filename: "tool.exe")
       staff_file = build(:staff_file, file: upload)
       expect(staff_file).not_to be_valid
       expect(staff_file.errors[:file]).to include("type 'exe' is not allowed")
@@ -70,7 +70,7 @@ RSpec.describe StaffFile do
   # -------------------------------------------------------------------------
   describe "content matches extension" do
     it "rejects an image whose bytes do not match the claimed extension" do
-      upload = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/sample.png"), "image/gif", original_filename: "sample.gif")
+      upload = Rack::Test::UploadedFile.new(file_fixture("sample.png"), "image/gif", original_filename: "sample.gif")
       staff_file = build(:staff_file, file: upload)
       expect(staff_file).not_to be_valid
       expect(staff_file.errors[:file]).to include("contents do not match its 'gif' extension")

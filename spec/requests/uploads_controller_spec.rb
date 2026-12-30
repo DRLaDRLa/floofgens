@@ -373,7 +373,7 @@ RSpec.describe UploadsController do
 
   describe "GET /uploads/preview" do
     let(:pixiv_url) { "https://i.pximg.net/img-original/img/2014/10/03/18/10/20/46324488_p0.png" }
-    let(:image) { Rails.root.join("spec/fixtures/files/sample.png") }
+    let(:image) { file_fixture("sample.png") }
     let(:tempfile) do
       Tempfile.new(binmode: true).tap do |f|
         f.write(File.binread(image))

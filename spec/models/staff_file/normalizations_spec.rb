@@ -9,7 +9,7 @@ require "rails_helper"
 RSpec.describe StaffFile do
   include_context "as admin"
 
-  let(:png_path)   { Rails.root.join("spec/fixtures/files/sample.png") }
+  let(:png_path)   { file_fixture("sample.png") }
   let(:png_upload) { Rack::Test::UploadedFile.new(png_path, "image/png") }
 
   # -------------------------------------------------------------------------
@@ -40,7 +40,7 @@ RSpec.describe StaffFile do
   # -------------------------------------------------------------------------
   describe "#normalize_ext" do
     it "normalizes jpeg (and uppercase) to jpg" do
-      upload = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/sample.jpg"), "image/jpeg", original_filename: "sample.JPEG")
+      upload = Rack::Test::UploadedFile.new(file_fixture("sample.jpg"), "image/jpeg", original_filename: "sample.JPEG")
       staff_file = build(:staff_file, file: upload)
       staff_file.valid?
       expect(staff_file.file_ext).to eq("jpg")

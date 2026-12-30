@@ -11,21 +11,21 @@ RSpec.describe Mascot do
 
   describe "#set_file_properties" do
     it "sets file_ext to 'png' when given a PNG file" do
-      file = Rails.root.join("spec/fixtures/files/sample.png").open
+      file = file_fixture("sample.png").open
       mascot = with_real_file_properties(build(:mascot, mascot_file: file))
       mascot.valid?
       expect(mascot.file_ext).to eq("png")
     end
 
     it "sets file_ext to 'jpg' when given a JPEG file" do
-      file = Rails.root.join("spec/fixtures/files/sample.jpg").open
+      file = file_fixture("sample.jpg").open
       mascot = with_real_file_properties(build(:mascot, mascot_file: file))
       mascot.valid?
       expect(mascot.file_ext).to eq("jpg")
     end
 
     it "sets md5 from the file contents" do
-      path = Rails.root.join("spec/fixtures/files/sample.png")
+      path = file_fixture("sample.png")
       expected_md5 = Digest::MD5.file(path).hexdigest
       mascot = with_real_file_properties(build(:mascot, mascot_file: File.open(path)))
       mascot.valid?

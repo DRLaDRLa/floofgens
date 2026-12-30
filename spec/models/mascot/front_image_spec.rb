@@ -5,8 +5,7 @@ require "rails_helper"
 RSpec.describe Mascot do
   include_context "as admin"
 
-  let(:fixtures) { Rails.root.join("spec/fixtures/files") }
-  let(:front_png) { fixtures.join("animated.png") } # 256x256, like sample.png
+  let(:front_png) { file_fixture("animated.png") } # 256x256, like sample.png
   let(:front_md5) { Digest::MD5.file(front_png).hexdigest }
   let(:storage) { instance_spy(StorageManager::Local) }
 
@@ -18,7 +17,7 @@ RSpec.describe Mascot do
     end
 
     it "rejects a JPEG" do
-      mascot = build(:mascot, front_file: fixtures.join("sample.jpg").open)
+      mascot = build(:mascot, front_file: file_fixture("sample.jpg").open)
       expect(mascot).not_to be_valid
       expect(mascot.errors[:front_file]).to include("must be a PNG")
     end
@@ -41,7 +40,7 @@ RSpec.describe Mascot do
     it "compares a new main image with the stored front image" do
       mascot = create(:mascot, front_file: front_png.open)
       mascot = Mascot.find(mascot.id)
-      mascot.mascot_file = fixtures.join("sample.png").open
+      mascot.mascot_file = file_fixture("sample.png").open
       allow(VipsCommand).to receive(:dimensions).and_call_original
       allow(VipsCommand).to receive(:dimensions).with(mascot.front_file_path).and_return([10, 10])
       expect(mascot).not_to be_valid

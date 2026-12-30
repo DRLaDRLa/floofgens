@@ -10,9 +10,9 @@ RSpec.describe Staff::FilesController do
   let(:other_staff) { create(:staff_user) }
   let(:admin)       { create(:admin_user) }
 
-  let(:png_upload) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/sample.png"), "image/png") }
-  let(:txt_upload) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/staff_file.txt"), "text/plain") }
-  let(:exe_upload) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/staff_file.txt"), "application/octet-stream", original_filename: "tool.exe") }
+  let(:png_upload) { Rack::Test::UploadedFile.new(file_fixture("sample.png"), "image/png") }
+  let(:txt_upload) { Rack::Test::UploadedFile.new(file_fixture("staff_file.txt"), "text/plain") }
+  let(:exe_upload) { Rack::Test::UploadedFile.new(file_fixture("staff_file.txt"), "application/octet-stream", original_filename: "tool.exe") }
 
   let(:storage) { instance_spy(StorageManager::Local) }
 
