@@ -27,6 +27,10 @@
       <%= render "users/validation_notice" %>
     <% end %>
 
+    <% if CurrentUser.user.deletion_requested_at.present? %>
+      <%= render "users/deletion_notice" %>
+    <% end %>
+
     <%= yield :layout %>
   </div>
 

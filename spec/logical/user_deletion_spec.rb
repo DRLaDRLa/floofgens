@@ -7,11 +7,72 @@ RSpec.describe UserDeletion do
 
   let(:password) { "hexerade" }
 
+  describe "#request!" do
+    let(:user) { create(:user) }
+
+    it "schedules the deletion without touching the account" do
+      expect { described_class.new(user, password).request! }
+        .not_to(change { user.reload.attributes.slice("name", "email", "level", "bcrypt_password_hash") })
+      expect(user.deletion_requested_at).to be_within(1.minute).of(Time.now)
+      expect(FlushFavoritesJob.jobs).to be_empty
+    end
+
+    it "logs a :user_delete_request ModAction" do
+      described_class.new(user, password).request!
+      expect(ModAction.last).to have_attributes(action: "user_delete_request")
+      expect(ModAction.last[:values]).to include("user_id" => user.id)
+    end
+
+    it "emails the user" do
+      expect { described_class.new(user, password).request! }.to change(ActionMailer::Base.deliveries, :count).by(1)
+      expect(ActionMailer::Base.deliveries.last.to).to include(user.email)
+    end
+
+    it "does not restart the clock when already scheduled" do
+      user.update_columns(deletion_requested_at: 5.hours.ago)
+      expect { described_class.new(user, password).request! }
+        .to raise_error(UserDeletion::ValidationError, /already scheduled/)
+      expect(user.reload.deletion_requested_at).to be_within(1.minute).of(5.hours.ago)
+    end
+
+    it "raises ValidationError when the password is incorrect" do
+      expect { described_class.new(user, "wrongpassword").request! }
+        .to raise_error(UserDeletion::ValidationError, /Password is incorrect/)
+      expect(user.reload.deletion_requested_at).to be_nil
+    end
+
+    it "raises ValidationError when the account is less than one week old" do
+      user.update_columns(created_at: 1.day.ago)
+      expect { described_class.new(user, password).request! }
+        .to raise_error(UserDeletion::ValidationError, /one week old/)
+    end
+  end
+
+  describe "#cancel!" do
+    it "clears a pending deletion and logs it" do
+      user = create(:user, deletion_requested_at: 1.hour.ago)
+      expect(described_class.new(user).cancel!).to be true
+      expect(user.reload.deletion_requested_at).to be_nil
+      expect(ModAction.last.action).to eq("user_delete_cancel")
+      expect(ModAction.last[:values]).to include("user_id" => user.id)
+    end
+
+    it "returns false and logs nothing when no deletion is pending" do
+      user = create(:user)
+      expect { expect(described_class.new(user).cancel!).to be false }.not_to change(ModAction, :count)
+    end
+  end
+
   describe "#delete!" do
     context "when deleting own account (admin_deletion: false)" do
-      subject(:deletion) { described_class.new(user, password) }
+      subject(:deletion) { described_class.new(user) }
 
-      let(:user) { create(:user) }
+      let(:user) { create(:user, deletion_requested_at: 25.hours.ago) }
+
+      it "clears the pending request" do
+        deletion.delete!
+        expect(user.reload.deletion_requested_at).to be_nil
+      end
 
       it "renames the user to user_{id}" do
         deletion.delete!
@@ -231,9 +292,9 @@ RSpec.describe UserDeletion do
     end
 
     context "when the user is already named user_{id}" do
-      subject(:deletion) { described_class.new(user, password) }
+      subject(:deletion) { described_class.new(user) }
 
-      let(:user) { create(:user) }
+      let(:user) { create(:user, deletion_requested_at: 25.hours.ago) }
 
       before { user.update_columns(name: "user_#{user.id}") }
 
@@ -294,34 +355,50 @@ RSpec.describe UserDeletion do
 
     context "validation" do
       it "raises ValidationError for a forcibly logged out banned user doing self-deletion" do
-        user = create(:user)
+        user = create(:user, deletion_requested_at: 25.hours.ago)
         create(:hard_ban, user: user)
-        expect { described_class.new(user, password).delete! }
+        expect { described_class.new(user).delete! }
           .to raise_error(UserDeletion::ValidationError, /Banned users/)
       end
 
       it "does not raise a ValidationError for a soft-banned user doing self-deletion" do
-        user = create(:user)
+        user = create(:user, deletion_requested_at: 25.hours.ago)
         create(:ban, user: user, prevent_login: false)
-        expect { described_class.new(user, password).delete! }
+        expect { described_class.new(user).delete! }
           .not_to raise_error
       end
 
       it "raises ValidationError when the account is less than one week old" do
-        user = create(:user, created_at: 1.day.ago)
-        expect { described_class.new(user, password).delete! }
+        user = create(:user, created_at: 1.day.ago, deletion_requested_at: 25.hours.ago)
+        expect { described_class.new(user).delete! }
           .to raise_error(UserDeletion::ValidationError, /: account is too new\./)
       end
 
-      it "raises ValidationError when the password is incorrect" do
-        user = create(:user)
-        expect { described_class.new(user, "wrongpassword").delete! }
-          .to raise_error(UserDeletion::ValidationError, /Password is incorrect/)
+      it "raises ValidationError when the password was invalidated by staff" do
+        user = create(:user, deletion_requested_at: 25.hours.ago)
+        user.update_columns(password_hash: "", bcrypt_password_hash: "*AC*")
+        expect { described_class.new(user).delete! }
+          .to raise_error(UserDeletion::ValidationError, /locked/)
+      end
+
+      it "raises ValidationError when the grace period has not passed" do
+        user = create(:user, deletion_requested_at: 23.hours.ago)
+        expect { described_class.new(user).delete! }
+          .to raise_error(UserDeletion::ValidationError, /not due/)
+        expect(user.reload.name).not_to eq("user_#{user.id}")
+      end
+
+      it "notices a cancellation made after the user was loaded" do
+        user = create(:user, deletion_requested_at: 25.hours.ago)
+        User.where(id: user.id).update_all(deletion_requested_at: nil)
+        expect { described_class.new(user).delete! }
+          .to raise_error(UserDeletion::ValidationError, /not due/)
+        expect(user.reload.name).not_to eq("user_#{user.id}")
       end
 
       it "raises ValidationError for an admin trying to delete their own account" do
-        admin = create(:admin_user)
-        expect { described_class.new(admin, password).delete! }
+        admin = create(:admin_user, deletion_requested_at: 25.hours.ago)
+        expect { described_class.new(admin).delete! }
           .to raise_error(UserDeletion::ValidationError, /Admins cannot delete/)
       end
 
@@ -346,11 +423,11 @@ RSpec.describe UserDeletion do
 
     context "name collision" do
       it "falls back to user_{id}_1 when user_{id} is already taken by another user" do
-        target = create(:user)
+        target = create(:user, deletion_requested_at: 25.hours.ago)
         squatter = create(:user)
         squatter.update_columns(name: "user_#{target.id}")
 
-        described_class.new(target, password).delete!
+        described_class.new(target).delete!
         expect(target.reload.name).to eq("user_#{target.id}_1")
       end
     end

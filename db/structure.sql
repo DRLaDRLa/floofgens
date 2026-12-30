@@ -3441,7 +3441,8 @@ furry -rating:s'::text,
     profile_about text DEFAULT ''::text NOT NULL,
     profile_artinfo text DEFAULT ''::text NOT NULL,
     avatar_id integer,
-    custom_title character varying DEFAULT ''::character varying NOT NULL
+    custom_title character varying DEFAULT ''::character varying NOT NULL,
+    deletion_requested_at timestamp(6) without time zone
 );
 
 
@@ -6740,6 +6741,13 @@ CREATE INDEX index_users_on_bitprefs_cuf ON public.users USING btree (id) WHERE 
 
 
 --
+-- Name: index_users_on_deletion_requested_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_users_on_deletion_requested_at ON public.users USING btree (deletion_requested_at) WHERE (deletion_requested_at IS NOT NULL);
+
+
+--
 -- Name: index_users_on_email; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7300,6 +7308,7 @@ ALTER TABLE ONLY public.post_deletions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261230120000'),
 ('20261222120000'),
 ('20261215204917'),
 ('20261214222957'),

@@ -767,4 +767,43 @@ RSpec.describe Staff::UsersController do
       end
     end
   end
+
+  # ---------------------------------------------------------------------------
+  # POST /staff/users/:id/cancel_deletion
+  # ---------------------------------------------------------------------------
+
+  describe "POST /staff/users/:id/cancel_deletion" do
+    before { user.update_columns(deletion_requested_at: 1.hour.ago) }
+
+    it "redirects anonymous to the login page" do
+      post cancel_deletion_staff_user_path(user)
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "returns 403 for a moderator" do
+      sign_in_as moderator
+      post cancel_deletion_staff_user_path(user)
+      expect(response).to have_http_status(:forbidden)
+      expect(user.reload.deletion_requested_at).to be_present
+    end
+
+    it "cancels the deletion for an admin" do
+      sign_in_as admin
+      post cancel_deletion_staff_user_path(user)
+      expect(response).to redirect_to(user_path(user))
+      expect(user.reload.deletion_requested_at).to be_nil
+      expect(ModAction.last).to have_attributes(action: "user_delete_cancel", creator_id: admin.id)
+    end
+
+    it "offers the cancel link on the profile to admins only" do
+      sign_in_as moderator
+      get user_path(user)
+      expect(response.body).to include("Pending Deletion")
+      expect(response.body).not_to include(cancel_deletion_staff_user_path(user))
+
+      sign_in_as admin
+      get user_path(user)
+      expect(response.body).to include(cancel_deletion_staff_user_path(user))
+    end
+  end
 end

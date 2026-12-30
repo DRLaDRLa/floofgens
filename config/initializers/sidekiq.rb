@@ -88,6 +88,12 @@ Sidekiq.configure_server do |config| # rubocop:disable Metrics/BlockLength
       "queue" => "low_prio",
       "description" => "Re-enqueue uploads whose processing job was lost; fail them on the second loss",
     },
+    "UserDeletionSweepJob" => {
+      "cron" => "*/10 * * * *",
+      "class" => "UserDeletionSweepJob",
+      "queue" => "low_prio",
+      "description" => "Delete accounts whose deletion was requested more than 24 hours ago",
+    },
     "SearchTrendCacheWarmJob" => {
       "cron" => "*/15 * * * *",
       "class" => "SearchTrendCacheWarmJob",

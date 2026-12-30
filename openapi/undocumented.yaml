@@ -52,7 +52,7 @@ site_only:
   staff/post/disapprovals: [create, index]
   staff/post/posts: [ai_check, confirm_delete, confirm_move_favorites, delete, expunge, move_favorites, previous_owners, regenerate_thumbnails, regenerate_videos, reowner, undelete]
   staff/user_alts: [show]
-  staff/users: [anonymize, anonymize_confirm, edit_blacklist, password_reset, request_password_reset, totp_reset, update, update_blacklist]
+  staff/users: [anonymize, anonymize_confirm, cancel_deletion, edit_blacklist, password_reset, request_password_reset, totp_reset, update, update_blacklist]
   staff/vote_trends: [index]
   staff/wiki_versions: [diff, index, show]
   staff/wikis: [claim, create, destroy, index, revert, show, unclaim, update]

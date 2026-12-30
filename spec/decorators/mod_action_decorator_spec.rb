@@ -230,6 +230,11 @@ RSpec.describe ModActionDecorator do
         expect(desc).to include(target_user.name)
       end
 
+      it "user_delete_request and user_delete_cancel include user link" do
+        expect(decorate(:user_delete_request, { "user_id" => target_user.id }).format_description).to include("Requested deletion", target_user.name)
+        expect(decorate(:user_delete_cancel, { "user_id" => target_user.id }).format_description).to include("Cancelled deletion", target_user.name)
+      end
+
       it "admin_user_delete includes user link" do
         desc = decorate("admin_user_delete", { "user_id" => target_user.id }).format_description
         expect(desc).to include(target_user.name)
