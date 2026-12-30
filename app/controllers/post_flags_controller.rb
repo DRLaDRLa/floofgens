@@ -2,6 +2,7 @@
 
 class PostFlagsController < ApplicationController
   before_action :member_only, except: %i[index show]
+  before_action -> { check_lockdown(:flags) }, only: %i[new create]
   before_action :janitor_only, only: %i[destroy clear_note]
   respond_to :html, :json
 

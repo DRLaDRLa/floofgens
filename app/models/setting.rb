@@ -15,6 +15,13 @@ class Setting < RailsSettings::Base
     field :favorites_disabled,         type: :boolean, default: false
     field :votes_disabled,             type: :boolean, default: false
     field :takedowns_disabled,         type: :boolean, default: false
+    field :tickets_disabled,           type: :boolean, default: false
+    field :flags_disabled,             type: :boolean, default: false
+    field :notes_disabled,             type: :boolean, default: false
+    field :wiki_pages_disabled,        type: :boolean, default: false
+    field :dmails_disabled,            type: :boolean, default: false
+    field :accounts_disabled,          type: :boolean, default: false
+    field :signups_disabled,           type: :boolean, default: false
   end
 
   scope :limits do

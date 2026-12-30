@@ -4,6 +4,7 @@ module Maintenance
   module User
     class AvatarsController < ApplicationController
       before_action :member_only
+      before_action -> { check_lockdown(:accounts) }
 
       def edit
         unless CurrentUser.user.avatar_id

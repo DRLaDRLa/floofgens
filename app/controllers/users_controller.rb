@@ -3,6 +3,8 @@
 class UsersController < ApplicationController
   include ConditionalSearchCount
 
+  PUBLIC_PROFILE_FIELDS = %w[profile_about profile_artinfo avatar_id].freeze
+
   respond_to :html
   respond_to :json, except: %i[home settings search toggle_uploads disable_uploads toggle_karma_free disable_karma_free flush_favorites fix_counts custom_style]
   skip_before_action :api_check
@@ -12,6 +14,7 @@ class UsersController < ApplicationController
   before_action :admin_only, only: %i[flush_favorites]
   before_action :check_upload_disable_reason, only: %i[disable_uploads]
   before_action :check_karma_free_disable_reason, only: %i[disable_karma_free]
+  before_action -> { check_lockdown(:signups) }, only: %i[new create]
 
   def index
     if params[:name].present?
@@ -259,6 +262,10 @@ class UsersController < ApplicationController
     @user = User.find(CurrentUser.id)
     @user.validate_email_format = true
     check_privilege(@user)
+    # Passwords and private settings share this endpoint, and have to stay editable during a lockdown.
+    @user.assign_attributes(user_params(:update).slice(*PUBLIC_PROFILE_FIELDS))
+    check_lockdown(:accounts) if @user.changed.intersect?(PUBLIC_PROFILE_FIELDS)
+    return if performed?
     @user.update(user_params(:update))
     if @user.errors.none? && @user.saved_change_to_bcrypt_password_hash? && CurrentUser.user_session
       # The model hook ended every other session; this one keeps going.

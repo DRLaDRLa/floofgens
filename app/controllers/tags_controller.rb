@@ -4,6 +4,7 @@ class TagsController < ApplicationController
   include ConditionalSearchCount
 
   before_action :member_only, only: %i[edit update preview]
+  before_action -> { check_lockdown(:wiki_pages) }, only: %i[edit update]
   before_action :is_bd_staff_only, only: %i[destroy]
   respond_to :html, :json
 

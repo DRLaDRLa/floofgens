@@ -6,6 +6,7 @@ class PostsController < ApplicationController
   before_action :member_only, except: %i[show show_seq index random count]
   before_action :admin_only, only: [:update_iqdb]
   before_action -> { check_lockdown(:uploads) }, except: %i[index show show_seq random count]
+  before_action -> { check_lockdown(:notes) }, only: %i[copy_notes]
   respond_to :html, :json
 
   def index

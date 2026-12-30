@@ -10,21 +10,19 @@
       <% end %>
 
       <%= custom_form_for(:lockdown, url: enact_staff_security_index_path, method: :put, html: { class: "lockdown-form" }) do |f| %>
-        <%= f.input :uploads, as: :boolean, label: "Uploads", input_html: { checked: Security::Lockdown.uploads_disabled? ? "checked" : "" } %>
-        <%= f.input :post_replacements, as: :boolean, label: "Post Replacements", input_html: { checked: Security::Lockdown.post_replacements_disabled? ? "checked" : "" } %>
-        <%= f.input :pools, as: :boolean, label: "Pools", input_html: { checked: Security::Lockdown.pools_disabled? ? "checked" : "" } %>
-        <%= f.input :post_sets, as: :boolean, label: "Post Sets", input_html: { checked: Security::Lockdown.post_sets_disabled? ? "checked" : "" } %>
-        <br />
-        <%= f.input :comments, as: :boolean, label: "Comments", input_html: { checked: Security::Lockdown.comments_disabled? ? "checked" : "" } %>
-        <%= f.input :forums, as: :boolean, label: "Forums", input_html: { checked: Security::Lockdown.forums_disabled? ? "checked" : "" } %>
-        <%= f.input :blips, as: :boolean, label: "Blips", input_html: { checked: Security::Lockdown.blips_disabled? ? "checked" : "" } %>
-        <br />
-        <%= f.input :aiburs, as: :boolean, label: "AIBURs", input_html: { checked: Security::Lockdown.aiburs_disabled? ? "checked" : "" } %>
-        <%= f.input :favorites, as: :boolean, label: "Favorites", input_html: { checked: Security::Lockdown.favorites_disabled? ? "checked" : "" } %>
-        <%= f.input :votes, as: :boolean, label: "Votes", input_html: { checked: Security::Lockdown.votes_disabled? ? "checked" : "" } %>
-        <br />
-        <%= f.input :takedowns, as: :boolean, label: "Takedowns", input_html: { checked: Security::Lockdown.takedowns_disabled? ? "checked" : "" } %>
-        <br />
+        <% [
+             { uploads: "Uploads", post_replacements: "Post Replacements", pools: "Pools", post_sets: "Post Sets" },
+             { comments: "Comments", forums: "Forums", blips: "Blips", dmails: "DMails" },
+             { aiburs: "AIBURs", favorites: "Favorites", votes: "Votes" },
+             { notes: "Notes", wiki_pages: "Wiki Pages, Artists, and Tags" },
+             { takedowns: "Takedowns", tickets: "Tickets and Appeals", flags: "Post Flags" },
+             { accounts: "Account Changes", signups: "Signups" },
+           ].each do |group| %>
+          <% group.each do |feature, label| %>
+            <%= f.input feature, as: :boolean, label: label, input_html: { checked: Security::Lockdown.public_send(:"#{feature}_disabled?") ? "checked" : "" } %>
+          <% end %>
+          <br />
+        <% end %>
         <%= f.button :submit, value: "Submit" %>
       <% end %>
     </section>
