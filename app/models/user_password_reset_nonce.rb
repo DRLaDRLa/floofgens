@@ -27,6 +27,7 @@ class UserPasswordResetNonce < ApplicationRecord
     user.validate
     # length/zxcvbn validators are skipped when password is blank on an existing record
     user.errors.add(:password, :blank) if pass.blank?
+    user.errors.add(:password, "must be different from your previous one") if user.previous_password?(pass)
 
     password_errors = user.errors.where(:password) + user.errors.where(:password_confirmation)
     if password_errors.any?

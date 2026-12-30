@@ -606,6 +606,7 @@ RSpec.describe PostIndex do
     end
 
     it "offsets change_seq past any plausible internal document version" do
+      post # signups reject leaked passwords in production, including the factory's
       allow(Rails).to receive(:env).and_return(ActiveSupport::StringInquirer.new("production"))
       expect(post.index_version).to eq(post.change_seq + PostIndex::INDEX_VERSION_OFFSET)
     end

@@ -1137,6 +1137,12 @@ If you have questions regarding this change, please \"DM the staff member\":[/dm
     def turnstile_secret_key
     end
 
+    # Reject new passwords found in Have I Been Pwned's list of leaked passwords.
+    # Only the first 5 characters of the password's SHA-1 are sent.
+    def enable_pwned_password_check?
+      Rails.env.production?
+    end
+
     def enable_image_cropping?
       true
     end
