@@ -253,6 +253,8 @@ class User < ApplicationRecord
   end
 
   module PasswordMethods
+    INVALIDATED_PASSWORD_PREFIX = "*AC*"
+
     # Validates sessions (session[:ph]) and remember cookies; changing its value logs
     # out every existing session for the user. Folding in the TOTP ciphertext makes
     # enabling/disabling/resetting 2FA do exactly that. The totp-less branch must keep
@@ -265,6 +267,26 @@ class User < ApplicationRecord
         Zlib.crc32("#{bcrypt_password_hash}:#{totp&.secret_ciphertext}")
       else
         Zlib.crc32(bcrypt_password_hash)
+      end
+    end
+
+    # The old hash is kept behind a prefix: BCrypt rejects it, so it can't log in,
+    # but a password reset can still tell when the same password is chosen again.
+    def invalidate_password!
+      return if password_invalidated?
+      old_hash = password_hash.presence || bcrypt_password_hash
+      update_columns(password_hash: "", bcrypt_password_hash: "#{INVALIDATED_PASSWORD_PREFIX}#{old_hash}")
+    end
+
+    def password_invalidated?
+      bcrypt_password_hash.to_s.start_with?(INVALIDATED_PASSWORD_PREFIX)
+    end
+
+    # True for the current password, or the last one if staff invalidated it.
+    def previous_password?(pass)
+      hashes = [password_hash, bcrypt_password_hash.to_s.delete_prefix(INVALIDATED_PASSWORD_PREFIX)]
+      hashes.compact_blank.any? do |hash|
+        BCrypt::Password.valid_hash?(hash) ? BCrypt::Password.new(hash) == pass : Pbkdf2.validate_password(pass, hash)
       end
     end
 
@@ -320,11 +342,14 @@ class User < ApplicationRecord
         errors.add(:password, "is too long")
         return
       end
-      return unless analysis.score < 2
-      if analysis.feedback.warning.present?
-        errors.add(:password, "is insecure: #{analysis.feedback.warning}")
-      else
-        errors.add(:password, "is insecure")
+      if analysis.score < 2
+        if analysis.feedback.warning.present?
+          errors.add(:password, "is insecure: #{analysis.feedback.warning}")
+        else
+          errors.add(:password, "is insecure")
+        end
+      elsif errors[:password].none? && PwnedPasswords.include?(password)
+        errors.add(:password, "has appeared in a known data leak. Choose one you have never used anywhere else")
       end
     end
   end

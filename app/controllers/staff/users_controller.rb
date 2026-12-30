@@ -101,7 +101,7 @@ module Staff
       @user.invalidate_password_reset_nonces
       if invalidate_old_password
         User.transaction do
-          @user.update_columns(password_hash: "", bcrypt_password_hash: "*AC*")
+          @user.invalidate_password!
           UserSession.revoke_all!(@user, reason: "staff")
           # The hash change only ends web sessions.
           @user.revoke_api_credentials!
