@@ -1,0 +1,28 @@
+<mj-section mj-class="container hex-bg">
+  <mj-column>
+
+    <mj-text mj-class="text">
+      <h2>Hi, <%= @user.name %>!</h2>
+      <p>
+        We received a request to delete your <%= Danbooru.config.app_name %> account.
+        It will be deleted in 24 hours. Until then, you can log in and cancel the deletion.
+      </p>
+    </mj-text>
+
+    <mj-button
+      mj-class="button"
+      align="center"
+      href="<%= maintenance_user_deletion_url %>"
+    >
+      Review or cancel
+    </mj-button>
+
+    <mj-text mj-class="text">
+      <p>
+        If you did not do this, someone else has your password. Cancel the deletion and change your password immediately.
+        If you cannot log in, contact staff at <%= Danbooru.config.contact_email %>.
+      </p>
+    </mj-text>
+
+  </mj-column>
+</mj-section>

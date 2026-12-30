@@ -4,27 +4,65 @@ class UserDeletion
   class ValidationError < StandardError
   end
 
+  # Self-service deletions wait this long, so the owner or an admin can cancel them.
+  GRACE_PERIOD = 24.hours
+
   DELETION_RETAINED_FLAGS = %w[no_flagging no_uploading no_karma_free].freeze
   # Hides favorites while FlushFavoritesJob works through them.
   DELETION_FORCED_FLAGS = %w[enable_privacy_mode].freeze
 
   attr_reader :user, :password, :admin_deletion
 
-  def initialize(user, password, admin_deletion: false)
+  def initialize(user, password = nil, admin_deletion: false)
     @user = user
     @password = password
     @admin_deletion = admin_deletion
   end
 
-  def delete!
+  # Schedules a self-service deletion; UserDeletionSweepJob carries it out after GRACE_PERIOD.
+  def request!
     validate
+    raise ValidationError, "Password is incorrect" unless User.authenticate(user.name, password)
 
+    User.transaction do
+      scheduled = User.where(id: user.id, deletion_requested_at: nil).update_all(deletion_requested_at: Time.now)
+      raise ValidationError, "Account is already scheduled for deletion" if scheduled == 0
+      ModAction.log(:user_delete_request, { user_id: user.id })
+    end
+    user.reload # written around the in-memory copy
+
+    Maintenance::User::DeletionMailer.deletion_scheduled(user).deliver_now
+  end
+
+  # Returns false if there was nothing to cancel.
+  def cancel!
+    User.transaction do
+      cancelled = User.where(id: user.id).where.not(deletion_requested_at: nil).update_all(deletion_requested_at: nil)
+      ModAction.log(:user_delete_cancel, { user_id: user.id }) if cancelled > 0
+      cancelled > 0
+    end
+  end
+
+  def due?
+    user.deletion_requested_at.present? && user.deletion_requested_at <= GRACE_PERIOD.ago
+  end
+
+  # Deletes the account now. Without admin_deletion, only if a request is past its grace period.
+  def delete!
     original_name = user.name
-    final_name = calculate_final_name
+    final_name = nil
 
     # A partial run would leave the account renamed and locked, so neither path could retry.
     begin
       User.transaction do
+        # Refreshes the user and makes a concurrent cancel! wait, so it either wins or finds nothing.
+        user.lock!
+        raise ValidationError, "Account is not due for deletion" unless admin_deletion || due?
+        validate
+
+        original_name = user.name
+        final_name = calculate_final_name
+
         # Create name change history if the name will actually change
         if final_name != original_name
           create_name_history(original_name, final_name)
@@ -41,7 +79,7 @@ class UserDeletion
       end
     rescue StandardError
       # The rename's after_save cache write isn't rolled back with the transaction.
-      expire_name_cache(final_name) if final_name != original_name
+      expire_name_cache(final_name) if final_name && final_name != original_name
       raise
     end
     user.reload # bit_prefs was written around the in-memory copy
@@ -101,6 +139,7 @@ class UserDeletion
       profile_artinfo: "",
       custom_style: "",
       level: [user.level, UserLevel::MEMBER].min, # Keep banned users banned
+      deletion_requested_at: nil,
     )
   end
 
@@ -154,8 +193,9 @@ class UserDeletion
       raise ValidationError, "Account can not be deleted: account is too new."
     end
 
-    if !admin_deletion && !User.authenticate(user.name, password)
-      raise ValidationError, "Password is incorrect"
+    # Set when staff invalidate the password of a compromised account.
+    if user.bcrypt_password_hash == "*AC*" && !admin_deletion
+      raise ValidationError, "Account is locked"
     end
 
     if user.level >= UserLevel::ADMIN

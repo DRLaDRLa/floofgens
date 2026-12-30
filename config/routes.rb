@@ -63,6 +63,7 @@ Rails.application.routes.draw do
         post :totp_reset
         get :anonymize
         post :anonymize, action: :anonymize_confirm
+        post :cancel_deletion
       end
       resources :dmails, only: %i[index show]
     end
@@ -148,7 +149,9 @@ Rails.application.routes.draw do
       resource :email_notification, only: %i[show destroy]
       resource :password_reset, only: %i[new create edit update]
       resource :login_reminder, only: %i[new create]
-      resource :deletion, only: %i[show destroy]
+      resource :deletion, only: %i[show destroy] do
+        post :cancel
+      end
       resource :email_change, only: %i[new create]
       resource :dmail_filter, only: %i[edit update]
       resource :avatar, only: %i[edit update]
