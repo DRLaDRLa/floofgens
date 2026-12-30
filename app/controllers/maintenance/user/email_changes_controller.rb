@@ -4,6 +4,7 @@ module Maintenance
   module User
     class EmailChangesController < ApplicationController
       before_action :logged_in_only
+      before_action -> { check_lockdown(:accounts, staff_exempt: false) }
 
       def new
       end

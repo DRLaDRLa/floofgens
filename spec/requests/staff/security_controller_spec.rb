@@ -31,6 +31,12 @@ RSpec.describe Staff::SecurityController do
         get staff_security_index_path
         expect(response).to have_http_status(:ok)
       end
+
+      it "has a checkbox for every feature that can be locked down" do
+        get staff_security_index_path
+        names = response.parsed_body.css("input[type=checkbox][name^='lockdown[']").pluck("name")
+        expect(names).to match_array(Security::Lockdown::FEATURE_NAMES.keys.map { |feature| "lockdown[#{feature}]" })
+      end
     end
   end
 
@@ -58,59 +64,10 @@ RSpec.describe Staff::SecurityController do
         expect(response).to redirect_to(staff_security_index_path)
       end
 
-      it "disables uploads" do
+      it "disables every feature" do
         put panic_staff_security_index_path
-        expect(Security::Lockdown.uploads_disabled?).to be true
-      end
-
-      it "disables post replacements" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.post_replacements_disabled?).to be true
-      end
-
-      it "disables pools" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.pools_disabled?).to be true
-      end
-
-      it "disables post sets" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.post_sets_disabled?).to be true
-      end
-
-      it "disables comments" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.comments_disabled?).to be true
-      end
-
-      it "disables forums" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.forums_disabled?).to be true
-      end
-
-      it "disables blips" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.blips_disabled?).to be true
-      end
-
-      it "disables aiburs" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.aiburs_disabled?).to be true
-      end
-
-      it "disables favorites" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.favorites_disabled?).to be true
-      end
-
-      it "disables votes" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.votes_disabled?).to be true
-      end
-
-      it "disables takedowns" do
-        put panic_staff_security_index_path
-        expect(Security::Lockdown.takedowns_disabled?).to be true
+        enabled = Security::Lockdown::FEATURE_NAMES.keys.reject { |feature| Setting.public_send(:"#{feature}_disabled?") }
+        expect(enabled).to be_empty
       end
 
       it "logs a lockdown_panic StaffAuditLog entry" do

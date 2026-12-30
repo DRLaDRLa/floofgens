@@ -9,20 +9,9 @@ module Staff
     end
 
     def panic
-      Security::Lockdown.uploads_disabled           = "1"
-      Security::Lockdown.post_replacements_disabled = "1"
-      Security::Lockdown.pools_disabled             = "1"
-      Security::Lockdown.post_sets_disabled         = "1"
-
-      Security::Lockdown.comments_disabled          = "1"
-      Security::Lockdown.forums_disabled            = "1"
-      Security::Lockdown.blips_disabled             = "1"
-
-      Security::Lockdown.aiburs_disabled            = "1"
-      Security::Lockdown.favorites_disabled         = "1"
-      Security::Lockdown.votes_disabled             = "1"
-
-      Security::Lockdown.takedowns_disabled         = "1"
+      Security::Lockdown::FEATURE_NAMES.each_key do |feature|
+        Security::Lockdown.public_send(:"#{feature}_disabled=", "1")
+      end
 
       StaffAuditLog.log(:lockdown_panic, CurrentUser.user)
       redirect_to staff_security_index_path
@@ -31,20 +20,9 @@ module Staff
     def enact
       params = lockdown_params
 
-      Security::Lockdown.uploads_disabled = params[:uploads] if params[:uploads].present?
-      Security::Lockdown.post_replacements_disabled = params[:post_replacements] if params[:post_replacements].present?
-      Security::Lockdown.pools_disabled = params[:pools] if params[:pools].present?
-      Security::Lockdown.post_sets_disabled = params[:post_sets] if params[:post_sets].present?
-
-      Security::Lockdown.comments_disabled = params[:comments] if params[:comments].present?
-      Security::Lockdown.forums_disabled = params[:forums] if params[:forums].present?
-      Security::Lockdown.blips_disabled = params[:blips] if params[:blips].present?
-
-      Security::Lockdown.aiburs_disabled = params[:aiburs] if params[:aiburs].present?
-      Security::Lockdown.favorites_disabled = params[:favorites] if params[:favorites].present?
-      Security::Lockdown.votes_disabled = params[:votes] if params[:votes].present?
-
-      Security::Lockdown.takedowns_disabled = params[:takedowns] if params[:takedowns].present?
+      params.each do |feature, state|
+        Security::Lockdown.public_send(:"#{feature}_disabled=", state) if state.present?
+      end
 
       StaffAuditLog.log(:lockdown_uploads, CurrentUser.user, { params: params })
       redirect_to staff_security_index_path
@@ -80,8 +58,7 @@ module Staff
     end
 
     def lockdown_params
-      permitted_params = %i[uploads post_replacements pools post_sets comments forums blips aiburs favorites votes takedowns]
-      params.fetch(:lockdown, {}).permit(permitted_params)
+      params.fetch(:lockdown, {}).permit(Security::Lockdown::FEATURE_NAMES.keys)
     end
 
     def maintenance_params
