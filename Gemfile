@@ -9,7 +9,7 @@ gem "dotenv", "3.2.0", require: "dotenv/load"
 
 ### Framework
 gem "rails", "8.1.4.1"
-gem "bootsnap", "1.27.0"
+gem "bootsnap", "1.27.1"
 gem "rack-cors", "3.0.0"
 gem "rails-settings-cached", "2.10.0"
 gem "request_store", "1.7.0"
@@ -18,7 +18,7 @@ gem "responders", "3.2.1"
 gem "psych", "5.5.5"
 gem "stringio", "3.2.3"
 # Bundled (not default) gem since Ruby 3.4, so it must be declared; used by script/audit_*.rb
-gem "csv", "3.3.7"
+gem "csv", "3.4.0"
 
 ### Data stores
 gem "dalli", "3.2.17" # Held on 3.2.x: 5.x needs memcached 1.6+ and 4.x+ crashes Ruby < 3.3.8 (bug #21195)
@@ -41,7 +41,7 @@ gem "vite_rails", "3.11.1"
 
 ### Text processing and versioning
 gem "diffy", "3.4.4"
-gem "rugged", "1.9.6"
+gem "rugged", "1.9.8"
 
 # Set LOCAL_DTEXT=true to develop against a checkout in vendor/dtext
 if ENV["LOCAL_DTEXT"] == "true" && File.directory?("vendor/dtext")
@@ -68,7 +68,7 @@ gem "mrml", "1.10.0"
 
 ### Outbound HTTP
 gem "addressable", "2.10.0"
-gem "faraday", "2.16.0"
+gem "faraday", "2.17.0"
 gem "faraday-follow_redirects", "0.5.0"
 gem "faraday-retry", "2.4.0"
 
@@ -76,36 +76,36 @@ gem "faraday-retry", "2.4.0"
 gem "datadog", "2.50.0", require: "datadog/auto_instrument"
 
 group :production do
-  gem "pitchfork", "0.19.0"
+  gem "pitchfork", "0.19.1"
 end
 
 group :development, :test do
   gem "listen", "3.10.1"
-  gem "puma", "8.2.0"
+  gem "puma", "8.2.1"
 
   ### Testing
   gem "factory_bot_rails", "6.5.1", require: false
   gem "openapi_first", "4.6.0", require: false
-  gem "parallel_tests", "5.9.0"
-  gem "rspec-rails", "8.1.0", require: false
+  gem "parallel_tests", "5.10.0"
+  gem "rspec-rails", "8.1.2", require: false
   gem "rspec-sidekiq", "5.3.0", require: false
-  gem "simplecov", "1.3.2", require: false
-  gem "webmock", "5.1.1", require: false
+  gem "simplecov", "1.3.3", require: false
+  gem "webmock", "6.0.0", require: false
 
   # Used by both tests and db/populate.rb
   gem "faker", "3.8.0", require: false
 end
 
 group :development do
-  gem "debug", "1.12.0", require: false
+  gem "debug", "1.13.3", require: false
   gem "bundler-audit", "0.9.3", require: false
 
   ### Linting
   gem "rubocop", "1.93.0", require: false
-  gem "rubocop-erb", "0.8.2", require: false
+  gem "rubocop-erb", "0.10.0", require: false
   gem "rubocop-rails", "2.38.0", require: false
   gem "rubocop-rspec", "3.11.0", require: false
-  gem "rubocop-rspec_rails", "2.33.0", require: false
+  gem "rubocop-rspec_rails", "2.34.0", require: false
 
   ### Editor tooling
   gem "ruby-lsp", "0.26.11"
@@ -113,5 +113,5 @@ group :development do
   gem "ruby-lsp-rspec", "0.1.29", require: false
 
   # Must stay below pg, which it patches
-  gem "rack-mini-profiler", "5.0.2"
+  gem "rack-mini-profiler", "6.0.0"
 end

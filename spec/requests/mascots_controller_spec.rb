@@ -125,7 +125,7 @@ RSpec.describe MascotsController do
     end
     # rubocop:enable RSpec/AnyInstance
 
-    let(:mascot_file) { Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/sample.png"), "image/png") }
+    let(:mascot_file) { Rack::Test::UploadedFile.new(file_fixture("sample.png"), "image/png") }
 
     let(:valid_params) do
       {
@@ -167,7 +167,7 @@ RSpec.describe MascotsController do
       end
 
       it "accepts a front image" do
-        front = Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/animated.png"), "image/png")
+        front = Rack::Test::UploadedFile.new(file_fixture("animated.png"), "image/png")
         post mascots_path, params: { mascot: valid_params[:mascot].merge(front_file: front) }
         expect(Mascot.last.front_md5).to be_present
       end

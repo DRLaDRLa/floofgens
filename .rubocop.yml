@@ -163,12 +163,18 @@ Style/StringLiterals:
 
 Style/TrailingCommaInArguments:
   EnforcedStyleForMultiline: comma
+  Exclude:
+    - "**/*.erb"
 
 Style/TrailingCommaInArrayLiteral:
   EnforcedStyleForMultiline: consistent_comma
+  Exclude:
+    - "**/*.erb"
 
 Style/TrailingCommaInHashLiteral:
   EnforcedStyleForMultiline: consistent_comma
+  Exclude:
+    - "**/*.erb"
 
 RSpec/ExampleLength:
   Enabled: false
@@ -193,3 +199,7 @@ RSpec/DescribedClass:
 
 RSpec/NamedSubject:
   Enabled: false
+
+RSpecRails/FileFixture:
+  Exclude:
+    - spec/factories/**/* # file_fixture is not available in factories

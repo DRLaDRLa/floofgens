@@ -69,4 +69,7 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Otherwise the query cache stays on for the whole example, which hides queries from specs that count them.
+  config.active_support.executor_around_test_case = false
 end

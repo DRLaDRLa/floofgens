@@ -10,11 +10,11 @@ RSpec.describe StaffFile do
   include_context "as admin"
 
   def png_upload(filename)
-    Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/sample.png"), "image/png", original_filename: filename)
+    Rack::Test::UploadedFile.new(file_fixture("sample.png"), "image/png", original_filename: filename)
   end
 
   def txt_upload(filename)
-    Rack::Test::UploadedFile.new(Rails.root.join("spec/fixtures/files/staff_file.txt"), "text/plain", original_filename: filename)
+    Rack::Test::UploadedFile.new(file_fixture("staff_file.txt"), "text/plain", original_filename: filename)
   end
 
   let(:other_admin) { create(:admin_user) }
