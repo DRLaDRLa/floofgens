@@ -10,7 +10,10 @@ RSpec.describe "OpenAPI documentation" do
 
   formats = [{}, { mode: "extended" }, { mode: "thumbnail" }, { v1: "true" }]
 
-  before { allow(Post).to receive(:tag_match).and_return(Post.all) }
+  before do
+    allow(Post).to receive(:tag_match).and_return(Post.all)
+    allow(Danbooru.config.custom_configuration).to receive_messages(upload_karma_free_threshold: 1)
+  end
 
   formats.each do |format|
     context "with #{format.presence || 'the default format'}" do

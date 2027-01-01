@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Shared with spec/logical/post_view/challenge_spec.rb: Ruby generated these programs and their answers.
 const fixtures = JSON.parse(readFileSync(
-  resolve(process.cwd(), "spec/fixtures/post_view/programs.json"),
+  resolve(process.cwd(), "spec/fixtures/files/post_view/programs.json"),
   "utf8",
 )) as { js: string; answer: string }[];
 
