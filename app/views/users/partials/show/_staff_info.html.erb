@@ -87,11 +87,11 @@
     <% end %>
 
     <% if user.deletion_requested_at.present? %>
-      <h4>Pending Deletion</h4>
+      <h4>Pending Deactivation</h4>
       <span>
         <%= time_ago_in_words_tagged(user.deletion_scheduled_for) %>
         <% if CurrentUser.is_admin? %>
-          | <%= link_to "Cancel", cancel_deletion_staff_user_path(user), method: :post, data: { confirm: "Cancel the deletion of this account?" } %>
+          | <%= link_to "Cancel", cancel_deletion_staff_user_path(user), method: :post, data: { confirm: "Cancel the deactivation of this account?" } %>
         <% end %>
       </span>
     <% end %>
@@ -104,9 +104,9 @@
     <% end %>
 
     <% if CurrentUser.is_bd_staff? && !user.is_staff? && !user.name.match?(/\Auser_#{user.id}~*\z/) %>
-      <h4>Delete User</h4>
+      <h4>Deactivate User</h4>
       <span>
-        <%= link_to "Delete", anonymize_staff_user_path(user) %>
+        <%= link_to "Deactivate", anonymize_staff_user_path(user) %>
       </span>
     <% end %>
   </div>

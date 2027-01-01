@@ -44,7 +44,7 @@ RSpec.describe UserDeletion do
     it "raises ValidationError when the account is less than one week old" do
       user.update_columns(created_at: 1.day.ago)
       expect { described_class.new(user, password).request! }
-        .to raise_error(UserDeletion::ValidationError, /: account is too new\./)
+        .to raise_error(UserDeletion::ValidationError, /one week old/)
     end
   end
 
@@ -85,7 +85,7 @@ RSpec.describe UserDeletion do
         req = UserNameChangeRequest.last
         expect(req.original_name).to eq(original_name)
         expect(req.desired_name).to eq("user_#{user.id}")
-        expect(req.change_reason).to eq("User deletion")
+        expect(req.change_reason).to eq("User deactivation")
       end
 
       it "clears email, tags, profile fields, and resets level to MEMBER" do
@@ -327,7 +327,7 @@ RSpec.describe UserDeletion do
 
       it "creates a UserNameChangeRequest with reason 'Administrative deletion'" do
         deletion.delete!
-        expect(UserNameChangeRequest.last.change_reason).to eq("Administrative deletion")
+        expect(UserNameChangeRequest.last.change_reason).to eq("Administrative deactivation")
       end
 
       it "enqueues FlushFavoritesJob" do
@@ -371,7 +371,7 @@ RSpec.describe UserDeletion do
       it "raises ValidationError when the account is less than one week old" do
         user = create(:user, created_at: 1.day.ago, deletion_requested_at: 25.hours.ago)
         expect { described_class.new(user).delete! }
-          .to raise_error(UserDeletion::ValidationError, /: account is too new\./)
+          .to raise_error(UserDeletion::ValidationError, /one week old/)
       end
 
       it "raises ValidationError when the password was invalidated by staff" do
@@ -399,7 +399,7 @@ RSpec.describe UserDeletion do
       it "raises ValidationError for an admin trying to delete their own account" do
         admin = create(:admin_user, deletion_requested_at: 25.hours.ago)
         expect { described_class.new(admin).delete! }
-          .to raise_error(UserDeletion::ValidationError, /Admins cannot delete/)
+          .to raise_error(UserDeletion::ValidationError, /Admins cannot deactivate/)
       end
 
       it "raises ValidationError when admin_deletion targets a janitor" do
@@ -417,7 +417,7 @@ RSpec.describe UserDeletion do
       it "raises ValidationError when admin_deletion targets an admin" do
         admin = create(:admin_user)
         expect { described_class.new(admin, nil, admin_deletion: true).delete! }
-          .to raise_error(UserDeletion::ValidationError, /Admins cannot delete/)
+          .to raise_error(UserDeletion::ValidationError, /Admins cannot deactivate/)
       end
     end
 

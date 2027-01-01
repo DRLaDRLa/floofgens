@@ -26,7 +26,7 @@ class UserDeletion
 
     User.transaction do
       scheduled = User.where(id: user.id, deletion_requested_at: nil).update_all(deletion_requested_at: Time.now)
-      raise ValidationError, "Account is already scheduled for deletion" if scheduled == 0
+      raise ValidationError, "Account is already scheduled for deactivation" if scheduled == 0
       ModAction.log(:user_delete_request, { user_id: user.id })
     end
     user.reload # written around the in-memory copy
@@ -57,7 +57,7 @@ class UserDeletion
       User.transaction do
         # Refreshes the user and makes a concurrent cancel! wait, so it either wins or finds nothing.
         user.lock!
-        raise ValidationError, "Account is not due for deletion" unless admin_deletion || due?
+        raise ValidationError, "Account is not due for deactivation" unless admin_deletion || due?
         validate
 
         original_name = user.name
@@ -96,7 +96,7 @@ class UserDeletion
       user_id: user.id,
       original_name: original_name,
       desired_name: final_name,
-      change_reason: admin_deletion ? "Administrative deletion" : "User deletion",
+      change_reason: admin_deletion ? "Administrative deactivation" : "User deactivation",
       skip_limited_validation: true,
       skip_user_name_validation: true,
     )
@@ -186,11 +186,11 @@ class UserDeletion
 
   def validate
     if user.is_restricted? && user.recent_ban&.prevent_login? && !admin_deletion
-      raise ValidationError, "Banned users cannot delete their own accounts (request deletion at #{Danbooru.config.contact_email})"
+      raise ValidationError, "Banned users cannot deactivate their own accounts (request deactivation at #{Danbooru.config.contact_email})"
     end
 
     if user.younger_than(1.week) && !admin_deletion
-      raise ValidationError, "Account can not be deleted: account is too new."
+      raise ValidationError, "Account must be one week old to be deactivated"
     end
 
     # Set when staff invalidate the password of a compromised account.
@@ -199,12 +199,12 @@ class UserDeletion
     end
 
     if user.level >= UserLevel::ADMIN
-      raise ValidationError, "Admins cannot delete their account"
+      raise ValidationError, "Admins cannot deactivate their account"
     end
 
     # Prevent deletion of staff accounts via admin deletion
     if admin_deletion && user.level >= UserLevel::JANITOR
-      raise ValidationError, "Staff accounts cannot be deleted via admin deletion"
+      raise ValidationError, "Staff accounts cannot be deactivated via admin deactivation"
     end
   end
 end
