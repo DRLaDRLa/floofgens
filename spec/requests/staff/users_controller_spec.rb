@@ -682,14 +682,14 @@ RSpec.describe Staff::UsersController do
         staff = create(:janitor_user)
         get anonymize_staff_user_path(staff)
         expect(response).to redirect_to(user_path(staff))
-        expect(flash[:alert]).to eq("Staff accounts cannot be deleted")
+        expect(flash[:alert]).to eq("Staff accounts cannot be deactivated")
       end
 
       it "redirects with an alert when the account is already anonymized" do
         user.update_columns(name: "user_#{user.id}")
         get anonymize_staff_user_path(user)
         expect(response).to redirect_to(user_path(user))
-        expect(flash[:alert]).to eq("User account has already been deleted")
+        expect(flash[:alert]).to eq("User account has already been deactivated")
       end
     end
   end
@@ -739,14 +739,14 @@ RSpec.describe Staff::UsersController do
         staff = create(:janitor_user)
         post anonymize_staff_user_path(staff)
         expect(response).to redirect_to(user_path(staff))
-        expect(flash[:alert]).to eq("Staff accounts cannot be deleted")
+        expect(flash[:alert]).to eq("Staff accounts cannot be deactivated")
       end
 
       it "redirects with an alert when the account is already anonymized" do
         user.update_columns(name: "user_#{user.id}")
         post anonymize_staff_user_path(user)
         expect(response).to redirect_to(user_path(user))
-        expect(flash[:alert]).to eq("User account has already been deleted")
+        expect(flash[:alert]).to eq("User account has already been deactivated")
       end
 
       it "deletes the user account and redirects with a notice" do
@@ -754,7 +754,7 @@ RSpec.describe Staff::UsersController do
         original_name = target.name
         post anonymize_staff_user_path(target)
         expect(response).to redirect_to(user_path(target))
-        expect(flash[:notice]).to eq("User account '#{original_name}' deleted successfully")
+        expect(flash[:notice]).to eq("User account '#{original_name}' deactivated successfully")
       end
 
       it "redirects with an alert on UserDeletion::ValidationError" do
@@ -798,7 +798,7 @@ RSpec.describe Staff::UsersController do
     it "offers the cancel link on the profile to admins only" do
       sign_in_as moderator
       get user_path(user)
-      expect(response.body).to include("Pending Deletion")
+      expect(response.body).to include("Pending Deactivation")
       expect(response.body).not_to include(cancel_deletion_staff_user_path(user))
 
       sign_in_as admin

@@ -1,5 +1,5 @@
 <div class="ui-corner-all ui-state-highlight site-notice" id="deletion-notice">
-  <h1>Your account is scheduled for deletion <%= time_ago_in_words_tagged(CurrentUser.user.deletion_scheduled_for) %></h1>
+  <h1>Your account is scheduled for deactivation <%= time_ago_in_words_tagged(CurrentUser.user.deletion_scheduled_for) %></h1>
   <p>If you did not request this, cancel it and change your password immediately.</p>
-  <%= button_to "Cancel deletion", cancel_maintenance_user_deletion_path, method: :post, class: "st-button" %>
+  <%= button_to "Cancel deactivation", cancel_maintenance_user_deletion_path, method: :post, class: "st-button" %>
 </div>

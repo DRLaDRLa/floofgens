@@ -144,11 +144,11 @@ module Staff
 
       # Additional safety checks
       if @user.is_staff?
-        return redirect_to user_path(@user), alert: "Staff accounts cannot be deleted"
+        return redirect_to user_path(@user), alert: "Staff accounts cannot be deactivated"
       end
 
       if @user.name.match?(/\Auser_#{@user.id}~*\z/)
-        redirect_to user_path(@user), alert: "User account has already been deleted"
+        redirect_to user_path(@user), alert: "User account has already been deactivated"
       end
     end
 
@@ -158,17 +158,17 @@ module Staff
 
       # Additional safety checks
       if @user.is_staff?
-        return redirect_to user_path(@user), alert: "Staff accounts cannot be deleted"
+        return redirect_to user_path(@user), alert: "Staff accounts cannot be deactivated"
       end
 
       if @user.name.match?(/\Auser_#{@user.id}~*\z/)
-        return redirect_to user_path(@user), alert: "User account has already been deleted"
+        return redirect_to user_path(@user), alert: "User account has already been deactivated"
       end
 
       deletion = UserDeletion.new(@user, params[:password], admin_deletion: true)
       deletion.delete!
 
-      redirect_to user_path(@user), notice: "User account '#{user_name}' deleted successfully"
+      redirect_to user_path(@user), notice: "User account '#{user_name}' deactivated successfully"
     rescue UserDeletion::ValidationError => e
       redirect_to user_path(@user), alert: e.message
     end
@@ -176,7 +176,7 @@ module Staff
     def cancel_deletion
       @user = User.find(params[:id])
       cancelled = UserDeletion.new(@user).cancel!
-      redirect_to user_path(@user), notice: cancelled ? "Account deletion cancelled" : "User is not scheduled for deletion"
+      redirect_to user_path(@user), notice: cancelled ? "Account deactivation cancelled" : "User is not scheduled for deactivation"
     end
 
     private
