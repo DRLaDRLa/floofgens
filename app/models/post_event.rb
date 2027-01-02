@@ -30,6 +30,7 @@ class PostEvent < ApplicationRecord
     replacement_penalty_changed: 24,
     owner_changed: 25,
     replacement_moved: 26,
+    thumb_settings_changed: 27,
   }
   MOD_ONLY_SEARCH_ACTIONS = [
     actions[:comment_locked],

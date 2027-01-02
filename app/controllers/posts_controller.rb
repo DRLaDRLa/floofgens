@@ -202,6 +202,70 @@ class PostsController < ApplicationController
     respond_with_post_after_update(@post)
   end
 
+  def thumb_settings
+    return access_denied unless CurrentUser.can_edit_thumb_settings?
+
+    rate_limiter = RateLimiter.new("post_thumb_settings:#{CurrentUser.id}", limit: 4, period: 1.minute)
+    if !CurrentUser.is_staff? && rate_limiter.throttled?
+      message = "You have reached the limit of thumbnail changes you can make within one minute."
+      return render_expected_error(429, message) if request.format.json?
+      flash[:alert] = message
+      return head 204
+    end
+
+    @post = ::Post.find(params[:id])
+
+    return access_denied unless @post.thumb_settings_editable_by?(CurrentUser.user)
+
+    unless @post.is_video?
+      message = "Thumbnails settings can only be changed on videos."
+      return render_expected_error(422, message) if request.format.json?
+      flash[:alert] = message
+      return head 204
+    end
+
+    thumb_settings_params = new_thumb_settings_params
+    changed_settings = {}
+
+    if thumb_settings_params.key?(:still_timestamp)
+      still_timestamp = thumb_settings_params[:still_timestamp]
+      if still_timestamp.blank?
+        old_timestamp = @post.still_timestamp
+        @post.still_timestamp = nil
+        unless old_timestamp.nil?
+          changed_settings[:still_timestamp] = nil
+        end
+      elsif (new_timestamp = helpers.parse_video_timestamp(still_timestamp))
+        old_timestamp = @post.still_timestamp
+        @post.still_timestamp = new_timestamp
+        # Read again for clamped value
+        new_timestamp = @post.still_timestamp
+        # Compared in whole milliseconds: 1.001 - 1.0 is slightly less than 0.001 as a float
+        if old_timestamp.nil? || new_timestamp.to_f.round(3) != old_timestamp.to_f.round(3)
+          changed_settings[:still_timestamp] = new_timestamp
+        end
+      else
+        message = "Invalid timestamp format."
+        return render_expected_error(422, message) if request.format.json?
+        flash[:alert] = message
+        return head 204
+      end
+    end
+
+    if changed_settings.empty?
+      return head 204
+    end
+
+    rate_limiter.hit!
+
+    @post.save!
+    @post.regenerate_image_samples!
+
+    PostEvent.add(@post.id, CurrentUser.user, :thumb_settings_changed, { settings: changed_settings })
+
+    respond_with(@post)
+  end
+
   private
 
   def tag_query
@@ -276,5 +340,10 @@ class PostsController < ApplicationController
     permitted_params += %i[is_status_locked is_comment_disabled locked_tags hide_from_anonymous hide_from_search_engines hide_favorites_list] if CurrentUser.is_admin?
 
     params.require(:post).permit(permitted_params)
+  end
+
+  def new_thumb_settings_params
+    params.require(:thumb_settings)
+          .permit(%i[still_timestamp])
   end
 end

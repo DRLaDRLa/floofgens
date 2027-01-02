@@ -27,6 +27,17 @@ class PostEventDecorator < ApplicationDecorator
       "#{old_owner} → #{new_owner}"
     when "replacement_moved"
       "From post ##{vals['old_post']} to post ##{vals['new_post']}"
+    when "thumb_settings_changed"
+      message = ""
+      if (settings = vals["settings"]) && settings.key?("still_timestamp")
+        still_timestamp = settings["still_timestamp"]
+        if still_timestamp.nil?
+          message += "Still timestamp removed"
+        else
+          message += "Still timestamp: #{helpers.format_view_timestamp(still_timestamp)}"
+        end
+      end
+      message
     end
   end
 end

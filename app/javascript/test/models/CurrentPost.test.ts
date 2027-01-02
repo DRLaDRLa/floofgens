@@ -54,6 +54,15 @@ describe("CurrentPost", () => {
       expect(post.stats.vote).toBe(-1);
     });
 
+    it("exposes thumb_settings, defaulting to an empty object", async () => {
+      setSiteData("post-data", { id: POST_ID, thumb_settings: { still_timestamp: 2.5 } });
+      expect((await freshPost()).thumb_settings.still_timestamp).toBe(2.5);
+
+      vi.resetModules();
+      setSiteData("post-data", { id: POST_ID });
+      expect((await freshPost()).thumb_settings).toEqual({});
+    });
+
     it("tolerates a payload without stats", async () => {
       setSiteData("post-data", { id: POST_ID });
       const post = await freshPost();

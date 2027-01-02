@@ -86,6 +86,14 @@ class VideoPlayer {
   get isBlacklisted () {
     return this.containerElement.parentElement.classList.contains("blacklisted");
   }
+
+  get currentTimestamp () {
+    return this.videoElement.currentTime;
+  }
+
+  set currentTimestamp (timestamp) {
+    this.videoElement.currentTime = timestamp;
+  }
 }
 
 class CustomVideoPlayer extends VideoPlayer {
@@ -213,25 +221,37 @@ export default class PostVideo {
     return PostVideo._instance;
   }
 
+  /* ============================== */
+  /* ======= Initialization ======= */
+  /* ============================== */
+
+  private player: VideoPlayer;
+
   private async init () {
     // only do anything here if there's a video in the page
     const videoContainer = $<VideoPlayerElement>(".video-player")[0];
     if (videoContainer === undefined) return;
 
-    const player = new (getPlayerType())(videoContainer);
-    await player.loadSettings();
+    this.player = new (getPlayerType())(videoContainer);
+    await this.player.loadSettings();
 
-    if (LStorage.Posts.VideoAutoPlay && !player.isBlacklisted)
-      player.play().catch(() => {});
+    if (LStorage.Posts.VideoAutoPlay && !this.player.isBlacklisted)
+      this.player.play().catch(() => {});
   }
 
-  /* ============================== */
-  /* ======= Initialization ======= */
-  /* ============================== */
   private constructor () {
     if (PostVideo._instance)
       throw new Error("PostVideo is a singleton class. Use PostVideo.instance to access the instance.");
 
     this.init();
+  }
+
+  public get currentTimestamp (): number {
+    return this.player?.currentTimestamp;
+  }
+
+  public set currentTimestamp (timestamp: number) {
+    if (!this.player) return;
+    this.player.currentTimestamp = timestamp;
   }
 }

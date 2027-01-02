@@ -66,6 +66,7 @@ BEGIN
         OR NEW.bit_flags IS DISTINCT FROM OLD.bit_flags
         OR NEW.video_samples IS DISTINCT FROM OLD.video_samples
         OR NEW.pool_ids IS DISTINCT FROM OLD.pool_ids
+        OR NEW.thumb_settings IS DISTINCT FROM OLD.thumb_settings
     THEN
         NEW.change_seq = nextval('public.posts_change_seq_seq');
     END IF;
@@ -2177,7 +2178,8 @@ CREATE TABLE public.posts (
     video_samples jsonb DEFAULT '{}'::jsonb NOT NULL,
     hotness double precision DEFAULT 0.0 NOT NULL,
     pool_ids integer[] DEFAULT '{}'::integer[] NOT NULL,
-    public_comment_count integer DEFAULT 0
+    public_comment_count integer DEFAULT 0,
+    thumb_settings jsonb
 );
 
 
@@ -7309,6 +7311,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261230120000'),
+('20261227150515'),
 ('20261222120000'),
 ('20261215204917'),
 ('20261214222957'),

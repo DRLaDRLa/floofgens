@@ -154,6 +154,14 @@ class PostBlueprint < Blueprinter::Base
     post.pool_ids
   end
 
+  field :thumb_settings, schema: { type: "object", properties: { still_timestamp: { type: %w[number null] } } } do |post|
+    output = {}
+    if post.is_video?
+      output[:still_timestamp] = post.still_timestamp
+    end
+    output
+  end
+
   ### Tags, Rating, Sources, and Description ###
 
   field :rating, schema: RATING

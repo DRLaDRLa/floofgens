@@ -640,6 +640,89 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '503':
           "$ref": "#/components/responses/Unavailable"
+  "/posts/{id}/thumb_settings.json":
+    post:
+      tags:
+      - Posts
+      operationId: updatePostThumbnailSettings
+      summary: Change a video's thumbnail settings
+      description: |
+        Sets which frame of a video is used for its thumbnails. They are regenerated in the background, so the change doesn't show right away.
+
+        Requires a Privileged account or higher. Status-locked posts can't be changed, and only staff can change deleted ones.
+
+        Unless you're staff, you can make 4 changes per minute. Requests that change nothing don't count.
+      security:
+      - basic: []
+      - login: []
+        api_key: []
+      - oauth: []
+      parameters:
+      - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            encoding:
+              thumb_settings:
+                style: deepObject
+                explode: true
+            schema:
+              type: object
+              required:
+              - thumb_settings
+              properties:
+                thumb_settings:
+                  type: object
+                  properties:
+                    still_timestamp:
+                      type:
+                      - string
+                      - 'null'
+                      description: |
+                        The time of the frame, as `seconds`, `minutes:seconds` or `hours:minutes:seconds`. Seconds can have decimals, up to millisecond precision.
+                        A time past the end of the video is clamped to the duration. A null or empty value restores the default thumbnail.
+                      example: '1:23.4'
+          application/json:
+            schema:
+              type: object
+              required:
+              - thumb_settings
+              properties:
+                thumb_settings:
+                  type: object
+                  properties:
+                    still_timestamp:
+                      type:
+                      - string
+                      - 'null'
+                      description: |
+                        The time of the frame, as `seconds`, `minutes:seconds` or `hours:minutes:seconds`. Seconds can have decimals, up to millisecond precision.
+                        A time past the end of the video is clamped to the duration. A null or empty value restores the default thumbnail.
+                      example: '1:23.4'
+      responses:
+        '201':
+          description: Saved. Returns the post.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Post"
+        '204':
+          description: Nothing changed
+        '422':
+          "$ref": "#/components/responses/Invalid"
+        '404':
+          "$ref": "#/components/responses/NotFound"
+        '400':
+          "$ref": "#/components/responses/BadRequest"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '503':
+          "$ref": "#/components/responses/Unavailable"
   "/posts/{id}/votes.json":
     post:
       tags:
@@ -5707,6 +5790,7 @@ paths:
               - expunged
               - changed_bg_color
               - owner_changed
+              - thumb_settings_changed
             order:
               type: string
               enum:
@@ -10976,6 +11060,7 @@ components:
       - has
       - relationships
       - pools
+      - thumb_settings
       - rating
       - locked_tags
       - sources
@@ -11279,6 +11364,13 @@ components:
           type: array
           items:
             type: integer
+        thumb_settings:
+          type: object
+          properties:
+            still_timestamp:
+              type:
+              - number
+              - 'null'
         rating:
           type: string
           enum:
@@ -11316,6 +11408,7 @@ components:
       - has
       - relationships
       - pools
+      - thumb_settings
       - rating
       - locked_tags
       - sources
@@ -11619,6 +11712,13 @@ components:
           type: array
           items:
             type: integer
+        thumb_settings:
+          type: object
+          properties:
+            still_timestamp:
+              type:
+              - number
+              - 'null'
         rating:
           type: string
           enum:
@@ -13471,6 +13571,7 @@ components:
           - replacement_penalty_changed
           - owner_changed
           - replacement_moved
+          - thumb_settings_changed
         created_at:
           type: string
           format: date-time

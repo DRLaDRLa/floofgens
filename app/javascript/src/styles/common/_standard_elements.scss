@@ -159,7 +159,9 @@
   &.kinetic {
     --kinetic-shadow-color: #{palette.color("background-gold-d30")};
   }
+}
 
+.st-button {
   &[disabled] {
     background: palette.color("background-grey");
     color: palette.color("text-lighten-20");

@@ -392,6 +392,13 @@ RSpec.describe Staff::Post::PostsController do
       post regenerate_thumbnails_staff_post_post_path(post_record)
       expect(response).to have_http_status(:redirect)
     end
+
+    it "queues the thumbnail job for a janitor" do
+      sign_in_as janitor
+      expect do
+        post regenerate_thumbnails_staff_post_post_path(post_record)
+      end.to enqueue_sidekiq_job(UploadProcessingJob).with(post_record.id, "post")
+    end
   end
 
   # ---------------------------------------------------------------------------

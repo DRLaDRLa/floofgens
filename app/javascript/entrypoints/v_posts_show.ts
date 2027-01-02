@@ -22,11 +22,12 @@ import RelationshipPreview from "@/pages/posts/show/RelationshipPreview";
 import RemoveFromSetLinks from "@/pages/posts/show/RemoveFromSetLinks";
 import ReownerDialog from "@/pages/posts/show/ReownerDialog";
 import PostResizer from "@/pages/posts/show/Resizer";
-import PostViewCounter from "@/pages/posts/show/ViewCounter";
 import SwipeGestureHandler from "@/pages/posts/show/SwipeGestureHandler";
 import TagEditor from "@/pages/posts/show/TagEditor";
+import ThumbSettingsDialog from "@/pages/posts/show/ThumbSettingsDialog";
 import PostsShowToolbar from "@/pages/posts/show/toolbar";
 import PostVideo from "@/pages/posts/show/Video";
+import PostViewCounter from "@/pages/posts/show/ViewCounter";
 
 
 import "@/pages/post_flags/post_flags"; // We only need expandable notes from here
@@ -54,6 +55,7 @@ State.onReady(() => {
   void RelationshipPreview.instance;
   void EditTab.instance;
   void ReownerDialog.instance;
+  void ThumbSettingsDialog.instance;
   void SubscribeTag.instance;
 
   ModuleRegistry.register("v_posts_show", {

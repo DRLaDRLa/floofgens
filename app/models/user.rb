@@ -850,6 +850,10 @@ class User < ApplicationRecord
       is_member?
     end
 
+    def can_edit_thumb_settings?
+      is_privileged?
+    end
+
     def can_upload_with_reason
       if no_uploading?
         :REJ_UPLOAD_DISABLED

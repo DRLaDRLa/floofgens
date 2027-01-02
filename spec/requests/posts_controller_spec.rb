@@ -1008,4 +1008,229 @@ RSpec.describe PostsController do
       end
     end
   end
+  # ---------------------------------------------------------------------------
+  # POST /posts/:id/thumb_settings — thumb_settings (privileged)
+  # ---------------------------------------------------------------------------
+
+  describe "POST /posts/:id/thumb_settings" do
+    let(:member) { create(:user) }
+    let(:privileged) { create(:privileged_user) }
+    let!(:video) { create(:post, file_ext: "mp4", duration: 10) }
+
+    def update_timestamp(value, target: video, format: :json)
+      post thumb_settings_post_path(target, format: format), params: { thumb_settings: { still_timestamp: value } }
+    end
+
+    def thumb_events
+      PostEvent.where(action: PostEvent.actions[:thumb_settings_changed])
+    end
+
+    it "redirects anonymous to the login page" do
+      update_timestamp("5", format: nil)
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "returns 403 for a member" do
+      sign_in_as member
+      update_timestamp("5")
+      expect(response).to have_http_status(:forbidden)
+      expect(video.reload.still_timestamp).to be_nil
+    end
+
+    context "as a privileged user" do
+      before { sign_in_as privileged }
+
+      it "saves the timestamp, queues new thumbnails and records an event" do
+        expect { update_timestamp("00:05.5") }
+          .to enqueue_sidekiq_job(UploadProcessingJob).with(video.id, "post")
+          .and change(thumb_events, :count).by(1)
+        expect(response).to have_http_status(:created)
+        expect(video.reload.still_timestamp).to eq(5.5)
+        expect(thumb_events.last.extra_data).to eq({ "settings" => { "still_timestamp" => 5.5 } })
+      end
+
+      it "redirects to the post over HTML" do
+        update_timestamp("5", format: nil)
+        expect(response).to redirect_to(post_path(video))
+      end
+
+      it "clamps the timestamp to the duration" do
+        update_timestamp("1:00")
+        expect(video.reload.still_timestamp).to eq(10)
+      end
+
+      it "removes the timestamp when blank" do
+        video.update_columns(thumb_settings: { "still_timestamp" => 5 })
+        update_timestamp("")
+        expect(video.reload.still_timestamp).to be_nil
+        expect(thumb_events.last.extra_data).to eq({ "settings" => { "still_timestamp" => nil } })
+      end
+
+      [
+        ["the value is unchanged", 5, "5"],
+        ["the change is under a millisecond", 5, "5.0001"],
+        ["the clamped value is unchanged", 10, "99"],
+        ["there was nothing to remove", nil, ""],
+      ].each do |description, stored, submitted|
+        it "returns 204 without saving when #{description}" do
+          video.update_columns(thumb_settings: { "still_timestamp" => stored })
+          expect { update_timestamp(submitted) }.not_to change(thumb_events, :count)
+          expect(response).to have_http_status(:no_content)
+          expect(UploadProcessingJob).not_to have_enqueued_sidekiq_job(video.id, "post")
+        end
+      end
+
+      it "saves a change of one millisecond" do
+        video.update_columns(thumb_settings: { "still_timestamp" => 1 })
+        update_timestamp("1.001")
+        expect(video.reload.still_timestamp).to eq(1.001)
+      end
+
+      it "keeps the timestamp when the request leaves it out" do
+        video.update_columns(thumb_settings: { "still_timestamp" => 5 })
+        post thumb_settings_post_path(video, format: :json), params: { thumb_settings: {} }, as: :json
+        expect(video.reload.still_timestamp).to eq(5)
+      end
+
+      it "returns 422 for an invalid timestamp" do
+        expect { update_timestamp("abc") }.not_to change(thumb_events, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["message"]).to include("Invalid timestamp")
+      end
+
+      it "sets a flash alert for an invalid timestamp over HTML" do
+        update_timestamp("abc", format: nil)
+        expect(flash[:alert]).to include("Invalid timestamp")
+      end
+
+      it "returns 422 for a post that is not a video" do
+        update_timestamp("5", target: create(:post))
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["message"]).to include("only be changed on videos")
+      end
+
+      it "changes nothing on a post that is not a video over HTML" do
+        image = create(:post)
+        expect { update_timestamp("5", target: image, format: nil) }.not_to change(thumb_events, :count)
+        expect(flash[:alert]).to include("only be changed on videos")
+        expect(image.reload.thumb_settings).to be_nil
+      end
+    end
+
+    [
+      ["a privileged user", :privileged_user, "a deleted post", { is_deleted: true }],
+      ["a privileged user", :privileged_user, "a status locked post", { is_status_locked: true }],
+      ["an admin", :admin_user, "a status locked post", { is_status_locked: true }],
+    ].each do |who, role, description, state|
+      it "does not let #{who} change #{description}" do
+        video.update_columns(state)
+        sign_in_as create(role)
+        expect { update_timestamp("5") }.not_to change(thumb_events, :count)
+        expect(response).to have_http_status(:forbidden)
+        expect(video.reload.thumb_settings).to be_nil
+        expect(UploadProcessingJob).not_to have_enqueued_sidekiq_job(video.id, "post")
+      end
+    end
+
+    it "lets staff change a deleted post" do
+      video.update_columns(is_deleted: true)
+      sign_in_as create(:janitor_user)
+      update_timestamp("5")
+      expect(response).to have_http_status(:created)
+      expect(video.reload.still_timestamp).to eq(5)
+    end
+
+    describe "rate limit" do
+      let(:limiter) { instance_double(RateLimiter, throttled?: true, hit!: 1) }
+
+      before do
+        allow(RateLimiter).to receive(:new).and_call_original
+        allow(RateLimiter).to receive(:new).with(/\Apost_thumb_settings:/, limit: 4, period: 1.minute).and_return(limiter)
+      end
+
+      it "returns 429 for a throttled user" do
+        sign_in_as privileged
+        update_timestamp("5")
+        expect(response).to have_http_status(:too_many_requests)
+        expect(video.reload.still_timestamp).to be_nil
+      end
+
+      it "changes nothing for a throttled user over HTML" do
+        sign_in_as privileged
+        update_timestamp("5", format: nil)
+        expect(flash[:alert]).to include("reached the limit")
+        expect(video.reload.still_timestamp).to be_nil
+      end
+
+      it "does not apply to staff" do
+        sign_in_as create(:janitor_user)
+        update_timestamp("5")
+        expect(response).to have_http_status(:created)
+      end
+
+      it "counts only requests that change something" do
+        allow(limiter).to receive(:throttled?).and_return(false)
+        sign_in_as privileged
+        update_timestamp("")
+        update_timestamp("5")
+        expect(limiter).to have_received(:hit!).once
+      end
+    end
+  end
+
+  describe "GET /posts/:id thumbnail settings" do
+    let(:target) { create(:post, file_ext: "mp4", duration: 10) }
+
+    it "omits them on a post that is not a video" do
+      sign_in_as create(:privileged_user)
+      get post_path(create(:post))
+      expect(response.body).not_to include("thumb-settings-post-link", 'id="thumb-settings-dialog"')
+    end
+
+    [
+      %i[privileged_user is_deleted],
+      %i[privileged_user is_status_locked],
+      %i[admin_user is_status_locked],
+    ].each do |role, flag|
+      it "omits them for a #{role} when the video #{flag.to_s.tr('_', ' ')}" do
+        target.update_columns(flag => true)
+        sign_in_as create(role)
+        get post_path(target)
+        expect(response.body).not_to include("thumb-settings-post-link", 'id="thumb-settings-dialog"')
+      end
+    end
+
+    it "renders them for staff on a deleted video" do
+      target.update_columns(is_deleted: true)
+      sign_in_as create(:janitor_user)
+      get post_path(target)
+      expect(response.body).to include('id="thumb-settings-post-link"', 'id="thumb-settings-dialog"')
+    end
+
+    it "renders the link and dialog for a privileged user" do
+      sign_in_as create(:privileged_user)
+      get post_path(target)
+      expect(response.body).to include('id="thumb-settings-post-link"', 'id="thumb-settings-dialog"')
+    end
+
+    it "omits them for a member" do
+      sign_in_as create(:user)
+      get post_path(target)
+      expect(response.body).not_to include("thumb-settings-post-link", 'id="thumb-settings-dialog"')
+    end
+  end
+
+  # spec/support/openapi.rb checks these responses against openapi/openapi.yaml
+  describe "GET /posts/:id.json thumb_settings documentation" do
+    {
+      "an image" => {},
+      "a video without a timestamp" => { file_ext: "mp4", duration: 10 },
+      "a video with a timestamp" => { file_ext: "mp4", duration: 10, still_timestamp: 5 },
+    }.each do |description, attributes|
+      it "matches for #{description}" do
+        get post_path(create(:post, **attributes), format: :json)
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
 end

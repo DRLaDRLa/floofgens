@@ -33,7 +33,17 @@ RSpec.describe ImageSampler do
         image_width:       256,
         image_height:      256,
         bg_color:          "000000",
+        still_timestamp:   nil,
       )
+    end
+
+    it "takes the still image at the post's still timestamp" do
+      allow(post).to receive(:still_timestamp).and_return(1.5)
+      allow(described_class).to receive(:with_still_image)
+
+      described_class.generate_post_images(post)
+
+      expect(described_class).to have_received(:with_still_image).with(file_path, file_ext: "jpg", at_timestamp: 1.5)
     end
 
     # Helper: stub thumbnail and sample to return fake Tempfile doubles so we
@@ -149,6 +159,7 @@ RSpec.describe ImageSampler do
           image_width:       256,
           image_height:      256,
           bg_color:          "000000",
+          still_timestamp:   nil,
         )
       end
 

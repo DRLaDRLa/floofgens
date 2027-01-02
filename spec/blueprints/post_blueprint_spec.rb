@@ -55,4 +55,24 @@ RSpec.describe PostBlueprint do
       end
     end
   end
+
+  describe "thumb_settings" do
+    def thumb_settings_for(post)
+      described_class.render_as_hash(post, view: :basic)[:thumb_settings]
+    end
+
+    it "is empty for an image" do
+      expect(thumb_settings_for(create(:post))).to eq({})
+    end
+
+    it "includes the still timestamp of a video" do
+      post = create(:post, file_ext: "mp4", duration: 10, still_timestamp: 2.5)
+      expect(thumb_settings_for(post)).to eq({ still_timestamp: 2.5 })
+    end
+
+    it "includes a nil still timestamp for a video without one" do
+      post = create(:post, file_ext: "mp4", duration: 10)
+      expect(thumb_settings_for(post)).to eq({ still_timestamp: nil })
+    end
+  end
 end
