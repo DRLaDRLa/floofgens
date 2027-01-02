@@ -9,6 +9,27 @@ RSpec.describe PostEventsController do
   let(:member) { create(:user) }
   let(:moderator) { create(:moderator_user) }
 
+  describe "thumb_settings_changed events" do
+    let!(:event) { create(:post_event, post_id: post_record.id, action: :thumb_settings_changed, extra_data: { "settings" => { "still_timestamp" => 5 } }) }
+
+    # The response is also checked against openapi/openapi.yaml
+    it "can be listed and filtered" do
+      get post_events_path(format: :json), params: { search: { action: "thumb_settings_changed" } }
+      expect(response.parsed_body.pluck("id")).to eq([event.id])
+    end
+
+    it "is a documented action filter" do
+      parameters = YAML.load_file(OpenapiSchema::OUTPUT_PATH).dig("paths", "/post_events.json", "get", "parameters")
+      search = parameters.find { |parameter| parameter["name"] == "search" }
+      expect(search.dig("schema", "properties", "action", "enum")).to include("thumb_settings_changed")
+    end
+
+    it "is described on the HTML page" do
+      get post_events_path
+      expect(response.body).to include("Still timestamp: 00:05")
+    end
+  end
+
   describe "GET /post_events" do
     it "returns 200 for anonymous" do
       get post_events_path

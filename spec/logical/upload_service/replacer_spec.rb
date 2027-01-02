@@ -27,14 +27,15 @@ RSpec.describe UploadService::Replacer do
   # Runs the real process! control flow (including its karma updates) with the file machinery
   # stubbed. The stubbed upload carries the post's own md5/dimensions so md5_changed is false
   # and the file-cleanup branch is skipped.
-  def process!(replacement, penalize:, has_sound: false)
+  def process!(replacement, penalize:, has_sound: false, md5: post.md5)
     upload = build(:upload,
                    uploader:     replacer_user,
-                   md5:          post.md5,
+                   md5:          md5,
                    file_ext:     post.file_ext,
                    image_width:  post.image_width,
                    image_height: post.image_height,
                    file_size:    post.file_size,
+                   duration:     post.duration,
                    tag_string:   post.tag_string)
     file_stub = instance_double(File, path: "/tmp/replacer_spec_no_such_file")
     allow(upload).to receive_messages(
@@ -136,6 +137,16 @@ RSpec.describe UploadService::Replacer do
     it "does not record the automatic sound change as submitted by the approver" do
       process!(replacement, penalize: false, has_sound: true)
       expect(post.versions.last.original_tags).not_to include("sound")
+    end
+  end
+
+  context "replacing a video that has a thumbnail timestamp" do
+    let(:post)        { create(:post, uploader: uploader, file_ext: "webm", is_animated: true, duration: 10, still_timestamp: 5) }
+    let(:replacement) { create(:post_replacement, post: post, creator: replacer_user) }
+
+    it "clears the timestamp, which belonged to the old file" do
+      process!(replacement, penalize: false, md5: SecureRandom.hex(16))
+      expect(post.reload.thumb_settings&.dig("still_timestamp")).to be_nil
     end
   end
 
