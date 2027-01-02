@@ -122,7 +122,7 @@ module Staff
 
       def regenerate_thumbnails
         @post = ::Post.find(params[:id])
-        @post.regenerate_image_samples!(options)
+        @post.regenerate_image_samples!
         respond_with(@post)
       end
 

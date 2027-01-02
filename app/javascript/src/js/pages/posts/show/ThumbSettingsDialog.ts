@@ -14,17 +14,17 @@ interface StillTimestampElements {
   toPlayerButton: JQuery<HTMLButtonElement>;
 }
 
-export default class SetThumbDialog {
+export default class ThumbSettingsDialog {
 
   /* ============================== */
   /* ===== Singleton pattern ====== */
   /* ============================== */
 
-  private static _instance: SetThumbDialog | null = null;
-  public static get instance (): SetThumbDialog {
-    if (!SetThumbDialog._instance)
-      SetThumbDialog._instance = new SetThumbDialog();
-    return SetThumbDialog._instance;
+  private static _instance: ThumbSettingsDialog | null = null;
+  public static get instance (): ThumbSettingsDialog {
+    if (!ThumbSettingsDialog._instance)
+      ThumbSettingsDialog._instance = new ThumbSettingsDialog();
+    return ThumbSettingsDialog._instance;
   }
 
 
@@ -40,8 +40,8 @@ export default class SetThumbDialog {
   private submitting = false;
 
   private constructor () {
-    if (SetThumbDialog._instance)
-      throw new Error("SetThumbDialog is a singleton class. Use SetThumbDialog.instance to access the instance.");
+    if (ThumbSettingsDialog._instance)
+      throw new Error("ThumbSettingsDialog is a singleton class. Use ThumbSettingsDialog.instance to access the instance.");
 
     this.form = $("#thumb-settings-dialog");
     if (!this.form.length) return;
@@ -77,7 +77,7 @@ export default class SetThumbDialog {
     if (!this.dialog) this.dialog = new Dialog(this.form);
 
     const currentValue = CurrentPost.thumb_settings.still_timestamp;
-    this.stillTimestampElements.input.val(SetThumbDialog.formatTimestamp(currentValue));
+    this.stillTimestampElements.input.val(ThumbSettingsDialog.formatTimestamp(currentValue));
     this.syncStillTimestampUI();
     this.dialog.open();
     this.stillTimestampElements.input.trigger("focus");
@@ -103,7 +103,7 @@ export default class SetThumbDialog {
 
       if (timestamp !== "") {
         const duration = CurrentPost.files.meta.duration;
-        if (duration != null && SetThumbDialog.parseVideoTimestamp(timestamp) > duration) {
+        if (duration != null && ThumbSettingsDialog.parseVideoTimestamp(timestamp) > duration) {
           this.stillTimestampElements.status.text("Value exceeds duration and will be clamped.");
           return Status.Warning;
         }
@@ -121,7 +121,7 @@ export default class SetThumbDialog {
 
   private copyTimestampFromVideoPlayer (): void {
     const timestamp = PostVideo.instance.currentTimestamp;
-    this.stillTimestampElements.input.val(SetThumbDialog.formatTimestamp(timestamp));
+    this.stillTimestampElements.input.val(ThumbSettingsDialog.formatTimestamp(timestamp));
     this.syncStillTimestampUI();
   }
 
@@ -129,7 +129,7 @@ export default class SetThumbDialog {
     const timestamp = this.newStillTimestamp;
     if (!timestamp) return;
 
-    const value = SetThumbDialog.parseVideoTimestamp(timestamp);
+    const value = ThumbSettingsDialog.parseVideoTimestamp(timestamp);
     if (value !== null) PostVideo.instance.currentTimestamp = value;
   }
 
@@ -172,7 +172,7 @@ export default class SetThumbDialog {
           ToastManager.notice("Settings are identical: no changes saved.");
         } else {
           ToastManager.defer("Thumbnail timestamp has been assigned, it will be regenerated soon.");
-          SetThumbDialog.reloadPage();
+          ThumbSettingsDialog.reloadPage();
           return;
         }
         this.close();
@@ -221,18 +221,17 @@ export default class SetThumbDialog {
   private static formatTimestamp (totalSeconds: number | null | undefined): string {
     if (totalSeconds == null) return "";
 
-    const hours = Math.floor(totalSeconds / 3600);
-    const mins = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
+    // Rounded before splitting, so that 59.9996 carries over into the minutes
+    const totalMs = Math.round(totalSeconds * 1000);
+    const pad = (value: number, length = 2) => String(value).padStart(length, "0");
 
-    const paddedMinutes = String(mins).padStart(2, "0");
-    const paddedSeconds = String(Number(seconds.toFixed(3))).padStart(2, "0");
+    const hours = Math.floor(totalMs / 3_600_000);
+    const minutes = Math.floor((totalMs % 3_600_000) / 60_000);
+    const seconds = Math.floor((totalMs % 60_000) / 1000);
+    const milliseconds = totalMs % 1000;
 
-    if (hours > 0) {
-      const paddedHours = String(hours).padStart(2, "0");
-      return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
-    }
-
-    return `${paddedMinutes}:${paddedSeconds}`;
+    const fraction = milliseconds ? `.${pad(milliseconds, 3).replace(/0+$/, "")}` : "";
+    const result = `${pad(minutes)}:${pad(seconds)}${fraction}`;
+    return hours > 0 ? `${pad(hours)}:${result}` : result;
   }
 }

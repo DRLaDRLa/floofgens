@@ -217,7 +217,7 @@
         <%= render "post_disapprovals/detailed_rejection_dialog" %>
         <%= render "staff/post/posts/delete_with_reason_dialog" %>
       <% end %>
-      <% if CurrentUser.can_edit_thumb_settings? %>
+      <% if @post.is_video? && @post.thumb_settings_editable_by?(CurrentUser.user) %>
         <%= render "posts/partials/show/thumb_settings_dialog" %>
       <% end %>
       <% if CurrentUser.is_janitor? %>

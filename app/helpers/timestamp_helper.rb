@@ -2,6 +2,7 @@
 
 module TimestampHelper
   # Returns nil if the format doesn't match.
+  # Should match parseVideoTimestamp in app/javascript/src/js/pages/posts/show/ThumbSettingsDialog.ts
   def parse_video_timestamp(str)
     str = str.to_s.strip
     return nil if str.blank?
@@ -19,55 +20,19 @@ module TimestampHelper
     nil
   end
 
+  # Millisecond precision.
+  # Should match formatTimestamp in app/javascript/src/js/pages/posts/show/ThumbSettingsDialog.ts
   def format_view_timestamp(value)
     return "" if value.nil?
 
-    hours, value = value.divmod(3600)
-    minutes, seconds = value.divmod(60)
+    # Rounded before splitting, so that 59.9996 carries over into the minutes
+    hours, rest = (value.to_f * 1000).round.divmod(3_600_000)
+    minutes, rest = rest.divmod(60_000)
+    seconds, milliseconds = rest.divmod(1000)
 
-    # I know this is dumb, but I can't find a better solution
-    padding = seconds < 10 ? "0" : ""
-
-    if hours > 0
-      format("%<h>02d:%<m>02d:%<p>s%<s>.5g", { h: hours, m: minutes, p: padding, s: seconds })
-    else
-      format("%<m>02d:%<p>s%<s>.5g", { m: minutes, p: padding, s: seconds })
-    end
+    result = format("%<m>02d:%<s>02d", m: minutes, s: seconds)
+    result += format(".%03d", milliseconds).sub(/0+\z/, "") if milliseconds > 0
+    result = format("%<h>02d:%<rest>s", h: hours, rest: result) if hours > 0
+    result
   end
-
-  # 0
-  # 0.0
-  # 0.5
-  # .5
-  # 120
-  # 120.2
-  # 120.250
-  # 120s
-  # 120.2s
-  # 1200ms
-  # 120.5ms
-  # 1300us
-  # 1300.5us
-  # +120
-  # +120.2
-  # +1200ms
-  # -120
-  # -120.2
-  # -1200ms
-  # -1300us
-  # 00:00
-  # 04:03
-  # 12:34.5
-  # 12:34.500
-  # +04:03
-  # -04:03
-  # -12:34.5
-  # 00:00:00
-  # 01:20:10
-  # 07:02:05.100
-  # 07:02:05.123456
-  # 100:00:00
-  # +01:20:10
-  # -01:20:10
-  # -07:02:05.100
 end

@@ -210,39 +210,46 @@ class PostsController < ApplicationController
       message = "You have reached the limit of thumbnail changes you can make within one minute."
       return render_expected_error(429, message) if request.format.json?
       flash[:alert] = message
+      return head 204
     end
 
     @post = ::Post.find(params[:id])
+
+    return access_denied unless @post.thumb_settings_editable_by?(CurrentUser.user)
 
     unless @post.is_video?
       message = "Thumbnails settings can only be changed on videos."
       return render_expected_error(422, message) if request.format.json?
       flash[:alert] = message
+      return head 204
     end
 
     thumb_settings_params = new_thumb_settings_params
     changed_settings = {}
 
-    still_timestamp = thumb_settings_params[:still_timestamp]
-    if still_timestamp.blank?
-      old_timestamp = @post.still_timestamp
-      @post.still_timestamp = nil
-      unless old_timestamp.nil?
-        changed_settings[:still_timestamp] = nil
+    if thumb_settings_params.key?(:still_timestamp)
+      still_timestamp = thumb_settings_params[:still_timestamp]
+      if still_timestamp.blank?
+        old_timestamp = @post.still_timestamp
+        @post.still_timestamp = nil
+        unless old_timestamp.nil?
+          changed_settings[:still_timestamp] = nil
+        end
+      elsif (new_timestamp = helpers.parse_video_timestamp(still_timestamp))
+        old_timestamp = @post.still_timestamp
+        @post.still_timestamp = new_timestamp
+        # Read again for clamped value
+        new_timestamp = @post.still_timestamp
+        # Compared in whole milliseconds: 1.001 - 1.0 is slightly less than 0.001 as a float
+        if old_timestamp.nil? || new_timestamp.to_f.round(3) != old_timestamp.to_f.round(3)
+          changed_settings[:still_timestamp] = new_timestamp
+        end
+      else
+        message = "Invalid timestamp format."
+        return render_expected_error(422, message) if request.format.json?
+        flash[:alert] = message
+        return head 204
       end
-    elsif (new_timestamp = helpers.parse_video_timestamp(still_timestamp))
-      old_timestamp = @post.still_timestamp
-      @post.still_timestamp = new_timestamp
-      # Read again for clamped value
-      new_timestamp = @post.still_timestamp
-      if old_timestamp.nil? || (new_timestamp - old_timestamp).abs > 1e-3
-        changed_settings[:still_timestamp] = new_timestamp
-      end
-    else
-      message = "Invalid timestamp format."
-      return render_expected_error(422, message) if request.format.json?
-      flash[:alert] = message
-      return
     end
 
     if changed_settings.empty?

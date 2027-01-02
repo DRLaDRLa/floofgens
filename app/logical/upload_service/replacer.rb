@@ -62,6 +62,7 @@ class UploadService
         post.is_animated = upload.is_animated?
         post.has_sound = upload.video_has_sound?(upload.file.path)
         post.duration = upload.duration
+        post.thumb_settings = nil if md5_changed # might no longer be valid
         post.source = "#{replacement.source}\n" + post.source
         # Reset ownership information on post.
         post.uploader_id = replacement.creator_id

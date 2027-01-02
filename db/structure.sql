@@ -66,6 +66,7 @@ BEGIN
         OR NEW.bit_flags IS DISTINCT FROM OLD.bit_flags
         OR NEW.video_samples IS DISTINCT FROM OLD.video_samples
         OR NEW.pool_ids IS DISTINCT FROM OLD.pool_ids
+        OR NEW.thumb_settings IS DISTINCT FROM OLD.thumb_settings
     THEN
         NEW.change_seq = nextval('public.posts_change_seq_seq');
     END IF;
@@ -7670,4 +7671,3 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20100205162521'),
 ('20100204214746'),
 ('20100204211522');
-

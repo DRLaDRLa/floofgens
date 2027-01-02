@@ -124,20 +124,8 @@ module ImageSampler
     output_file = Tempfile.new(["video-preview", ".png"], binmode: true)
     decoder_args = video_alpha_decoder_args(file_path, file_ext)
 
-    if timestamp.nil?
-      seek_args = []
-      filter = video_snapshot_filter(file_path, file_ext)
-    else
-      # We have to start the seek early because if there's no output past the last frame.
-      # tpad extends the video with copies of the last frame, then trim skips to the actual timestamp.
-      rewind = 1
-      start = [timestamp.to_f - rewind, 0].max
-      offset = (timestamp.to_f - start).round(3)
-      seek_args = ["-ss", start.to_s]
-      filter = "tpad=stop_mode=clone:stop_duration=#{rewind},trim=start=#{offset},#{filter}"
-    end
-
-    stdout, stderr, status = ExternalCommand.run(Danbooru.config.ffmpeg_path, "-y", *decoder_args, "-threads", "2", "-filter_threads", "1", *seek_args, *FileMethods.ffmpeg_input(file_path, file_ext), "-vf", filter, "-frames:v", "1", "-update", "1", output_file.path, timeout: SNAPSHOT_TIMEOUT)
+    seek_args = timestamp.nil? ? [] : ["-ss", format("%.6f", video_seek_position(file_path, file_ext, timestamp.to_f))]
+    stdout, stderr, status = ExternalCommand.run(Danbooru.config.ffmpeg_path, "-y", *decoder_args, "-threads", "2", "-filter_threads", "1", *seek_args, *FileMethods.ffmpeg_input(file_path, file_ext), "-vf", video_snapshot_filter(file_path, file_ext), "-frames:v", "1", "-update", "1", output_file.path, timeout: SNAPSHOT_TIMEOUT)
 
     unless status == 0
       Rails.logger.warn("[FFMPEG PREVIEW STDOUT] #{stdout.chomp!}")
@@ -147,6 +135,28 @@ module ImageSampler
 
     output_file.close
     output_file
+  end
+
+  # Returns where to seek so that ffmpeg's first decoded frame is the one on screen at +timestamp+:
+  # the last frame that starts at or before it. Past the end of the picture, that is the last frame.
+  def video_seek_position(file_path, file_ext, timestamp)
+    # ffmpeg's -ss counts from the container's start time, packet timestamps don't.
+    start_time = probe_video(file_path, file_ext, "-show_entries", "format=start_time").to_f
+    target = start_time + timestamp + 0.0005
+    # Only read from the preceding keyframe to just past the target: ExternalCommand truncates long output.
+    packets = probe_video(file_path, file_ext, "-select_streams", "v:0", "-read_intervals", format("%<from>.6f%%%<to>.6f", from: target, to: target + 1), "-show_entries", "packet=pts_time")
+    frame_start = packets.split.filter_map { |line| Float(line.delete_suffix(","), exception: false) }.select { |pts| pts <= target }.max
+    return 0 if frame_start.nil?
+
+    # Just before the frame, so that rounding can't skip past it
+    [frame_start - start_time - 0.0005, 0].max
+  end
+
+  def probe_video(file_path, file_ext, *)
+    stdout, _stderr, status = ExternalCommand.run(Danbooru.config.ffprobe_path, "-v", "error", *, "-of", "csv=p=0", *FileMethods.ffmpeg_input(file_path, file_ext), timeout: FileMethods::FFPROBE_TIMEOUT)
+    raise "Could not generate video snapshot" unless status == 0
+
+    stdout.scrub
   end
 
   # Returns the ffmpeg input decoder arguments needed to preserve alpha for VP8/VP9

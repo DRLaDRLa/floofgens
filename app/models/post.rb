@@ -2306,8 +2306,12 @@ class Post < ApplicationRecord
   end
 
   module ThumbSettingsMethods
+    def thumb_settings_editable_by?(user)
+      user.can_edit_thumb_settings? && !is_status_locked? && (!is_deleted? || user.is_staff?)
+    end
+
     def still_timestamp
-      nil unless is_video? && duration.present?
+      return nil unless is_video? && duration.present?
       super&.clamp(0, duration.to_f)
     end
 
